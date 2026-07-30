@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.python-version
+*.egg-info/
+.pytest_cache/
+
+results_deepseek/
+results_openai/
+results_gemma/
+figures/*.png
+data/llm_mentions_*.xlsx

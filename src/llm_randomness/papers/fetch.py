@@ -22,10 +22,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import llm_market_share as M   # MODELS, YEARS, weight_class, MAILTO
+from . import market_share as M   # MODELS, YEARS, weight_class, MAILTO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE) if os.path.basename(HERE) == "scripts" else HERE
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # src/llm_randomness/papers -> repo root
 
 
 def _find(fname):
