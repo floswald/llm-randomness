@@ -2,68 +2,109 @@
 
 Code and data for the paper **[Randomness in large language models: what researchers need to know (and report)**](https://arxiv.org/abs/2607.24372).
 
-The package has two independent halves, each with its own notebooks. Nothing is shared between them apart from `requirements.txt`, so either can be run on its own.
+The package has two independent halves, each with its own CLI script. Nothing is shared between them apart from `requirements.txt`, so either can be run on its own.
 
-| Part | Notebooks | Figures in the paper |
+| Part | Entry point | Figures in the paper |
 |---|---|---|
-| **1. LLM mentions in the academic literature** | `fetch_papers_local.ipynb` | 1, A1, A2 |
-| **2. Sentiment protocol: output variability** | `run_protocol_deepseek.ipynb`, `run_protocol_openai_gpt.ipynb`, `run_protocol_gemma.ipynb` | Figure 3 left, Figure 2, Figure 3 right |
+| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 |
+| **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right |
+
+Original notebooks are kept in `notebooks/` as historical reference — read-only, not maintained. Scripts under `scripts/` are the maintained entry points; see [Notebooks (historical)](#notebooks-historical) below.
 
 ---
 
 ## Contents
 
 ```
-scripts/llm_market_share.py          model catalogue (212 models, 40 providers), umbrella
+src/llm_randomness/                  installable package -- the logic behind every script
+  papers/
+    market_share.py                  model catalogue (212 models, 40 providers), umbrella
                                      terms, open/closed-weight classification, study window
-scripts/fetch_papers.py              harvesting engine: journal resolution, local matching,
+    fetch.py                         harvesting engine: journal resolution, local matching,
                                      false-positive QA, resumable workbook persistence
+  filings/
+    fetch_full_10k.py                fetch full 10-Ks from SEC EDGAR
+    extract_item1a.py                extract the Item 1A (Risk Factors) section
+    extract_item1_item1a.py          prepend Item 1 (Business) -> the corpus
+  providers/                         Part 2 protocol logic, one module per provider --
+                                     kept separate rather than unified: digitize_sentiment,
+                                     resumability semantics, and regression signatures
+                                     genuinely differ across providers (see each module's
+                                     own docstring)
+    deepseek.py                      two temperature conditions -> Figure 3 (left)
+    openai_gpt.py                    single condition, no temperature exposed -> Figure 2
+    gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
+    anthropic.py                     Claude Opus, single condition -- added separately,
+                                     not part of the paper's figures
+
+scripts/                             CLI entry points -- run these
+  run_papers.py                      Part 1
+  run_protocol_deepseek.py           Part 2, DeepSeek
+  run_protocol_openai_gpt.py         Part 2, OpenAI GPT
+  run_protocol_gemma.py              Part 2, Gemma (local)
+  run_protocol_anthropic.py          Part 2, Claude Opus (not in the paper)
+  build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
+
+notebooks/                           original notebooks -- historical reference, not maintained
 data/journals.xlsx                   1,822 journals with AJG 2024 ratings, ISSNs, FT50 flags
+data/replication_10k_corpus/         10-K corpus pipeline's data seed + its own README
 item1_and_item1a_excerpts/           Item 1 and Item 1A excerpts, one file per firm, 100 firms
-fetch_papers_local.ipynb             Part 1, run locally (Jupyter, VS Code, Positron)
-run_protocol_deepseek.ipynb          Part 2, DeepSeek (two temperature conditions) => for Figure 3 (left)
-run_protocol_openai_gpt.ipynb        Part 2, OpenAI GPT (single condition) => for Figure 2
-run_protocol_gemma.ipynb             Part 2, Gemma run locally (two temperatures) => for Figure 3 (right)
+tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
 
-Running the notebooks creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/` and a `figures/` folder. None of these are distributed here — they are produced by the code.
-The value <scope> in the first file is user specified. In the baseline analysis in the paper, SCOPE = "4".
+Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, `results_anthropic/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
+The value `<scope>` in the first file is user specified. In the baseline analysis in the paper, `SCOPE = "4"`.
 
 ## Install
 
-Python 3.9+ and:
+Python 3.10+ and:
 
 ```
+python3 -m venv .venv && source .venv/bin/activate   # or your preferred venv/conda/pyenv equivalent
 pip install -r requirements.txt
 ```
+
+`mlx`/`mlx-vlm`/`huggingface_hub` (Gemma only) install automatically on Apple Silicon macOS and are silently skipped everywhere else — see [Running Gemma locally](#running-gemma-locally).
+
+### Running tests
+
+```
+pytest tests/
+```
+
+The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, journal-scope cumulativity, 10-K extraction heuristics, and all four providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
 
 ### API keys
 
 **Part 1 needs no key.** OpenAlex is free and open, and its daily API limits are sufficient for one full run (but maybe not more).
 
-**Part 2 requires you to supply your own key, one per provider.** None are included in this package. Create an account, generate a key, and paste it into the `API_KEY` field at the top of the authentication cell (Section 0) of the notebook you want to run:
+**Part 2 requires you to supply your own key, one per provider you run.** None are included in this package. Set it as an environment variable — never paste a key into a script or notebook:
+
+```
+export DEEPSEEK_API_KEY=...
+export OPENAI_API_KEY=...
+export ANTHROPIC_API_KEY=...     # only if you run the 4th provider (not in the paper)
+```
 
 - **DeepSeek** — [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)
 - **OpenAI** — [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+- **Anthropic** — [console.anthropic.com](https://console.anthropic.com/settings/keys)
 
-You only need the key for the notebook you intend to run; the two are independent. Both providers bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings.
-
-> **Clear the `API_KEY` field before sharing or committing a notebook**, so your key does not travel with the file.
+You only need the key for the script you intend to run; providers are independent. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings (the same 20,000-call default applies to the optional Anthropic run). A key can also be passed directly with `--api-key` instead of the environment variable.
 
 ### Running Gemma locally
 
-`run_protocol_gemma.ipynb` needs no key, but has its own prerequisites for perfect reproducibility:
+`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility:
 
-- **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only — this notebook does not run on Colab, Linux or CUDA. Reference machine for perfect reproducibility: macOS 26, arm64.
+- **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only — this script does not run on Colab, Linux or CUDA. Reference machine for perfect reproducibility: macOS 26, arm64.
 - **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
-- **`pip install "mlx-vlm>=0.6.4" huggingface_hub`** — 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
-- **`gemma_cache.py` beside the notebook.** It prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52.
+- **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
+- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring); it has been reconstructed here from the notebook's call sites and grounded in `mlx-vlm`'s real, installed prompt-cache API — but is **not verified against the pinned model weights**, so treat the Gemma path's "perfect reproducibility" claim as unconfirmed until someone runs it end-to-end.
 
-The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the notebook at it; that is a different quantization on a different runtime and will not reproduce these numbers. The notebook's own setup section has the full detail.
+The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
 
-**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but the notebook will need to point to the right install path**
-
+**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but `providers/gemma.py` will need to point to the right install path.**
 
 ---
 
@@ -71,9 +112,13 @@ The model itself downloads automatically on first run from a **pinned revision**
 
 Measures how often individual large language models, and the generic vocabulary around them ("LLM", "generative AI", …), are **named in published research**, by journal and by year, using the [OpenAlex](https://openalex.org) catalogue.
 
-Open either notebook, set `SCOPE` in the config cell, and run all cells sequentially. Journal coverage is set by the Academic Journal Guide rating: `"ft50"`, or `"4*"`, `"4"`, `"3"`, `"2"`, `"1"` (cumulative, so `"4"` means 4\* and 4).
+```
+python scripts/run_papers.py --scope 4
+```
 
-| `SCOPE` | journals | API calls | runtime |
+Journal coverage is set by `--scope`, the Academic Journal Guide rating: `ft50`, or `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
+
+| `--scope` | journals | API calls | runtime |
 |---|---|---|---|
 | `ft50` | 50 | ~280 | ~1 min |
 | `4*` | 47 | ~250 | ~1 min |
@@ -81,7 +126,9 @@ Open either notebook, set `SCOPE` in the config cell, and run all cells sequenti
 | `3` | 468 | ~2,650 | ~15 min |
 | `1` | 1,822 | ~10,000 | ~45 min |
 
-**No API key is required** — OpenAlex's free allowance (100,000 calls/day) is ample. The fetch is resumable: completed journals are recorded in the workbook and skipped on a re-run.
+Counts verified against `data/journals.xlsx` as shipped (`tests/test_journals_scope.py`).
+
+**No API key is required** — OpenAlex's free allowance (100,000 calls/day) is ample. The fetch is resumable: completed journals are recorded in the workbook and skipped on a re-run. Output: `data/llm_mentions_<scope>.xlsx` and three figures under `figures/`.
 
 > **What this measures, and what it does not.** It captures *academic mindshare* — how visible a model is in the scholarly record — not commercial market share. Open-weight models are over-represented because researchers can run and fine-tune them, closed API usage is largely invisible, and common-word model names carry noise.
 
@@ -91,32 +138,69 @@ Open either notebook, set `SCOPE` in the config cell, and run all cells sequenti
 
 Measures how much a model's output varies across repeated, *identical* requests, and what that variation does to a downstream empirical result. Each model scores the sentiment of an annual-report excerpt for 100 firms, the call is repeated many times, one cross-sectional regression of 2025 stock returns on sentiment is run per repeat, and the distribution of the resulting t-statistics is plotted.
 
-Three notebooks cover three access modes:
+Four scripts cover four access modes:
 
-| Notebook | Model | Conditions | Needs |
+| Script | Model | Conditions | Needs |
 |---|---|---|---|
-| `run_protocol_deepseek.ipynb` | DeepSeek (API) | two — `temperature` omitted vs `0.0` | API key, paid |
-| `run_protocol_openai_gpt.ipynb` | OpenAI GPT (API) | one — no `temperature` parameter exposed | API key, paid |
-| `run_protocol_gemma.ipynb` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
+| `run_protocol_deepseek.py` | DeepSeek (API) | two — `temperature` omitted vs `0.0` | `DEEPSEEK_API_KEY`, paid |
+| `run_protocol_openai_gpt.py` | OpenAI GPT (API) | one — no `temperature` parameter exposed | `OPENAI_API_KEY`, paid |
+| `run_protocol_gemma.py` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
+| `run_protocol_anthropic.py` | Claude Opus (API) — *not in the paper* | one — no temperature axis | `ANTHROPIC_API_KEY`, paid |
 
-The notebooks fetch the filings that were downloaded in the /item1_and_item1a_excerpts/ folder. For full reproducibility, we also provide the code that fetches the filings in the /data/replication_10k_corpus/ folder. 
+```
+export DEEPSEEK_API_KEY=...
+python scripts/run_protocol_deepseek.py
+```
 
-**The two API notebooks make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI), billed to your own account at your provider's per-token rate. Each needs its provider's key — see [API keys](#api-keys) above.
+Each script reads the filings shipped in `item1_and_item1a_excerpts/`. For full reproducibility, `scripts/build_10k_corpus.py` (see below) rebuilds that corpus from scratch via SEC EDGAR.
 
-All three notebooks are resumable: each firm is written as it completes, so an interrupted run picks up where it stopped.
+**The three API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT, Claude Opus), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
+
+All four scripts are resumable: each firm is written as it completes, so an interrupted run picks up where it stopped, and `--skip-regression` stops after generation + combine if you just want the raw outputs.
+
+### The Claude Opus run (`run_protocol_anthropic.py`)
+
+Added on request, alongside the paper's original three providers — its results are not part of the paper and reproduce no published figure. It mirrors `run_protocol_openai_gpt.py`'s design exactly (single condition, no temperature axis) so its output is directly comparable to that run if you want to extend the analysis yourself.
+
+---
+
+## 10-K corpus reproduction (optional)
+
+`item1_and_item1a_excerpts/` ships pre-built. To rebuild it from scratch (e.g. to verify the extraction logic, or because you want a different firm subset):
+
+```
+python scripts/build_10k_corpus.py --subset-n 50
+```
+
+This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** under `data/replication_10k_corpus/data/full_filings/`. Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
+
+Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → extract Item 1A (`extract_item1a.py`) → extract Item 1 + prepend it (`extract_item1_item1a.py`) → token-count with pinned Qwen/Gemma tokenizers → select the `--subset-n` shortest filings by Gemma token count. Only the last three mechanical steps (presence flag, token counting, subset selection) live in `build_10k_corpus.py` itself; the three extraction steps are the validated modules in `src/llm_randomness/filings/`.
+
+**Determinism:** EDGAR serves each firm's *latest* 10-K, so the exact filing set depends on when this runs — running later can pick up newer filings that weren't available when the paper's corpus was built. Token counts, by contrast, are pinned: the Qwen and Gemma tokenizers are pinned by revision, so `qwen_tokens`/`gemma_tokens` are identical for every replicator running against the same excerpts. The Item 1A presence flag (`flag_item1a_presence` in `build_10k_corpus.py`) is a lightweight reconstruction, since its original intermediate file wasn't archived — checked against ground truth, it yields 497 eligible filings, the figure `extract_item1a.py`'s validation was built against.
 
 ---
 
 ## Limitations
 
-- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The two API notebooks query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma notebook is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic.
+- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — though see the `gemma_cache.py` reconstruction note above.
 - **Stock returns are downloaded from Yahoo Finance at runtime** (via `yfinance`) rather than shipped, so Part 2's regression step depends on an external service.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
+- `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT and Claude Opus drop it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
 
 ## Data provenance
 
 `data/journals.xlsx` combines the **Chartered ABS Academic Journal Guide 2024** (titles and ratings) with ISSNs resolved through OpenAlex and Financial Times 50 flags. The AJG is the copyright of the Chartered Association of Business Schools; consult its terms before redistributing the ratings.
 
-`item1_and_item1a_excerpts/` contains excerpts of Item 1 (Business) and Item 1A (Risk Factors) from the 2025 annual filings of **S&P 500 firms**, one plain-text file per firm, named by ticker symbol. To limit cost, the sample selects the firms with the **shortest excerpts by character count** — 100 firms here. *[TODO: state how the filings were retrieved (source and date) and how Item 1 / Item 1A were extracted.]*
+`item1_and_item1a_excerpts/` contains excerpts of Item 1 (Business) and Item 1A (Risk Factors) from the 2025 annual filings of **S&P 500 firms**, one plain-text file per firm, named by ticker symbol. To limit cost, the sample selects the firms with the **shortest excerpts by character count** — 100 firms here. The retrieval and extraction pipeline is `scripts/build_10k_corpus.py` (SEC EDGAR fetch, structured-metadata filing selection, then the Item 1A / Item 1 boundary-detection logic in `src/llm_randomness/filings/`) — see [10-K corpus reproduction](#10-k-corpus-reproduction-optional) above for the full pipeline and its determinism caveat. The exact filing set and retrieval date for the shipped 100-firm sample specifically were not separately archived; re-running the pipeline reproduces the method, not necessarily byte-identical filings, per that same caveat.
 
 Bibliographic data are from OpenAlex, released under CC0.
+
+## Notebooks (historical)
+
+`notebooks/` holds the original Jupyter notebooks this package was built from, unmodified. They are kept for provenance and are not the maintained entry point — `scripts/` is. Known issues in the notebooks as shipped, fixed in the `scripts/`/`src/` version and documented in git history:
+
+- `run_protocol_deepseek.ipynb` references an undefined `TOTAL_PER_FIRM` and would `NameError` on first run.
+- `run_protocol_gemma.ipynb` imports a `gemma_cache.py` that does not exist anywhere in this repository.
+- All three sentiment-protocol notebooks' combine/regression steps are affected by `Path.glob("*.csv")` also matching `"*.tmp.csv"`, pulling in-progress partial-firm rows into the "final" output (and, for Gemma, double-counting them).
+
+Run `pytest tests/` for the full picture of what's pinned and why.
