@@ -1,14 +1,20 @@
 """Characterization tests for load_matching_rows / is_fully_done / combine_results
-across the 3 sentiment-protocol providers. Pins current behavior, including two
-genuine bugs preserved verbatim from the shipped notebooks (see commit history):
+across the 3 sentiment-protocol providers.
 
-  - Path.glob("*.csv") also matches "*.tmp.csv", so combine_results() and
-    prepare_sentiment_frame() pull in-progress partial-firm rows into the "final"
-    output in all three providers, and gemma's combine_results() -- which globs
-    both "*.csv" and "*.tmp.csv" -- double-counts every tmp file's rows.
-  - deepseek references TOTAL_PER_FIRM; N_RUNS and TOTAL_PER_FIRM are DERIVED,
-    independent module globals, and must be patched together in any test that
-    changes N_RUNS (see the deepseek fixtures below).
+Path.glob("*.csv") also matches "*.tmp.csv" (it ends in ".csv"), which as shipped let
+combine_results()/prepare_sentiment_frame() pull in-progress partial-firm rows into the
+"final" combined/regression output -- and, for gemma specifically, count each tmp
+file's rows TWICE (its combine_results() globbed both "*.csv" and "*.tmp.csv"). Fixed
+asymmetrically, by explicit user decision: deepseek/openai_gpt now EXCLUDE tmp rows
+(their own combine cell's "N/M firms complete" print assumes only finished firms are
+counted); gemma keeps INCLUDING them, per its own "Combine" markdown cell's documented
+intent ("every in-scope row across all firms (finalized or still in-progress)") -- only
+the duplication was a bug there. See commit history for both the original pinning
+tests (asserting the bug) and this inversion (asserting the fix).
+
+Also pins: deepseek references TOTAL_PER_FIRM; N_RUNS and TOTAL_PER_FIRM are DERIVED,
+independent module globals, and must be patched together in any test that changes
+N_RUNS (see the deepseek fixtures below).
 """
 import pandas as pd
 import pytest
@@ -91,10 +97,12 @@ def test_deepseek_all_zero_temperature_rows_still_type_consistent(ds):
     assert str(kept.iloc[0]["temperature"]) == ds.cond_label(0.0) == "0.0"
 
 
-def test_deepseek_combine_results_includes_tmp_csv_rows(ds):
-    """Pins the glob("*.csv") bug: a lingering .tmp.csv from an interrupted run is
-    NOT excluded from the combined output, because Path.glob("*.csv") matches
-    "*.tmp.csv" too (it ends in ".csv")."""
+def test_deepseek_combine_results_excludes_tmp_csv_rows(ds):
+    """Path.glob("*.csv") also matches "*.tmp.csv" (it ends in ".csv"). Unlike gemma
+    (which includes in-progress rows by documented design), this notebook's own
+    combine cell prints "N/M firms complete", implying only finished firms are meant
+    to count -- so _finished_csv_files() explicitly excludes tmp files. Inverted from
+    the original pinning test with the user's explicit sign-off; see commit history."""
     _write_csv(ds.RESULTS_DIR / "AAPL.csv", [
         {"firm": "AAPL", "question": "sentiment", "model": ds.MODEL_LABEL,
          "temperature": "default", "run": 0, "output": "positive"},
@@ -103,11 +111,9 @@ def test_deepseek_combine_results_includes_tmp_csv_rows(ds):
         {"firm": "BA", "question": "sentiment", "model": ds.MODEL_LABEL,
          "temperature": "default", "run": 0, "output": "negative"},
     ])
-    matched = sorted(ds.RESULTS_DIR.glob("*.csv"))
-    assert any(p.name == "BA.tmp.csv" for p in matched), (
-        "if this fails, Path.glob semantics changed -- combine_results() no longer "
-        "pulls in partial-firm rows and this test (and the finding it pins) is stale"
-    )
+    df = ds.combine_results()
+    assert len(df) == 1
+    assert set(df["firm"]) == {"AAPL"}
 
 
 # ---------------------------------------------------------------- openai_gpt
@@ -205,17 +211,18 @@ def test_gemma_process_firm_raises_when_both_final_and_tmp_exist(gm):
         gm.process_firm("AAPL", make_session=lambda prompt: None)
 
 
-def test_gemma_combine_results_double_counts_tmp_rows(gm):
-    """Pins the second, more consequential form of the glob bug: gemma's
-    combine_results() explicitly globs BOTH "*.csv" and "*.tmp.csv" -- since the
-    first pattern already matches "*.tmp.csv" files, every tmp file's rows are
-    counted TWICE in the combined output."""
+def test_gemma_combine_results_includes_tmp_rows_exactly_once(gm):
+    """gemma's own "Combine" markdown cell documents including in-progress rows
+    ("every in-scope row across all firms (finalized or still in-progress)") --
+    that inclusion is intentional and preserved. What was a bug is the DUPLICATE
+    glob("*.csv") + glob("*.tmp.csv"), which counted every tmp file's rows twice,
+    since glob("*.csv") already matches "*.tmp.csv". Inverted from the original
+    pinning test with the user's explicit sign-off; see commit history. If this
+    ever needs to change to "exclude tmp rows", that's a deliberate reversal of
+    documented behavior, not a bug fix -- don't make it silently."""
     _write_csv(gm.RESULTS_DIR / "AAPL.tmp.csv", [
         {"firm": "AAPL", "question": "sentiment", "model": gm.MODEL_LABEL,
          "temperature": 0.0, "run": 0, "output": "positive"},
     ])
     df = gm.combine_results()
-    assert len(df) == 2, (
-        "if this fails, the double-glob bug was fixed -- update this test (and the "
-        "finding it pins) to match"
-    )
+    assert len(df) == 1  # present (inclusion preserved), but not duplicated

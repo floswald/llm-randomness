@@ -13,6 +13,14 @@ preserved as-is rather than unified:
   - regress_one_run() additionally skips zero-variance tone (all runs agreeing),
     and temperature=0.0 disagreement RAISES (aborts the firm) rather than warning.
 
+One deliberate fix: combine_results() used to glob both "*.csv" and "*.tmp.csv"
+and double-count every in-progress firm's rows, since "*.csv" already matches
+"*.tmp.csv". Fixed to a single glob -- INCLUSION of in-progress rows is kept
+(that part is intentional, per this notebook's own "Combine" markdown cell),
+only the duplication was a bug. See _finished_csv_files() in deepseek.py /
+openai_gpt.py for the opposite fix: those two exclude tmp rows entirely,
+since their own combine cell assumes only finished firms are counted.
+
 CachedGemmaSession (imported from .gemma_cache, added in a separate commit) is
 reconstructed from this notebook's call sites -- the original gemma_cache.py
 that the notebook says ships "beside the notebook" is not present anywhere in
@@ -193,7 +201,11 @@ def run_all() -> None:
 
 
 def combine_results():
-    csv_files = sorted(RESULTS_DIR.glob("*.csv")) + sorted(RESULTS_DIR.glob("*.tmp.csv"))
+    # By design (see the notebook's own "Combine" cell), this includes in-progress
+    # rows -- glob("*.csv") already matches "*.tmp.csv" (it ends in ".csv"), so the
+    # separate "*.tmp.csv" glob that used to sit here just double-counted every tmp
+    # file's rows. Fixed to the single glob; inclusion of tmp rows is preserved.
+    csv_files = sorted(RESULTS_DIR.glob("*.csv"))
     frames = [f for f in (load_matching_rows(p) for p in csv_files) if len(f)]
 
     if not frames:

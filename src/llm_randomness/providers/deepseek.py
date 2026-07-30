@@ -5,8 +5,8 @@ Figure 3 (left) of the paper.
 
 Notebook-cell globals become explicit function parameters (`client`, `df`,
 `returns`) where the notebook relied on execution-order state instead --
-otherwise this is the same code as shipped, with one deliberate exception:
-see TOTAL_PER_FIRM below.
+otherwise this is the same code as shipped, with two deliberate exceptions:
+see TOTAL_PER_FIRM and _finished_csv_files() below.
 """
 import difflib
 import os
@@ -252,8 +252,17 @@ def run_all(client) -> list:
     return failures
 
 
+def _finished_csv_files():
+    """RESULTS_DIR.glob("*.csv") also matches "*.tmp.csv" (it ends in ".csv"), which
+    would silently pull an interrupted firm's partial rows into the combined/regression
+    output. Unlike gemma (which includes in-progress rows by documented design), this
+    notebook's own "N/M firms complete" print assumes only finished firms are counted --
+    so here the fix is to exclude, not to preserve. See commit history."""
+    return sorted(p for p in RESULTS_DIR.glob("*.csv") if not p.name.endswith(".tmp.csv"))
+
+
 def combine_results():
-    csv_files = sorted(RESULTS_DIR.glob("*.csv"))
+    csv_files = _finished_csv_files()
     print(f"{len(csv_files)}/{len(load_firms())} firms complete")
     if not csv_files:
         print("No firms completed yet.")
@@ -309,7 +318,7 @@ def fetch_returns(tickers: list) -> pd.Series:
 def prepare_sentiment_frame() -> tuple[pd.DataFrame, pd.Series]:
     """Load every firm's results CSV, digitize sentiment, and fetch matching returns.
     Returns (df, returns)."""
-    csv_files = sorted(RESULTS_DIR.glob("*.csv"))
+    csv_files = _finished_csv_files()
     df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
     df["temperature"] = df["temperature"].astype(str)
     df["tone"] = df["output"].map(digitize_sentiment)
