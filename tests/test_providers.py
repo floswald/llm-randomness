@@ -188,6 +188,16 @@ def test_anthropic_sends_model_max_tokens_and_messages():
     assert call["messages"] == [{"role": "user", "content": "x"}]
 
 
+def test_anthropic_sends_thinking_disabled_on_every_call():
+    """Opus 5 defaults to extended thinking ENABLED -- confirmed live, a call with
+    no `thinking` param spent its whole MAX_TOKENS budget on a ThinkingBlock and
+    never produced a text block. Must be disabled on every call, mirroring
+    deepseek.py's THINKING_DISABLED."""
+    client = FakeAnthropicClient()
+    claude.call_one(client, prompt_text="x")
+    assert client.calls[0]["thinking"] == {"type": "disabled"}
+
+
 def test_anthropic_never_sends_temperature():
     client = FakeAnthropicClient()
     claude.call_one(client, prompt_text="x")

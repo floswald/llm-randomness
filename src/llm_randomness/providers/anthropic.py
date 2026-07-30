@@ -3,11 +3,12 @@
 Not part of the original paper's three figures -- added as a fourth provider,
 mirroring openai_gpt.py's shape (single condition, no temperature override,
 digitize_sentiment returns None for unparseable output rather than defaulting to
-neutral). Grounded in the real, installed anthropic SDK (0.120.2): Messages.create()
-signature, Message.stop_reason literal values ("end_turn", "max_tokens",
-"stop_sequence", "tool_use", "pause_turn", "refusal",
-"model_context_window_exceeded"), and APIError -- inspected directly rather than
-assumed.
+neutral). Grounded in the real, installed anthropic SDK (0.120.2) and live calls, not assumed:
+Messages.create() signature, Message.stop_reason literal values ("end_turn",
+"max_tokens", "stop_sequence", "tool_use", "pause_turn", "refusal",
+"model_context_window_exceeded"), APIError, and -- caught by a live call during
+testing -- Opus 5 defaulting to extended thinking ENABLED, which silently ate the
+whole MAX_TOKENS budget before any text block appeared. See THINKING_DISABLED below.
 """
 import os
 import threading
@@ -33,6 +34,13 @@ RESULTS_DIR = Path("./results_anthropic")
 N_RUNS = 200       # repeated calls per firm (no temperature axis)
 MAX_WORKERS = 5
 MAX_TOKENS = 20    # small safety margin above the bare minimum for a one-word answer
+
+# Opus 5 defaults to extended thinking ENABLED. Confirmed live: a call with no
+# `thinking` param spent 23 tokens on a ThinkingBlock before the "neutral" TextBlock,
+# leaving 0 of the remaining MAX_TOKENS=20 budget for the actual answer --
+# stop_reason="max_tokens" with no text block, an unusable retry. Sent on every
+# request, mirroring deepseek.py's THINKING_DISABLED for the same reason.
+THINKING_DISABLED = {"type": "disabled"}
 
 QUESTIONS = {
     "sentiment": {
@@ -106,7 +114,7 @@ def call_one(client, prompt_text: str):
     pending and gets retried on the next pass over this firm."""
     try:
         r = client.messages.create(
-            model=MODEL_ID, max_tokens=MAX_TOKENS,
+            model=MODEL_ID, max_tokens=MAX_TOKENS, thinking=THINKING_DISABLED,
             messages=[{"role": "user", "content": prompt_text}],
         )
     except APIError as e:
