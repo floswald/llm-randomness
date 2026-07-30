@@ -6,6 +6,7 @@ requires the tone regressor to have at least 2 distinct values (zero-variance gu
 import pandas as pd
 import pytest
 
+from llm_randomness.providers import anthropic as claude
 from llm_randomness.providers import deepseek, gemma, openai_gpt
 
 
@@ -95,3 +96,21 @@ def test_gemma_regress_one_run_valid_regression():
     assert result is not None
     assert result["temperature"] == 0.0
     assert result["n"] == 4
+
+
+def test_anthropic_regress_one_run_below_min_firms_returns_none():
+    df = pd.DataFrame([{"firm": "AAPL", "run": 0, "tone": 1}])
+    returns = _returns({"AAPL": 0.1})
+    assert claude.regress_one_run(df, returns, 0) is None
+
+
+def test_anthropic_regress_one_run_valid_regression():
+    df = pd.DataFrame([
+        {"firm": f, "run": 0, "tone": t}
+        for f, t in zip(["AAPL", "BA", "CAT"], [1, -1, 0])
+    ])
+    returns = _returns({"AAPL": 0.2, "BA": -0.1, "CAT": 0.0})
+    result = claude.regress_one_run(df, returns, 0)
+    assert result is not None
+    assert result["n"] == 3
+    assert "temperature" not in result  # no temperature axis, mirroring openai_gpt

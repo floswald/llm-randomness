@@ -19,6 +19,7 @@ N_RUNS (see the deepseek fixtures below).
 import pandas as pd
 import pytest
 
+from llm_randomness.providers import anthropic as claude
 from llm_randomness.providers import deepseek, gemma, openai_gpt
 
 
@@ -145,6 +146,53 @@ def test_openai_load_matching_rows_drops_other_model_rows(oa):
          "temperature": "default", "run": 0, "output": "positive"},
     ])
     assert len(oa.load_matching_rows(path)) == 0
+
+
+# ---------------------------------------------------------------- anthropic (Opus)
+
+
+@pytest.fixture
+def an(tmp_path, monkeypatch):
+    monkeypatch.setattr(claude, "FILINGS_DIR", tmp_path / "filings")
+    monkeypatch.setattr(claude, "RESULTS_DIR", tmp_path / "results")
+    claude.FILINGS_DIR.mkdir()
+    claude.RESULTS_DIR.mkdir()
+    monkeypatch.setattr(claude, "N_RUNS", 2)  # no TOTAL_PER_FIRM here -- N_RUNS IS the total,
+    return claude                              # mirroring openai_gpt
+
+
+def test_anthropic_is_fully_done_uses_n_runs_directly(an):
+    assert an.is_fully_done("AAPL") is False
+    _write_csv(an.firm_result_path("AAPL"), [
+        {"firm": "AAPL", "question": "sentiment", "model": an.MODEL_LABEL,
+         "temperature": "default", "run": r, "output": "positive"} for r in range(2)
+    ])
+    assert an.is_fully_done("AAPL") is True
+
+
+def test_anthropic_load_matching_rows_drops_other_model_rows(an):
+    path = an.RESULTS_DIR / "AAPL.csv"
+    _write_csv(path, [
+        {"firm": "AAPL", "question": "sentiment", "model": "wrong-model-id",
+         "temperature": "default", "run": 0, "output": "positive"},
+    ])
+    assert len(an.load_matching_rows(path)) == 0
+
+
+def test_anthropic_combine_results_excludes_tmp_csv_rows(an):
+    """anthropic.py mirrors deepseek/openai_gpt's fix, not gemma's inclusion --
+    _finished_csv_files() excludes "*.tmp.csv"."""
+    _write_csv(an.RESULTS_DIR / "AAPL.csv", [
+        {"firm": "AAPL", "question": "sentiment", "model": an.MODEL_LABEL,
+         "temperature": "default", "run": 0, "output": "positive"},
+    ])
+    _write_csv(an.RESULTS_DIR / "BA.tmp.csv", [
+        {"firm": "BA", "question": "sentiment", "model": an.MODEL_LABEL,
+         "temperature": "default", "run": 0, "output": "negative"},
+    ])
+    df = an.combine_results()
+    assert len(df) == 1
+    assert set(df["firm"]) == {"AAPL"}
 
 
 # ---------------------------------------------------------------- gemma
