@@ -36,7 +36,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
 OUT_DIR = ROOT / "data" / "item1a_excerpts"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

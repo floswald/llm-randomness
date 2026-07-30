@@ -13,3 +13,12 @@ tqdm>=4.65
 
 # local-model notebook (run_protocol_gemma.ipynb) — Apple Silicon only, install separately:
 #   pip install mlx mlx-vlm huggingface_hub
+
+# 10-K corpus reproduction (src/llm_randomness/filings/) — optional, SEC EDGAR fetch
+requests>=2.33
+beautifulsoup4>=4.14
+lxml>=6.1
+transformers>=5.6
+
+# tests
+pytest>=8.0

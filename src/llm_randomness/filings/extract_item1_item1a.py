@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from extract_item1a import CROSSREF_PHRASE, QUOTE_IMMEDIATELY_BEFORE, is_cross_reference
+from .extract_item1a import CROSSREF_PHRASE, QUOTE_IMMEDIATELY_BEFORE, is_cross_reference
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
 OUT_DIR = ROOT / "data" / "item1_and_item1a_excerpts"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

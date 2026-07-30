@@ -1,9 +1,0 @@
-# Reference environment: Python 3.14. Versions below are what the corpus was
-# produced/validated with; nearby versions should work. transformers is only
-# needed for the token-count step (steps 5-6).
-pandas==3.0.2
-requests==2.33.1
-beautifulsoup4==4.14.3
-lxml==6.1.1
-transformers==5.6.2
-tqdm==4.67.3

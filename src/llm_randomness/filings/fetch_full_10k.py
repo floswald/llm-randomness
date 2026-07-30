@@ -42,7 +42,7 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
 DATA = ROOT / "data"
 RAW_DIR = DATA / "full_filings" / "raw_html"
 TEXT_DIR = DATA / "full_filings" / "text"
