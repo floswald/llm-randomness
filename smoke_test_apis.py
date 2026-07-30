@@ -49,12 +49,11 @@ def test_openai():
 
 
 def test_anthropic():
-    # ANTHTROPIC_API_KEY_JPE: your second-account var, spelled as you set it --
-    # fix the typo (ANTHROPIC, not ANTHTROPIC) if that wasn't intentional.
-    key = (os.environ.get("ANTHROPIC_API_KEY")
-           or os.environ.get("ANTHTROPIC_API_KEY_JPE", ""))
+    # Pinned to the JPE account only, on purpose (2 Claude accounts on this
+    # machine) -- not falling back to ANTHROPIC_API_KEY.
+    key = os.environ.get("ANTHTROPIC_API_KEY_JPE")
     if not key:
-        print("[anthropic] SKIP -- set ANTHROPIC_API_KEY or ANTHTROPIC_API_KEY_JPE")
+        print("[anthropic] SKIP -- set ANTHTROPIC_API_KEY_JPE")
         return
     from llm_randomness.providers import anthropic as claude
     client = claude.build_client(key)
