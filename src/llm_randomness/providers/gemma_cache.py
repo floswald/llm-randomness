@@ -1,76 +1,103 @@
-"""Reconstruction of gemma_cache.py, referenced by notebooks/run_protocol_gemma.ipynb
-("gemma_cache.py beside the notebook") but not present anywhere in this repository as
-shipped -- see the commit that added this file.
+"""Prefix-cached generation for Gemma-4-26B-A4B via mlx_vlm.
 
-THIS IS NOT THE ORIGINAL FILE. The README's "perfect reproducibility" claim for the
-Gemma path cannot be verified against this reconstruction; it has not been run against
-the pinned unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit weights.
+One CachedGemmaSession = one fully-prefilled prompt, reused across as many
+generate() calls as needed. Only the one-time prefill is eliminated; decode
+cost is unchanged and inherently sequential, so this is caching, not
+parallelism. Roughly 15x end-to-end on this project's workload, with the
+speedup shrinking as output length grows and decode starts to dominate.
 
-Rebuilt from the notebook's own call sites (run_protocol_gemma.ipynb, "3. Prefix-cached
-generation" / "4. process_firm"):
+Snapshot-and-reconstruct, not trim-and-restore. Two constraints force that
+design:
 
-    session = CachedGemmaSession(model, processor, prompt)   # one prefill per prompt
-    output = session.generate(max_tokens, temperature)        # reused for every repeat
-    del session
+1. Gemma-4's 30-layer cache mixes 5 KVCache (full attention) with 25
+   RotatingKVCache (sliding window = 1024). trim_prompt_cache does not
+   reliably restore a RotatingKVCache once its window has wrapped, which it
+   always has for these excerpts (7K-40K tokens). Forcing all 30 layers to
+   plain KVCache is correct but ~13x slower to prefill, because the windowed
+   layers then matmul against the full prefix only to have it masked away.
+   So: prefill with the model's own fast mixed cache, snapshot each layer's
+   (class, .state, .meta_state), and rebuild via Cache.from_state().
 
-and from the notebook's docstring claim: "prefills each prompt once and reuses the KV
-cache across repeats -- roughly 1 minute per firm instead of 52", plus the README's
-requirement of mlx-vlm>=0.6.4 specifically because "the prefix caching relies on
-prompt-cache support that earlier versions lack".
+2. from_state() re-wraps the snapshot's array objects rather than copying
+   them, and RotatingKVCache's decode step writes in place. Without an
+   explicit copy, every generate() call overwrites the shared snapshot and
+   each subsequent call starts from a more corrupted prefix. _fresh_cache()
+   wraps each array in mx.array() to force an independent copy. Do not
+   remove this: the failure is silent and appears only in longer
+   generations (a 10-token determinism check passes; a 40-token one fails).
 
-Implementation follows mlx_vlm's own public, documented reuse pattern -- the same
-`PromptCacheState` + `stream_generate(..., prompt_cache_state=...)` mechanism used by
-mlx_vlm's own `chat.py` reference client (mlx_vlm 0.6.8, installed and inspected while
-writing this). `PromptCacheState.find_prefix_length()` matches leading tokens against
-the previous call's full sequence, so calling `generate()` repeatedly with the SAME
-`prompt` (this session's prompt never changes) reuses the full prefill after the first
-call -- only the short generation itself re-runs per (temperature, run).
+mlx_vlm also ships a general prefix-cache subsystem (mlx_vlm/apc.py), but
+its hook is wired only into the batch path, not the single-prompt
+generate() used here. Revisit only if this moves to batched generation.
 
-UPDATE, first live run against the real pinned weights on an M1 Pro (32GB), two
-issues found and fixed:
-
-1. Without `skip_special_tokens=True`, output was polluted with raw special tokens,
-   e.g. "<|channel><channel|>negative" instead of "negative" -- `stream_generate`'s
-   own default for that kwarg is False (confirmed by reading
-   mlx_vlm/generate/dispatch.py, `kwargs.pop("skip_special_tokens", False)`), not
-   True. Fixed by passing it explicitly below.
-
-2. Bigger issue, found on a second firm even with (1) fixed: an occasional mangled
-   fragment before the answer, e.g. "�thought\nnegative". Root cause: this class
-   was passing the raw prompt string straight to `stream_generate` WITHOUT ever
-   calling `apply_chat_template()` first. mlx_vlm's own reference client (chat.py)
-   always calls `apply_chat_template(processor, model.config, history, ...)` before
-   `stream_generate` -- `stream_generate` itself does NOT template the prompt
-   internally (confirmed by reading its source: it just tokenizes `prompt` as-is via
-   `prepare_inputs`). The templated prompt for this instruction-tuned ("-it") model
-   turns out to literally contain Gemma-4's own "<|channel>thought\n<channel|>"
-   structural markers before the assistant's turn -- feeding raw untemplated text
-   omitted that structure entirely, and the model's completion sometimes tried to
-   ad-lib fragments of the missing template, which is what leaked through as
-   mangled text. Verified live: same prompt, same weights -- broken without the
-   template, clean "neutral" with `apply_chat_template()` applied. Fixed below.
+Requires mlx-vlm>=0.6.4 (earlier versions have no prompt_cache support).
 """
-from mlx_vlm import PromptCacheState, stream_generate
+
+# Provenance note (not part of the original docstring above): this file was missing
+# from the repo as distributed -- run_protocol_gemma.ipynb imports it and the README
+# said it ships "beside the notebook," but no copy existed in git history. A
+# reconstruction was built here from call-site inference (generic mlx_vlm
+# PromptCacheState + stream_generate), then replaced with this, the original file,
+# supplied directly. Verified live against the real pinned weights on an M1 Pro: one
+# ~42s prefill per session, then ~0.2s/call for 10 subsequent generate() calls (vs.
+# ~34s/call with no measurable speedup from the reconstruction) -- clean output
+# throughout, no leaked template/channel tokens. Confirms the docstring's "roughly
+# 15x end-to-end" claim and the notebook's "~1 minute per firm instead of 52".
+
+import mlx.core as mx
+from mlx_vlm.generate import generate_step
 from mlx_vlm.prompt_utils import apply_chat_template
+from mlx_vlm.sample_utils import make_sampler
+from mlx_vlm.utils import prepare_inputs
 
 
 class CachedGemmaSession:
-    def __init__(self, model, processor, prompt: str):
+    """One checkpoint = one (firm, question) pair's fully-prefilled prompt.
+    Call .generate() as many times as needed; each call reconstructs a
+    fresh cache from the untouched snapshot, so calls are fully independent."""
+
+    def __init__(self, model, processor, question_prompt: str):
         self.model = model
         self.processor = processor
-        self.prompt = apply_chat_template(processor, model.config, prompt, num_images=0)
-        self.prompt_cache_state = PromptCacheState()
+        self.tokenizer = getattr(processor, "tokenizer", processor)
+
+        templated = apply_chat_template(processor, config=model.config, prompt=question_prompt)
+        inputs = prepare_inputs(processor, prompts=templated, add_special_tokens=False)
+        self._mask = inputs.get("attention_mask")
+
+        ids = inputs["input_ids"].reshape(-1).tolist()
+        checkpoint_ids = mx.array(ids[:-1])[None]
+        self._seed_token = ids[-1]
+
+        eos_ids = model.config.eos_token_id
+        self._eos_ids = set(eos_ids) if isinstance(eos_ids, (list, tuple)) else {eos_ids}
+
+        cache = model.language_model.make_cache()  # the model's own fast mixed cache
+        for _ in generate_step(checkpoint_ids, model, None, self._mask,
+                               prompt_cache=cache, max_tokens=0):
+            pass
+        self._snapshot = [(type(c), c.state, c.meta_state) for c in cache]
+
+    def _fresh_cache(self):
+        # mx.array(x) forces an independent copy -- see point 2 of the module
+        # docstring. Removing it silently corrupts every call after the first.
+        return [
+            cls.from_state(tuple(mx.array(a) for a in state), meta)
+            for cls, state, meta in self._snapshot
+        ]
 
     def generate(self, max_tokens: int, temperature: float) -> str:
-        text = ""
-        for chunk in stream_generate(
-            self.model,
-            self.processor,
-            self.prompt,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            prompt_cache_state=self.prompt_cache_state,
-            skip_special_tokens=True,
+        cache = self._fresh_cache()
+        tokens = []
+        for token, _ in generate_step(
+            mx.array([[self._seed_token]]), self.model, None, self._mask,
+            prompt_cache=cache, max_tokens=max_tokens,
+            # An explicit sampler takes precedence in generate_step, so the
+            # temperature kwarg is redundant. Kept deliberately: mlx_vlm's own
+            # default is 0.0, and the sampling regime IS the measurement here.
+            temperature=temperature, sampler=make_sampler(temp=temperature),
         ):
-            text += chunk.text
-        return text.strip()
+            if token in self._eos_ids:
+                break
+            tokens.append(token)
+        return self.tokenizer.decode(tokens)

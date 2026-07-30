@@ -21,10 +21,13 @@ only the duplication was a bug. See _finished_csv_files() in deepseek.py /
 openai_gpt.py for the opposite fix: those two exclude tmp rows entirely,
 since their own combine cell assumes only finished firms are counted.
 
-CachedGemmaSession (imported from .gemma_cache, added in a separate commit) is
-reconstructed from this notebook's call sites -- the original gemma_cache.py
-that the notebook says ships "beside the notebook" is not present anywhere in
-this repository.
+CachedGemmaSession (imported from .gemma_cache) is the original file the
+notebook's "gemma_cache.py beside the notebook" refers to -- not present in this
+repo's git history, supplied directly and verified live: ~42s one-time prefill,
+then ~0.2s/generate() call against the real pinned weights. See gemma_cache.py's
+own docstring for its snapshot-and-reconstruct design and why the generic
+prefix-cache path a first-pass reconstruction used here doesn't work for
+Gemma-4's mixed KVCache/RotatingKVCache layers.
 """
 import os
 import time

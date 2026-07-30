@@ -100,7 +100,7 @@ You only need the key for the script you intend to run; providers are independen
 - **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only — this script does not run on Colab, Linux or CUDA. Reference machine for perfect reproducibility: macOS 26, arm64.
 - **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
 - **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
-- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring); it has been reconstructed here from the notebook's call sites and grounded in `mlx-vlm`'s real, installed prompt-cache API — but is **not verified against the pinned model weights**, so treat the Gemma path's "perfect reproducibility" claim as unconfirmed until someone runs it end-to-end.
+- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring); it was missing from this repo entirely until it was supplied directly and verified live against the real pinned weights (~42s one-time prefill per firm, then ~0.2s per repeat generation — see [Running time](#running-time-measured-m1-pro--32gb) below).
 
 The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
 
@@ -108,18 +108,16 @@ The model itself downloads automatically on first run from a **pinned revision**
 
 ### Running time (measured, M1 Pro / 32GB)
 
-The notebook's own claim of "roughly 1 minute per firm instead of 52" (line 103 above) was **not reproduced** on this machine. Measured directly by timing `CachedGemmaSession.generate()` calls individually against the real pinned weights, on an Apple M1 Pro with 32GB unified memory:
+Measured directly by timing `CachedGemmaSession.generate()` calls individually against the real pinned weights, on an Apple M1 Pro with 32GB unified memory, using the real `gemma_cache.py`:
 
 | Call | Time |
 |---|---|
-| First call for a firm (includes the KV-cache prefill) | 35.8s |
-| Average of 10 subsequent calls (should be cache-warm, decode-only) | 34.5s |
+| Session init (one-time prefill) | 41.9s |
+| Average of 10 subsequent `generate()` calls | 0.21s |
 
-The first call and the cache-reused calls are statistically indistinguishable — no measurable caching speedup was observed under these conditions. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 40,000 generations total, one shared model instance, firms processed sequentially) at ~34.5s/generation: **40,000 × 34.5s ≈ 1.38M seconds ≈ 383 hours ≈ 16 days of continuous, unattended running** — not the ~1.7 hours the "1 min/firm" claim would imply.
+Clean output throughout (`neutral`/`Neutral`), no leaked template tokens. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 400 generations/firm, one shared model instance, firms processed sequentially): **42s prefill + 400 × 0.21s ≈ 127s/firm × 100 firms ≈ 3.5 hours total** — in the same ballpark as the notebook's own "~1 minute per firm" claim (this run's constant per-generation overhead is a bit higher, plausibly machine- or Metal-contention-dependent, but the order of magnitude matches).
 
-**A likely confound, not (necessarily) a property of the code:** this machine runs Microsoft Defender for Endpoint under a centrally managed policy (`mdatp health` shows `real_time_protection_enabled: true [managed]` — locked, cannot be disabled locally). Real-time endpoint scanning was consuming ~80% CPU (`wdavdaemon_unprivileged`) throughout this measurement, directly competing with MLX for CPU/memory bandwidth. A folder exclusion for `~/.cache/huggingface` was added (`mdatp exclusion folder add`, not policy-locked), which should reduce file-scan overhead on model loading, but likely does not address the per-generation cost measured above, since Defender's behavioral/endpoint-security-extension monitoring (separate from file scanning) stays active regardless of folder exclusions and generation itself is in-process Metal compute, not file I/O.
-
-**Bottom line:** if you're on a monitored/managed machine, budget for the possibility that a full local Gemma reproduction takes on the order of **days, not hours** — measure a small calibration run yourself (a few `generate()` calls, timed) before committing to an unattended multi-day run, since the true bottleneck (raw MLX/Metal throughput vs. endpoint-security contention) has not been isolated here.
+An earlier, generic reconstruction of `gemma_cache.py` (built from call-site inference before the real file was available) showed **no measurable caching speedup at all** — every call, first or repeat, took ~34s, which would have extrapolated to ~16 days for a full run. The real file's snapshot-and-reconstruct design (see its own docstring) is why: Gemma-4's cache mixes full-attention and sliding-window layers in a way the generic `mlx_vlm` prefix-cache path doesn't handle, so the reconstruction was silently paying full prefill cost on every call.
 
 ---
 
@@ -197,7 +195,7 @@ Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → e
 
 ## Limitations
 
-- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — though see the `gemma_cache.py` reconstruction note above.
+- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-measured-m1-pro--32gb) above).
 - **Stock returns are downloaded from Yahoo Finance at runtime** (via `yfinance`) rather than shipped, so Part 2's regression step depends on an external service.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
 - `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT and Claude Opus drop it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
@@ -215,7 +213,7 @@ Bibliographic data are from OpenAlex, released under CC0.
 `notebooks/` holds the original Jupyter notebooks this package was built from, unmodified. They are kept for provenance and are not the maintained entry point — `scripts/` is. Known issues in the notebooks as shipped, fixed in the `scripts/`/`src/` version and documented in git history:
 
 - `run_protocol_deepseek.ipynb` references an undefined `TOTAL_PER_FIRM` and would `NameError` on first run.
-- `run_protocol_gemma.ipynb` imports a `gemma_cache.py` that does not exist anywhere in this repository.
+- `run_protocol_gemma.ipynb` imports a `gemma_cache.py` that was not present anywhere in this repository's git history until it was supplied directly and placed at `src/llm_randomness/providers/gemma_cache.py`.
 - All three sentiment-protocol notebooks' combine/regression steps are affected by `Path.glob("*.csv")` also matching `"*.tmp.csv"`, pulling in-progress partial-firm rows into the "final" output (and, for Gemma, double-counting them).
 
 Run `pytest tests/` for the full picture of what's pinned and why.
