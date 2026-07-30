@@ -12,11 +12,13 @@ Usage:
     python scripts/run_protocol_gemma.py --n-runs 5 --corpus-dir ./item1_and_item1a_excerpts
 """
 import argparse
+import sys
 from pathlib import Path
 
-from llm_randomness.providers import gemma as gm
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from llm_randomness.providers import gemma as gm
 
 
 def parse_args():

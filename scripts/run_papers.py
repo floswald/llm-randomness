@@ -11,14 +11,16 @@ Usage:
 """
 import argparse
 import os
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
 
 import pandas as pd
 
 from llm_randomness.papers import fetch as F
 from llm_randomness.papers import market_share as M
-
-ROOT = Path(__file__).resolve().parent.parent
 
 
 def parse_args():

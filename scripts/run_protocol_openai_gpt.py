@@ -13,7 +13,10 @@ Usage:
 """
 import argparse
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from llm_randomness.providers import openai_gpt as oa
 

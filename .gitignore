@@ -7,5 +7,7 @@ __pycache__/
 results_deepseek/
 results_openai/
 results_gemma/
+results_anthropic/
 figures/*.png
 data/llm_mentions_*.xlsx
+*.log
