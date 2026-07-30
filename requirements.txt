@@ -1,0 +1,15 @@
+# OpenAlex journal-mention notebooks
+pandas>=1.5
+openpyxl>=3.0
+matplotlib>=3.5
+
+# sentiment-protocol notebooks (DeepSeek / OpenAI)
+openai>=1.40
+numpy>=1.24
+scipy>=1.10
+statsmodels>=0.14
+yfinance>=0.2
+tqdm>=4.65
+
+# local-model notebook (run_protocol_gemma.ipynb) — Apple Silicon only, install separately:
+#   pip install mlx mlx-vlm huggingface_hub
