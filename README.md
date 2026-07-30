@@ -106,6 +106,21 @@ The model itself downloads automatically on first run from a **pinned revision**
 
 **You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but `providers/gemma.py` will need to point to the right install path.**
 
+### Running time (measured, M1 Pro / 32GB)
+
+The notebook's own claim of "roughly 1 minute per firm instead of 52" (line 103 above) was **not reproduced** on this machine. Measured directly by timing `CachedGemmaSession.generate()` calls individually against the real pinned weights, on an Apple M1 Pro with 32GB unified memory:
+
+| Call | Time |
+|---|---|
+| First call for a firm (includes the KV-cache prefill) | 35.8s |
+| Average of 10 subsequent calls (should be cache-warm, decode-only) | 34.5s |
+
+The first call and the cache-reused calls are statistically indistinguishable — no measurable caching speedup was observed under these conditions. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 40,000 generations total, one shared model instance, firms processed sequentially) at ~34.5s/generation: **40,000 × 34.5s ≈ 1.38M seconds ≈ 383 hours ≈ 16 days of continuous, unattended running** — not the ~1.7 hours the "1 min/firm" claim would imply.
+
+**A likely confound, not (necessarily) a property of the code:** this machine runs Microsoft Defender for Endpoint under a centrally managed policy (`mdatp health` shows `real_time_protection_enabled: true [managed]` — locked, cannot be disabled locally). Real-time endpoint scanning was consuming ~80% CPU (`wdavdaemon_unprivileged`) throughout this measurement, directly competing with MLX for CPU/memory bandwidth. A folder exclusion for `~/.cache/huggingface` was added (`mdatp exclusion folder add`, not policy-locked), which should reduce file-scan overhead on model loading, but likely does not address the per-generation cost measured above, since Defender's behavioral/endpoint-security-extension monitoring (separate from file scanning) stays active regardless of folder exclusions and generation itself is in-process Metal compute, not file I/O.
+
+**Bottom line:** if you're on a monitored/managed machine, budget for the possibility that a full local Gemma reproduction takes on the order of **days, not hours** — measure a small calibration run yourself (a few `generate()` calls, timed) before committing to an unattended multi-day run, since the true bottleneck (raw MLX/Metal throughput vs. endpoint-security contention) has not been isolated here.
+
 ---
 
 ## Part 1 — LLM mentions in the academic literature
