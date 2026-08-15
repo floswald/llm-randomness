@@ -3,13 +3,26 @@ pandas>=1.5
 openpyxl>=3.0
 matplotlib>=3.5
 
-# sentiment-protocol notebooks (DeepSeek / OpenAI)
+# sentiment-protocol notebooks (DeepSeek / OpenAI / Anthropic)
 openai>=1.40
+anthropic>=0.120
 numpy>=1.24
 scipy>=1.10
 statsmodels>=0.14
 yfinance>=0.2
 tqdm>=4.65
 
-# local-model notebook (run_protocol_gemma.ipynb) — Apple Silicon only, install separately:
-#   pip install mlx mlx-vlm huggingface_hub
+# local-model protocol (src/llm_randomness/providers/gemma.py) — Apple Silicon only,
+# these markers make `pip install -r requirements.txt` a no-op for them elsewhere
+mlx>=0.31.2; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-vlm>=0.6.4; sys_platform == "darwin" and platform_machine == "arm64"
+huggingface_hub>=1.11.0; sys_platform == "darwin" and platform_machine == "arm64"
+
+# 10-K corpus reproduction (src/llm_randomness/filings/) — optional, SEC EDGAR fetch
+requests>=2.33
+beautifulsoup4>=4.14
+lxml>=6.1
+transformers>=5.6
+
+# tests
+pytest>=8.0
