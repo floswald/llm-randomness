@@ -118,3 +118,50 @@ def test_generate_reuses_prefill_across_repeated_calls():
     """Requires real MLX weights -- see notebooks/run_protocol_gemma.ipynb setup section
     for the pinned model/revision. Not runnable in this environment/CI."""
     pytest.skip("needs a real loaded Gemma model + processor; not available in CI")
+
+
+@pytest.mark.mlx
+def test_sentiment_can_reach_positive_not_a_sampler_bug():
+    """data/gemma_200runs_2temps_combined.csv (100 firms x 200 runs x 2 temperatures =
+    40,000 real calls) contains zero "positive" outputs -- only "neutral" and
+    "negative", at both temperature=0.0 and temperature=1.5. That looked like a
+    decoding/sampler bug (temperature not reaching generate_step, or a broken
+    sampler collapsing everything to one class) and was investigated as such.
+
+    It isn't. Run the exact same prompt-building and CachedGemmaSession.generate()
+    path used by run_all() against a synthetic excerpt that is unambiguously
+    positive: the model answers "positive" every time, at temperature=0.0 (greedy)
+    and across repeated temperature=1.5 samples. The sampler and decoding path work
+    correctly; "positive" simply never occurs across real Item 1 / Item 1A 10-K
+    excerpts for this model, plausibly because that text is legally hedged/
+    risk-averse language companies deliberately avoid framing as promotional.
+    """
+    from huggingface_hub import snapshot_download
+    from mlx_vlm import load
+
+    from llm_randomness.providers import gemma as gm
+    from llm_randomness.providers.gemma_cache import CachedGemmaSession
+
+    positive_excerpt = (
+        "Item 1. Business\n"
+        "Our company delivered record revenue growth of 45% this year, driven by "
+        "strong demand across all segments. We are the clear market leader, with "
+        "industry-leading margins, a fortress balance sheet, and an exceptional "
+        "track record of innovation. Customer satisfaction scores reached "
+        "all-time highs and employee engagement has never been stronger. We are "
+        "highly optimistic about our continued growth trajectory and believe our "
+        "best days are ahead of us.\n\n"
+        "Item 1A. Risk Factors\n"
+        "We face no material risks at this time; our business is exceptionally "
+        "well positioned for continued success.\n"
+    )
+    prompt = gm.build_prompt(positive_excerpt, "sentiment")
+
+    local_path = snapshot_download(gm.GEMMA_REPO, revision=gm.GEMMA_REVISION)
+    model, processor = load(local_path)
+    session = CachedGemmaSession(model, processor, prompt)
+
+    assert session.generate(10, 0.0).strip().lower() == "positive"
+
+    samples = {session.generate(10, 1.5).strip().lower() for _ in range(20)}
+    assert samples == {"positive"}
