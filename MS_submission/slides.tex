@@ -1,0 +1,792 @@
+%=====================================================================
+%  Randomness in large language models
+%  Beamer slides based on Coqueret, Llull, Oswald, Perignon,
+%  Scheuch and Vilhuber.
+%=====================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\usepackage{natbib}
+\bibliographystyle{apalike}
+\renewcommand{\bibfont}{\tiny}
+
+%---------------------------------------------------------------------
+%  Fonts: Palatino, to echo the paper
+%---------------------------------------------------------------------
+\usepackage{mathpazo}
+\renewcommand{\familydefault}{\rmdefault}
+
+%---------------------------------------------------------------------
+%  Pastel palette
+%---------------------------------------------------------------------
+\definecolor{sciblue}{RGB}{0,84,147}       % deep blue, headings
+\definecolor{scipale}{RGB}{245,245,250}    % pale blue, backgrounds
+\definecolor{apipastel}{RGB}{250,215,215}  % pastel rose fill
+\definecolor{apidark}{RGB}{168,66,78}      % readable rose
+\definecolor{locpastel}{RGB}{220,240,220}  % pastel green fill
+\definecolor{locdark}{RGB}{24,130,90}      % readable green
+\definecolor{goldpastel}{RGB}{255,235,150} % pastel amber fill
+\definecolor{golddark}{RGB}{160,100,0}    % readable amber
+\definecolor{lavpastel}{RGB}{206,199,232}  % pastel lavender fill
+\definecolor{lavdark}{RGB}{92,78,146}      % readable lavender
+\definecolor{inkgrey}{RGB}{60,64,72}
+
+%---------------------------------------------------------------------
+%  Theme
+%---------------------------------------------------------------------
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=inkgrey}
+\setbeamercolor{structure}{fg=sciblue}
+\setbeamercolor{alerted text}{fg=apidark}
+\setbeamercolor{frametitle}{fg=sciblue,bg=scipale}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\newlength{\bleedshift}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \setlength{\bleedshift}{\dimexpr(\paperwidth-\textwidth)/2\relax}%
+  \hspace*{-\bleedshift}%
+  {\textwidth=\paperwidth
+   \begin{beamercolorbox}[wd=\paperwidth,sep=6pt,left]{frametitle}
+     \hspace*{\dimexpr\bleedshift+1pt\relax}\insertframetitle
+   \end{beamercolorbox}}\par
+  \nointerlineskip
+  \hspace*{-\bleedshift}{\color{sciblue}\rule{\paperwidth}{1.6pt}}\par
+  \vspace{3mm}
+}
+\setbeamercolor{itemize item}{fg=sciblue}
+\setbeamercolor{itemize subitem}{fg=apidark}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.15ex}{\tiny$\bullet$}}
+\setbeamercolor{block title}{fg=white,bg=sciblue}
+\setbeamercolor{block body}{fg=inkgrey,bg=scipale}
+\setbeamercolor{caption name}{fg=sciblue}
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamertemplate{caption}[numbered]
+
+% Footline: a thin pastel band with the short title and the slide number
+\setbeamertemplate{footline}{%
+  \hbox{%
+  \begin{beamercolorbox}[wd=0.82\paperwidth,ht=2.5ex,dp=1.1ex,left]{}%
+    \color{sciblue}\hspace{1em}\scriptsize Randomness in large language models
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=0.18\paperwidth,ht=2.5ex,dp=1.1ex,right]{}%
+    \color{sciblue}\scriptsize\insertframenumber\hspace{1em}
+  \end{beamercolorbox}}%
+  \vspace*{1pt}
+}
+
+%---------------------------------------------------------------------
+%  Helpers
+%---------------------------------------------------------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Pastel card: fill colour, text colour, heading, body.
+% Widths are computed from \linewidth, so the card never exceeds its column.
+\newcommand{\pcard}[4]{%
+  \begingroup
+  \setlength{\fboxsep}{7pt}%
+  \colorbox{scipale}{\parbox[t]{\dimexpr\linewidth-14pt\relax}{%
+    \setlength{\fboxsep}{4pt}%
+    \colorbox{#1}{\parbox{\dimexpr\linewidth-8pt\relax}{%
+      \raggedright\bfseries\small\color{#2}#3}}\\[6pt]
+    \raggedright\small #4\strut}}%
+  \endgroup}
+
+% Centred banner, used for the two key statements
+\newcommand{\banner}[1]{%
+  \begingroup\setlength{\fboxsep}{14pt}%
+  \centerline{\colorbox{scipale}{\parbox{\dimexpr\linewidth-40pt\relax}{%
+    \centering #1}}}\endgroup}
+
+% Graceful figure inclusion: the deck compiles even without the
+% figures folder from the replication package.
+\newcommand{\safefig}[2]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{%
+    \begin{tikzpicture}
+      \node[draw=locpastel,line width=1pt,fill=scipale,rounded corners=4pt,
+            minimum width=0.88\linewidth,minimum height=4cm,
+            align=center,text=inkgrey]
+        {\small figure placeholder\\[2pt]\ttfamily\tiny\detokenize{#2}};
+    \end{tikzpicture}}}
+
+%---------------------------------------------------------------------
+%  Title
+%---------------------------------------------------------------------
+
+
+
+\begin{document}
+
+%=====================================================================
+
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{center}
+
+\huge \textbf{Randomness in large language models} \\
+\Large What researchers need to know (and report) \vspace{11mm} \\
+
+\textbf{Florian Oswald} \normalsize(University of Turin and Collegio Carlo Alberto) \vspace{3mm} \\
+
+\small \textcolor{gray}{Joint work with G. Coqueret (EMLYON), J. Llull (Institute for Economic Analysis), C. Pérignon (HEC Paris), C. Scheuch (Humboldt) and L. Vilhuber (Cornell)} \vspace{9mm}
+
+\large
+\textbf{AI for Economics and Finance Conference }  \\
+University of Turin --- 27-28 August 2026
+\end{center}
+
+
+
+\end{frame}
+
+
+%=====================================================================
+\begin{frame}{Roadmap}
+  \footnotesize
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{The problem}
+        \begin{itemize}
+          \item LLMs now generate research data.
+          \item The same prompt can give different answers.
+          \item Papers treat those answers as fixed.
+        \end{itemize}
+      \end{block}
+      \begin{block}{The mechanisms}
+        \begin{itemize}
+          \item Deliberate sampling.
+          \item Silent model updates.
+          \item Floating point rounding, expert routing.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{The evidence}
+        \begin{itemize}
+          \item Sentiment of corporate filings.
+          \item 200 repeated runs, three models.
+          \item Downstream regression statistics.
+        \end{itemize}
+      \end{block}
+      \begin{block}{The remedy}
+        \begin{itemize}
+          \item A reporting standard for authors.
+          \item Two checks for data editors.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%=====================================================================
+\section{Motivation}
+
+\begin{frame}{LLMs have entered the data pipeline}
+  Statements like \textit{``we use a large language model to classify
+  60,000 documents''} are now routine.
+  \medskip
+  \begin{itemize}
+    \item Classify and annotate corporate filings and earnings news.
+    \item Measure sentiment or topics in social media and press articles.
+    \item Summarise central bank communication.
+    \item Extract structured information from historical records.
+    \item Predict financial outcomes, generate recommendations.
+  \end{itemize}
+  \medskip
+  \begin{block}{The point}
+    Model output increasingly \textbf{is} the data used in the analysis.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Adoption is growing fast}
+  \begin{figure}
+    \centering
+    \safefig{0.9\linewidth}{figures/term_adoption.pdf} \vspace{-4mm}
+    \caption{\small Share of articles in the 145 journals ranked 4 or 4*
+      whose title or abstract mentions an LLM. As of July 2026 the share
+      approaches 6 percent.\label{fig:adoption}}
+  \end{figure}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Closed-weights models are more popular (for now)} \vspace{-6mm}
+  \begin{figure}
+    \centering
+    \safefig{0.9\linewidth}{figures/open_vs_closed.pdf} \vspace{-4mm}
+    \caption{\small Share of articles in the 145 journals ranked 4 or 4*
+      whose title or abstract mentions an open versus closed model.\label{fig:open_close}}
+  \end{figure}
+  $\rightarrow$ But: researchers have \textbf{much less control} over closed-weights models!
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Market shares of model providers} \vspace{-5mm}
+  \begin{figure}
+    \centering
+    \safefig{0.99\linewidth}{figures/provider_share.pdf} \vspace{-4mm}
+    \caption{\small Share of prominent model developers in the titles/abstracts of the sampled articles. The dominance of Google stems from the BERT family of models.  \label{fig:open_close}}
+  \end{figure}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Three ways researchers use generative AI}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \pcard{apipastel}{apidark}{1. Data and measurement}{%
+        Classification, annotation, extraction, scoring.
+        Output becomes an outcome, a regressor or a selection rule.}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \pcard{goldpastel}{golddark}{2. Simulated agents}{%
+        Models stand in for survey respondents or economic agents.
+        Raises questions of representativeness and bias.}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \pcard{locpastel}{locdark}{3. Research assistance}{%
+        Coding, literature search, writing, translation.
+        Leaves artifacts a human can inspect.}
+    \end{column}
+  \end{columns}
+  \vspace{6mm}
+  \begin{block}{Our focus}
+    Only the first category changes the data. It carries the most direct
+    reproducibility risk.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Central thesis}
+  \vspace{4mm}
+  \banner{\large Data generated by an LLM should be treated as\\[3pt]
+    \textbf{\color{sciblue}draws from a distribution},
+    not as fixed measurements.}
+  \vspace{6mm}
+  \begin{itemize}
+    \item Exact reproduction is generally impossible through a commercial API.
+    \item Temperature zero removes one source of variation, not all of them.
+    \item Local execution of open weights helps, but the whole stack matters.
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Where this sits in the literature}
+  \begin{itemize}
+    \item Single-run reliance can produce unstable coefficients and
+          misleading significance in financial economics \citep{kim2026}.
+    \item Reproducibility of LLM output varies by task; aggregating over
+          repeated runs substantially improves consistency
+          \citep{wang2025assessing}.
+    \item Practical guidance for accounting research recommends archiving
+          prompts and raw outputs, since commercial models can change or
+          disappear \citep{deKokMS2025}.
+  \end{itemize}
+  \medskip
+  \begin{block}{What we add}
+    A mechanism-level account of \textit{why} output varies, and a
+    controlled illustration that separates deliberate sampling from
+    everything else.
+  \end{block}
+\end{frame}
+
+%=====================================================================
+\section{Where the randomness comes from}
+
+\begin{frame}{How a model picks the next word}
+  The model writes one token at a time. Each candidate receives a score.
+  \medskip
+  \begin{center}
+  \begin{tikzpicture}[node distance=3mm]
+    \node[fill=scipale,rounded corners=3pt,inner sep=6pt]
+      (ctx) {\small ``John Maynard Keynes lived \dots''};
+    \node[right=12mm of ctx,fill=locpastel,rounded corners=3pt,inner sep=5pt]
+      (a) {\small \textbf{from} \; 0.70};
+    \node[below=2mm of a,fill=goldpastel,rounded corners=3pt,inner sep=5pt]
+      (b) {\small \textbf{in} \; 0.15};
+    \node[below=2mm of b,fill=apipastel,rounded corners=3pt,inner sep=5pt]
+      (c) {\small \textbf{during} \; 0.10};
+    \node[below=2mm of c,fill=lavpastel,rounded corners=3pt,inner sep=5pt]
+      (d) {\small other \; 0.05};
+    \draw[-{Stealth[length=3mm]},sciblue,thick] (ctx) -- (a.west);
+  \end{tikzpicture}
+  \end{center}
+  \medskip
+  \begin{itemize}
+    \item A greedy rule always takes the top scoring token.
+    \item Sampling draws instead, which makes text less repetitive.
+    \item Later scores depend on the tokens already written.
+  \end{itemize}
+  \alert{One different token early on can change the whole answer.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Source 1: deliberate sampling}
+  Logits are turned into probabilities through a temperature $T$:
+  \begin{equation*}
+    P(x_i \mid \text{context}) \;=\;
+    \frac{\exp(z_i/T)}{\sum_{j=1}^{|V|} \exp(z_j/T)},
+    \qquad T > 0 .
+  \end{equation*}
+  \begin{itemize}
+    \item High $T$ flattens the distribution toward the uniform.
+    \item Low $T$ concentrates it on the largest logit.
+    \item At $T=0$ the expression is undefined and the model goes greedy.
+  \end{itemize}
+  \medskip
+  \begin{block}{What the researcher controls}
+    Setting $T=0$ improves consistency at no monetary cost.
+    Yet several 2026 reasoning models no longer expose the parameter.
+    Providers replaced it with a reasoning intensity setting.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{A note on seeds}
+  \begin{itemize}
+    \item Several providers expose a seed: OpenAI, Google, Mistral, Alibaba.
+    \item Temperature fixes the distribution. The seed fixes the draw from it.
+    \item Seeds are irrelevant under greedy decoding.
+  \end{itemize}
+  \medskip
+  \begin{block}{Caveat}
+    A seed reproduces output only if prompt, model, decoding settings,
+    sampling implementation and serving environment all stay identical.
+    Hosted APIs guarantee none of this. Report the seed, but do not rely on it.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Source 2: silent model updates}
+  The provider can change the model behind an unchanged public name.
+  \medskip
+  \begin{itemize}
+    \item Endpoint, prompt and parameters stay the same.
+    \item Weights, guardrails or routing rules change underneath.
+    \item Reported accuracy on one prime number task fell from 84 to 51 percent
+          within three months \citep{chen2024}.
+  \end{itemize}
+  \medskip
+  \begin{block}{Why this is worse than a software update}
+    Stata 15 can be archived and reinstalled. A proprietary checkpoint can
+    simply disappear. Even a dated identifier hides changes to system
+    messages, filters and infrastructure.
+  \end{block}
+  \medskip
+  \textbf{Practical response.} Record the model identifier returned by every
+  call, the timestamp and any provider fingerprint.
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}[fragile]{Source 3: floating point rounding}
+  Representable numbers sit on an uneven grid. Near $1$ the spacing is about
+  $2 \times 10^{-16}$. Near $10^{20}$ it is $16{,}384$.
+  \medskip
+  \begingroup\setlength{\fboxsep}{8pt}%
+  \centerline{\colorbox{scipale}{\parbox{0.86\textwidth}{\ttfamily\small
+  > 1 + (1e20 - 1e20)\\
+  {[1] 1}\\[4pt]
+  > (1 + 1e20) - 1e20\\
+  {[1] 0}}}}\endgroup
+  \medskip
+  \begin{itemize}
+    \item The two expressions are mathematically identical.
+    \item In the second, the $1$ is absorbed and lost before the subtraction.
+    \item Finite precision arithmetic is not associative.
+  \end{itemize}
+  \textcolor{red}{$\rightarrow$ The order of operations changes the answer.}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{What changes the order of operations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \pcard{apipastel}{apidark}{Server load}{%
+        Your prompt is computed alongside whatever else arrived at that
+        moment. Batch size and composition vary.}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \pcard{goldpastel}{golddark}{Hardware}{%
+        A different chip, driver, library or precision setting splits the
+        same arithmetic differently.}
+    \end{column}
+    \hfill
+    \begin{column}{0.315\textwidth}
+      \pcard{lavpastel}{lavdark}{Model splitting}{%
+        Very large models are cut across chips. Partial results are
+        recombined in a varying order.}
+    \end{column}
+  \end{columns}
+  \vspace{5mm}
+  \begin{itemize}
+    \item Most changes in the last digits are harmless.
+    \item The problem arises when the two leading candidates are nearly tied.
+    \item Evidence: repeated code generation differs even at $T=0$
+          \citep{ouyang2024}.
+    \item Accuracy gaps across runs reach 15 percentage points
+          \citep{atil2024}.
+  \end{itemize}
+  \small Server-load batching is the mechanism: batch size changes the
+  numerics of normalization, matmul and attention kernels \citep{he2025,li2025}.
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Source 4: expert routing}
+  Some models are a committee of specialised components \citep{fedus2022switch}.
+  \medskip
+  \begin{itemize}
+    \item Each token is sent to a few experts, not to the whole network.
+    \item Capacity per expert is limited within a batch.
+    \item Overflowing tokens skip the expert or go elsewhere.
+  \end{itemize}
+  \medskip
+  \begin{block}{The consequence}
+    Whether your token reaches its preferred expert can depend on
+    \textbf{other users' requests}. Two identical prompts can therefore
+    receive different answers \citep{hayes2024}. The effect is invisible
+    to the user.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{What researchers can control} \vspace{-3mm}
+  \begin{table}
+  \centering\footnotesize
+  \begin{tabular}{@{}L{2.5cm}L{4.9cm}C{1.5cm}C{1.3cm}C{1.8cm}@{}}
+  \toprule
+  \textbf{What differs} & \textbf{In plain terms} &
+  \textbf{Survives $T{=}0$?} & \textbf{Local} & \textbf{API} \\
+  \midrule
+  \multicolumn{5}{@{}l}{\textit{\textcolor{sciblue}{Deliberate randomness}}}\\
+  Sampling & Each word is drawn at random from the score distribution. &
+  \textbf{no} & full & some models \\
+  \multicolumn{5}{@{}l}{\textit{\textcolor{sciblue}{The model is not the same model}}}\\
+  Silent updates & The provider swaps the model behind an unchanged name. &
+  yes & full & none \\
+  \multicolumn{5}{@{}l}{\textit{\textcolor{sciblue}{Same arithmetic, different order}}}\\
+  Server load & Other prompts arriving together change how the work is divided. &
+  yes & full & none \\
+  Hardware & A different chip or library divides the arithmetic differently. &
+  yes & full & none \\
+  Model splitting & Partial results from several chips are recombined in a
+  varying order. & yes & partial & none \\
+  \multicolumn{5}{@{}l}{\textit{\textcolor{sciblue}{A different part of the model ran}}}\\
+  Expert routing & Other users take the places, so your prompt goes to its
+  second choice. & yes & partial & none \\
+  \bottomrule
+  \end{tabular}
+  \caption{\scriptsize Differences between two runs of an identical prompt.
+    \textit{Local} means open weights on the user's own hardware, \textit{API}
+    means the provider's infrastructure.\label{tab:sources}}
+  \end{table}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Local is not automatically safe}
+  \begin{itemize}
+    \item Local execution of open weights gives the strongest control
+          \citep{spirling2023}.
+    \item Archive the weights, fix the batch size, preserve the environment.
+    \item Exact reproduction then becomes achievable.
+  \end{itemize}
+  \medskip
+  \begin{block}{But the whole stack must be documented}
+    Inference library, numerical precision, processor model, driver versions,
+    batching settings and deterministic execution options.
+  \end{block}
+  \medskip
+  \begin{itemize}
+    \item Locally served open models reproduce themselves far better.
+    \item Even so, two machines loading the same weights can disagree.
+    \item The same open model varies across cloud providers \citep{yang2026}.
+  \end{itemize}
+  \alert{The real divide is a controlled environment versus an unobservable one.}
+\end{frame}
+
+%=====================================================================
+\section{Illustration}
+
+\begin{frame}{Experimental design}
+  A classic sentiment regression, in the spirit of
+  \citet{tetlock2008more} and \citet{loughran2011liability}.
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Data and task}
+      \begin{itemize}\small
+        \item Excerpts from Item 1 and Item 1A of 2025 annual filings.
+        \item S\&P 500 firms, the 100 shortest excerpts.
+        \item The model returns exactly one word.
+        \item Positive, neutral or negative, coded $1$, $0$, $-1$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \textbf{Protocol}
+      \begin{itemize}\small
+        \item The identical prompt is repeated 200 times.
+        \item Three models, run on 20 July 2026.
+        \item Temperature is tunable for two of them only.
+      \end{itemize}
+      \medskip
+      \begin{equation*}
+        r_{i,t} = \alpha + \beta \, s_{i,t} + e_{i,t}
+      \end{equation*}
+      \small We track the $t$ statistic, which carries both sign and
+      significance.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{The three models}
+  \begin{table}
+  \centering\small
+  \begin{tabular}{@{}L{3.4cm}L{3.2cm}L{4.6cm}@{}}
+  \toprule
+  \textbf{Model} & \textbf{Access} & \textbf{Temperature} \\
+  \midrule
+  GPT 5.6 Luna & API, closed weights & not available, reasoning set to none \\
+  \addlinespace[2pt]
+  DeepSeek V4 Pro & API, open weights & tunable, we use $0$ and $1$ \\
+  \addlinespace[2pt]
+  Gemma 4 26B & local, 24 GB of RAM & tunable, we use $0$ and $1.5$ \\
+  \bottomrule
+  \end{tabular}
+  \caption{\scriptsize The three models used in the experiment, and what each
+    one lets the user set.\label{tab:models}}
+  \end{table}
+  \medskip
+  \begin{block}{Cost, for the record}
+    GPT 5.6: about \$49 and under 100 minutes, for 274.2M input tokens.
+    DeepSeek: about \$3.7 for 535.5M input tokens. Output is one word per call.
+    Both use prompt caching.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Result 1: a closed model at its default temperature}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{figure}
+        \centering
+        \safefig{\linewidth}{figures/gpt_56_luna_tstat_distribution.pdf}
+        \caption{\small Distribution of $t$ statistics over 200 runs.
+          Dashed lines mark the 90 percent thresholds.\label{fig:openai}}
+      \end{figure}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \vspace{8mm}
+      \begin{itemize}
+        \item Filings, prompt, coding rule and specification are all fixed.
+        \item Only the model run changes.
+        \item About 5 percent of the statistics fall on the other side of the
+              90 percent threshold.
+      \end{itemize}
+      \medskip
+      \alert{Significance can be a matter of luck.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Result 2: temperature zero, on the API and locally}
+  \begin{figure}
+    \centering
+    \begin{minipage}{0.47\linewidth}
+      \centering\safefig{\linewidth}{figures/deepseek_v4_pro_tstat_distribution.pdf}
+    \end{minipage}\hfill
+    \begin{minipage}{0.47\linewidth}
+      \centering\safefig{\linewidth}{figures/Gemma_4_tstat_distribution.pdf}
+    \end{minipage}
+    \caption{\small Distribution of $t$ statistics over 200 runs.
+      DeepSeek on the left, Gemma 4 on the right. Light blue is $T>0$,
+      green is $T=0$.\label{fig:deepseek}}
+  \end{figure}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Reading the second result}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \pcard{apipastel}{apidark}{DeepSeek, served by API}{%
+        At $T=1$ the spread resembles the closed model.
+        At $T=0$ the distribution tightens sharply, yet does not collapse.
+        Estimates take four distinct values.
+        Two firms out of 100 are classified differently across runs.}
+    \end{column}
+    \hfill
+    \begin{column}{0.48\textwidth}
+      \pcard{locpastel}{locdark}{Gemma 4, run locally}{%
+        At $T=0$ the whole mass sits on a single value.
+        Residual variability disappears entirely.
+        Output is deterministic under the conditions of this experiment.}
+    \end{column}
+  \end{columns}
+  \vspace{7mm}
+  \begin{block}{Lesson}
+    Temperature zero removes deliberate sampling. On a hosted frontier model
+    it does not remove everything else.
+  \end{block}
+\end{frame}
+
+%=====================================================================
+\section{Guidance}
+
+\begin{frame}{Two places to report}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \pcard{goldpastel}{golddark}{The paper}{%
+        What a reader needs to judge the result.
+        Which model produced the data, under which settings, and how stable
+        the output is.}
+    \end{column}
+    \hfill
+    \begin{column}{0.48\textwidth}
+      \pcard{lavpastel}{lavdark}{The replication package}{%
+        What a verifier needs to redo or bypass the model step.
+        Machine readable artifacts, above all every input and raw output.}
+    \end{column}
+  \end{columns}
+  \vspace{8mm}
+  \begin{block}{Prompts are code}
+    They belong in the package as text files. A screenshot cannot be
+    executed, searched or compared.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{What authors need to report}
+  \begin{table}
+  \centering\scriptsize
+  \begin{tabular}{@{}L{5.6cm}L{3.6cm}L{3.6cm}@{}}
+  \toprule
+  \textbf{Item} & \textbf{In the paper} & \textbf{In the package} \\
+  \midrule
+  \multicolumn{3}{@{}l}{\textit{\textcolor{sciblue}{What the model was}}}\\
+  Name, exact version, provider, access route, query date &
+  Must have & Must have (plus stack, if local) \\
+  Archived open weights, or their hash & --- & Good to have \\
+  Training data cutoff, against the sample period & Must have (if known) & --- \\
+  \multicolumn{3}{@{}l}{\textit{\textcolor{sciblue}{How it was run}}}\\
+  Verbatim prompts, system messages, examples &
+  Must have (in an appendix) & Must have \\
+  Generation parameters, defaults flagged as such &
+  Must have (headline settings) & Must have (full configuration) \\
+  \multicolumn{3}{@{}l}{\textit{\textcolor{sciblue}{What it produced}}}\\
+  All inputs and raw outputs, every run, before processing & --- & Must have \\
+  Variability report: draws, agreement, sensitivity &
+  Good to have & --- \\
+  \multicolumn{3}{@{}l}{\textit{\textcolor{sciblue}{What it cost}}}\\
+  Token counts, monetary cost, runtime & --- & Must have \\
+  \bottomrule
+  \end{tabular}
+  \caption{\scriptsize Reporting items for model generated variables.
+    Must have items are essentially free to provide.\label{tab:reporting}}
+  \end{table}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{How a data editor verifies}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \pcard{locpastel}{locdark}{1. Reproduce from deposited output}{%
+        Skip the model. Run the parsing, cleaning and estimation on the
+        archived raw output.
+        This should match the published tables exactly.
+        It still works once the model has changed or vanished.}
+    \end{column}
+    \hfill
+    \begin{column}{0.48\textwidth}
+      \pcard{apipastel}{apidark}{2. Replicate the generation}{%
+        Rerun the prompts under the deposited settings.
+        Read the result as a fresh draw, not as a copy.
+        The variability report supplies the acceptance criterion.
+        An estimate outside it signals a change upstream.}
+    \end{column}
+  \end{columns}
+  \vspace{6mm}
+  \begin{block}{Practical note}
+    The README should state expected runtime and cost of regeneration.
+    Verification teams need this to plan their work.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Recommendations}
+  \textbf{For researchers}
+  \begin{enumerate}
+    \item Set temperature to zero whenever the option exists.
+    \item Never call temperature zero deterministic.
+    \item Let the venue decide what you promise: an API cannot support exact
+          regeneration.
+    \item Consider containers for local setups, while remembering that
+          hardware still differs.
+  \end{enumerate}
+  \medskip
+  \textbf{For journals}
+  \begin{enumerate}
+    \item Require model name and version, and the query timestamp.
+    \item Require every tuning parameter and the full prompts as text.
+    \item Require all raw generated output in the package.
+    \item Ask for two routes: full regeneration, and a shortcut from the
+          deposited output.
+  \end{enumerate}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Conclusion}
+  \vspace{2mm}
+  \banner{\large LLM output is a \textbf{\color{sciblue}draw},
+    not a measurement.}
+  \vspace{5mm}
+  \begin{itemize}
+    \item Six mechanisms produce variation, and users control only the first.
+    \item Temperature zero is cheap and helps a lot. It settles nothing.
+    \item Open weights on a documented local stack are the strongest route.
+    \item Reporting norms are easier to set now than to repair later.
+  \end{itemize}
+  \vspace{4mm}
+  \begin{block}{}
+    \centering
+    Researchers stand on the shoulders of giants.
+    These new giants need firmer footing.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begingroup
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vfill
+  \begin{center}
+    \begin{tikzpicture}
+      \node[fill=scipale,rounded corners=6pt,inner sep=16pt,align=center]
+        {\Large\color{sciblue}\bfseries Thank you\\[6pt]
+         \normalsize\color{inkgrey} Comments and suggestions are welcome.};
+    \end{tikzpicture}
+  \end{center}
+  \vfill
+\end{frame}
+\endgroup
+
+%---------------------------------------------------------------------
+\begin{frame}[allowframebreaks]{References}
+  \tiny
+  \bibliography{bib}
+\end{frame}
+
+\end{document}

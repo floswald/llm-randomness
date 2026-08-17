@@ -11,3 +11,20 @@ results_anthropic/
 figures/*.png
 data/llm_mentions_*.xlsx
 *.log
+
+# LaTeX build artifacts (MS_submission/)
+MS_submission/*.aux
+MS_submission/*.bbl
+MS_submission/*.blg
+MS_submission/*.fdb_latexmk
+MS_submission/*.fls
+MS_submission/*.nav
+MS_submission/*.out
+MS_submission/*.snm
+MS_submission/*.toc
+MS_submission/*.vrb
+MS_submission/*.synctex.gz
+MS_submission/slides.pdf
+MS_submission/MS_submission.pdf
+MS_submission/citation_notes.html
+MS_submission/citation_notes_files/
