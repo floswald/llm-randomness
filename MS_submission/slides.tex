@@ -11,11 +11,14 @@
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
 \usepackage{xcolor}
 \usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
 \usepackage{natbib}
+\usepackage{appendixnumberbeamer}
 \bibliographystyle{apalike}
 \renewcommand{\bibfont}{\tiny}
 
@@ -74,13 +77,10 @@
 \setbeamerfont{caption}{size=\scriptsize}
 \setbeamertemplate{caption}[numbered]
 
-% Footline: a thin pastel band with the short title and the slide number
+% Footline: the slide number, bottom right
 \setbeamertemplate{footline}{%
   \hbox{%
-  \begin{beamercolorbox}[wd=0.82\paperwidth,ht=2.5ex,dp=1.1ex,left]{}%
-    \color{sciblue}\hspace{1em}\scriptsize Randomness in large language models
-  \end{beamercolorbox}%
-  \begin{beamercolorbox}[wd=0.18\paperwidth,ht=2.5ex,dp=1.1ex,right]{}%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1.1ex,right]{}%
     \color{sciblue}\scriptsize\insertframenumber\hspace{1em}
   \end{beamercolorbox}}%
   \vspace*{1pt}
@@ -131,25 +131,30 @@
 
 %=====================================================================
 
+\begingroup
 \setbeamertemplate{footline}{}
 \begin{frame}[plain]
 \begin{center}
 
-\huge \textbf{Randomness in large language models} \\
-\Large What researchers need to know (and report) \vspace{11mm} \\
+\setlength{\fboxsep}{5mm}%
+\colorbox{scipale}{\parbox{0.9\textwidth}{\centering
+  {\huge\bfseries\color{sciblue}Randomness in large language models}\\[6pt]
+  {\Large\color{sciblue}What researchers need to know (and report)}}}
+\vspace{5mm}
 
-\textbf{Florian Oswald} \normalsize(University of Turin and Collegio Carlo Alberto) \vspace{3mm} \\
+\large \textbf{Florian Oswald} \normalsize(University of Turin and Collegio Carlo Alberto) \vspace{5mm} \\
 
-\small \textcolor{gray}{Joint work with G. Coqueret (EMLYON), J. Llull (Institute for Economic Analysis), C. Pérignon (HEC Paris), C. Scheuch (Humboldt) and L. Vilhuber (Cornell)} \vspace{9mm}
+Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (HEC Paris), C. Scheuch (Humboldt) and L. Vilhuber (Cornell) \vspace{5mm}
 
 \large
-\textbf{AI for Economics and Finance Conference }  \\
-University of Turin --- 27-28 August 2026
+\textbf{\color{sciblue}AI for Economics and Finance Conference} \\
+\color{sciblue}University of Turin --- 27-28 August 2026
 \end{center}
 
 
 
 \end{frame}
+\endgroup
 
 
 %=====================================================================
@@ -157,14 +162,14 @@ University of Turin --- 27-28 August 2026
   \footnotesize
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      \begin{block}{The problem}
+      \begin{block}<1->{The problem}
         \begin{itemize}
           \item LLMs now generate research data.
           \item The same prompt can give different answers.
           \item Papers treat those answers as fixed.
         \end{itemize}
       \end{block}
-      \begin{block}{The mechanisms}
+      \begin{block}<2->{The mechanisms}
         \begin{itemize}
           \item Deliberate sampling.
           \item Silent model updates.
@@ -173,14 +178,14 @@ University of Turin --- 27-28 August 2026
       \end{block}
     \end{column}
     \begin{column}{0.5\textwidth}
-      \begin{block}{The evidence}
+      \begin{block}<3->{The evidence}
         \begin{itemize}
           \item Sentiment of corporate filings.
           \item 200 repeated runs, three models.
           \item Downstream regression statistics.
         \end{itemize}
       \end{block}
-      \begin{block}{The remedy}
+      \begin{block}<4->{The remedy}
         \begin{itemize}
           \item A reporting standard for authors.
           \item Two checks for data editors.
@@ -192,6 +197,31 @@ University of Turin --- 27-28 August 2026
 
 %=====================================================================
 \section{Motivation}
+
+%---------------------------------------------------------------------
+\begin{frame}{LLMs produce \emph{language}: Text. Data, code (images?)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \pcard{apipastel}{apidark}{1. LLM output becomes data}{%
+        Classification, annotation, extraction, scoring, simulated
+        survey respondents and economic agents.
+        Output becomes an outcome, a regressor or a selection rule.}
+    \end{column}
+    \hfill
+    \begin{column}{0.47\textwidth}
+      \pcard{locpastel}{locdark}{2. LLM output becomes an artifact}{%
+        Coding, literature search, writing, translation.
+        A human reviews it before it affects results.}
+    \end{column}
+  \end{columns}
+  \vspace{6mm}
+  \begin{block}{Our focus}
+    The dividing line is whether model variance reaches the estimates.
+    Only the first category does. It carries the most direct
+    reproducibility risk.
+  \end{block}
+\end{frame}
+
 
 \begin{frame}{LLMs have entered the data pipeline}
   Statements like \textit{``we use a large language model to classify
@@ -241,33 +271,6 @@ University of Turin --- 27-28 August 2026
   \end{figure}
 \end{frame}
 
-%---------------------------------------------------------------------
-\begin{frame}{Three ways researchers use generative AI}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.315\textwidth}
-      \pcard{apipastel}{apidark}{1. Data and measurement}{%
-        Classification, annotation, extraction, scoring.
-        Output becomes an outcome, a regressor or a selection rule.}
-    \end{column}
-    \hfill
-    \begin{column}{0.315\textwidth}
-      \pcard{goldpastel}{golddark}{2. Simulated agents}{%
-        Models stand in for survey respondents or economic agents.
-        Raises questions of representativeness and bias.}
-    \end{column}
-    \hfill
-    \begin{column}{0.315\textwidth}
-      \pcard{locpastel}{locdark}{3. Research assistance}{%
-        Coding, literature search, writing, translation.
-        Leaves artifacts a human can inspect.}
-    \end{column}
-  \end{columns}
-  \vspace{6mm}
-  \begin{block}{Our focus}
-    Only the first category changes the data. It carries the most direct
-    reproducibility risk.
-  \end{block}
-\end{frame}
 
 %---------------------------------------------------------------------
 \begin{frame}{Central thesis}
@@ -284,7 +287,7 @@ University of Turin --- 27-28 August 2026
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{Where this sits in the literature}
+\begin{frame}{Literature}
   \begin{itemize}
     \item Single-run reliance can produce unstable coefficients and
           misleading significance in financial economics \citep{kim2026}.
@@ -307,13 +310,13 @@ University of Turin --- 27-28 August 2026
 \section{Where the randomness comes from}
 
 \begin{frame}{How a model picks the next word}
-  The model writes one token at a time. Each candidate receives a score.
+  The model writes one token at a time. Each candidate for next token gets a probability.
   \medskip
   \begin{center}
   \begin{tikzpicture}[node distance=3mm]
     \node[fill=scipale,rounded corners=3pt,inner sep=6pt]
       (ctx) {\small ``John Maynard Keynes lived \dots''};
-    \node[right=12mm of ctx,fill=locpastel,rounded corners=3pt,inner sep=5pt]
+    \node[right=22mm of ctx,fill=locpastel,rounded corners=3pt,inner sep=5pt]
       (a) {\small \textbf{from} \; 0.70};
     \node[below=2mm of a,fill=goldpastel,rounded corners=3pt,inner sep=5pt]
       (b) {\small \textbf{in} \; 0.15};
@@ -321,7 +324,10 @@ University of Turin --- 27-28 August 2026
       (c) {\small \textbf{during} \; 0.10};
     \node[below=2mm of c,fill=lavpastel,rounded corners=3pt,inner sep=5pt]
       (d) {\small other \; 0.05};
-    \draw[-{Stealth[length=3mm]},sciblue,thick] (ctx) -- (a.west);
+    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=1.00] (ctx.east) -- (a.west);
+    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.55] (ctx.east) -- (b.west);
+    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.35] (ctx.east) -- (c.west);
+    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.18] (ctx.east) -- (d.west);
   \end{tikzpicture}
   \end{center}
   \medskip
@@ -584,8 +590,9 @@ University of Turin --- 27-28 August 2026
       \begin{figure}
         \centering
         \safefig{\linewidth}{figures/gpt_56_luna_tstat_distribution.pdf}
-        \caption{\small Distribution of $t$ statistics over 200 runs.
-          Dashed lines mark the 90 percent thresholds.\label{fig:openai}}
+        \caption{\small OpenAI GPT-5.6 Luna: distribution of $t$ statistics
+          over 200 runs. Dashed lines mark the 90 percent
+          thresholds.\label{fig:openai}}
       \end{figure}
     \end{column}
     \begin{column}{0.40\textwidth}
@@ -606,15 +613,16 @@ University of Turin --- 27-28 August 2026
 \begin{frame}{Result 2: temperature zero, on the API and locally}
   \begin{figure}
     \centering
-    \begin{minipage}{0.47\linewidth}
+    \begin{subfigure}[t]{0.47\linewidth}
       \centering\safefig{\linewidth}{figures/deepseek_v4_pro_tstat_distribution.pdf}
-    \end{minipage}\hfill
-    \begin{minipage}{0.47\linewidth}
+      \caption{\small DeepSeek V4 Pro, served by API.\label{fig:deepseek-sub}}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.47\linewidth}
       \centering\safefig{\linewidth}{figures/Gemma_4_tstat_distribution.pdf}
-    \end{minipage}
-    \caption{\small Distribution of $t$ statistics over 200 runs.
-      DeepSeek on the left, Gemma 4 on the right. Light blue is $T>0$,
-      green is $T=0$.\label{fig:deepseek}}
+      \caption{\small Gemma 4 26B, run locally.\label{fig:gemma-sub}}
+    \end{subfigure}
+    \caption{\small Distribution of $t$ statistics over 200 runs. Light
+      blue is $T>0$, green is $T=0$.\label{fig:deepseek}}
   \end{figure}
 \end{frame}
 
@@ -787,6 +795,35 @@ University of Turin --- 27-28 August 2026
 \begin{frame}[allowframebreaks]{References}
   \tiny
   \bibliography{bib}
+\end{frame}
+
+%=====================================================================
+\appendix
+\section{Backup}
+
+\begin{frame}{Backup}
+  \centering\large Backup slides
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Why LLM variation, not RA variation?}
+  \begin{block}{The objection}
+    \itshape We already lived with noisy human coders and never called
+    it a reproducibility crisis. Why is an LLM different?
+  \end{block}
+  \vspace{2mm}
+  \begin{itemize}
+    \item \textbf{Correlated, not idiosyncratic.} One shared endpoint:
+      a silent update moves every paper at once, breaking independent
+      replication.
+    \item \textbf{Same accuracy, different errors.} 99\% twice over
+      need not be the same 1\%. (Our DeepSeek rerun: 2/100 firms
+      flipped in the paper, 12/100 on rerun -- similar rate, different set.)
+    \item \textbf{QA tools exist, they don't scale.} Cohen's kappa and
+      double-coding are standard for RAs, not affordable at LLM volumes.
+    \item \textbf{A promise RAs never made.} LLM pipelines ship with a
+      script and get treated as ``just rerun it.''
+  \end{itemize}
 \end{frame}
 
 \end{document}
