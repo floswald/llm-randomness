@@ -13,6 +13,7 @@
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage{adjustbox}
 \usepackage{xcolor}
 \usepackage[protrusion=true,expansion=false]{microtype}
 \usepackage{tikz}
@@ -51,7 +52,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamercolor{normal text}{fg=inkgrey}
 \setbeamercolor{structure}{fg=sciblue}
-\setbeamercolor{alerted text}{fg=apidark}
+\setbeamercolor{alerted text}{fg=red}
 \setbeamercolor{frametitle}{fg=sciblue,bg=scipale}
 \setbeamerfont{frametitle}{series=\bfseries,size=\large}
 \newlength{\bleedshift}
@@ -109,6 +110,18 @@
   \begingroup\setlength{\fboxsep}{14pt}%
   \centerline{\colorbox{scipale}{\parbox{\dimexpr\linewidth-40pt\relax}{%
     \centering #1}}}\endgroup}
+
+% Section separator: a plain frame with the section title, no navigation bar.
+\newcommand{\sectionsep}[1]{%
+  \begin{frame}[plain]
+    \vfill
+    \begin{center}
+      \setlength{\fboxsep}{7mm}%
+      \colorbox{scipale}{\parbox{0.82\textwidth}{\centering
+        {\Huge\bfseries\color{sciblue}#1}}}
+    \end{center}
+    \vfill
+  \end{frame}}
 
 % Graceful figure inclusion: the deck compiles even without the
 % figures folder from the replication package.
@@ -215,7 +228,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \end{column}
   \end{columns}
   \vspace{6mm}
-  \begin{block}{Our focus}
+  \begin{block}{Our focus}<2->
     The dividing line is whether model variance reaches the estimates.
     Only the first category does. It carries the most direct
     reproducibility risk.
@@ -235,8 +248,8 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item Predict financial outcomes, generate recommendations.
   \end{itemize}
   \medskip
-  \begin{block}{The point}
-    Model output increasingly \textbf{is} the data used in the analysis.
+  \begin{block}{The point being:}
+    Model output increasingly \textbf{is part of the data} used in the analysis.
   \end{block}
 \end{frame}
 
@@ -259,6 +272,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \caption{\small Share of articles in the 145 journals ranked 4 or 4*
       whose title or abstract mentions an open versus closed model.\label{fig:open_close}}
   \end{figure}
+  \vspace{-5mm}
   $\rightarrow$ But: researchers have \textbf{much less control} over closed-weights models!
 \end{frame}
 
@@ -307,7 +321,8 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %=====================================================================
-\section{Where the randomness comes from}
+\section{Where does the randomness come from?}
+\sectionsep{Where does the randomness come from?}
 
 \begin{frame}{How a model picks the next word}
   The model writes one token at a time. Each candidate for next token gets a probability.
@@ -525,6 +540,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 
 %=====================================================================
 \section{Illustration}
+\sectionsep{Illustration}
 
 \begin{frame}{Experimental design}
   A classic sentiment regression, in the spirit of
@@ -589,7 +605,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \begin{column}{0.58\textwidth}
       \begin{figure}
         \centering
-        \safefig{\linewidth}{figures/gpt_56_luna_tstat_distribution.pdf}
+        \safefig{\linewidth}{../figures_new_palette/gpt_56_luna_tstat_distribution_reconstruction.pdf}
         \caption{\small OpenAI GPT-5.6 Luna: distribution of $t$ statistics
           over 200 runs. Dashed lines mark the 90 percent
           thresholds.\label{fig:openai}}
@@ -600,11 +616,9 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
       \begin{itemize}
         \item Filings, prompt, coding rule and specification are all fixed.
         \item Only the model run changes.
-        \item About 5 percent of the statistics fall on the other side of the
-              90 percent threshold.
+        \item \alert{Whether the estimate is significant is pure chance.}
       \end{itemize}
       \medskip
-      \alert{Significance can be a matter of luck.}
     \end{column}
   \end{columns}
 \end{frame}
@@ -613,16 +627,20 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \begin{frame}{Result 2: temperature zero, on the API and locally}
   \begin{figure}
     \centering
-    \begin{subfigure}[t]{0.47\linewidth}
-      \centering\safefig{\linewidth}{figures/deepseek_v4_pro_tstat_distribution.pdf}
+    \begin{adjustbox}{max width=1.3\linewidth, center}
+    \begin{minipage}{\linewidth}
+    \begin{subfigure}[t]{0.5\linewidth}
+      \centering\safefig{\linewidth}{../figures_new_palette/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf}
       \caption{\small DeepSeek V4 Pro, served by API.\label{fig:deepseek-sub}}
-    \end{subfigure}\hfill
-    \begin{subfigure}[t]{0.47\linewidth}
-      \centering\safefig{\linewidth}{figures/Gemma_4_tstat_distribution.pdf}
+    \end{subfigure}\hspace{5mm}
+    \begin{subfigure}[t]{0.5\linewidth}
+      \centering\safefig{\linewidth}{../figures_new_palette/Gemma_4_tstat_distribution_reconstruction.pdf}
       \caption{\small Gemma 4 26B, run locally.\label{fig:gemma-sub}}
     \end{subfigure}
-    \caption{\small Distribution of $t$ statistics over 200 runs. Light
-      blue is $T>0$, green is $T=0$.\label{fig:deepseek}}
+    \end{minipage}
+    \end{adjustbox}
+    \caption{\small Distribution of $t$ statistics over 200 runs. Blue
+      is $T>0$, orange is $T=0$.\label{fig:deepseek}}
   \end{figure}
 \end{frame}
 
@@ -631,7 +649,8 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \pcard{apipastel}{apidark}{DeepSeek, served by API}{%
-        At $T=1$ the spread resembles the closed model.
+        At $T=1$ the spread resembles the closed model:
+        69 firms out of 100 are classified differently in at least one of the 200 runs.
         At $T=0$ the distribution tightens sharply, yet does not collapse.
         Estimates take four distinct values.
         Two firms out of 100 are classified differently across runs.}
@@ -639,12 +658,14 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \hfill
     \begin{column}{0.48\textwidth}
       \pcard{locpastel}{locdark}{Gemma 4, run locally}{%
+        At $T=1.5$, 27 firms out of 100 are classified differently in at least one
+        of the 200 runs.
         At $T=0$ the whole mass sits on a single value.
-        Residual variability disappears entirely.
-        Output is deterministic under the conditions of this experiment.}
+        Residual variability disappears entirely: no firm is ever classified
+        differently. Output is deterministic under the conditions of this experiment.}
     \end{column}
   \end{columns}
-  \vspace{7mm}
+  \vspace{2mm}
   \begin{block}{Lesson}
     Temperature zero removes deliberate sampling. On a hosted frontier model
     it does not remove everything else.
@@ -653,6 +674,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 
 %=====================================================================
 \section{Guidance}
+\sectionsep{Guidance}
 
 \begin{frame}{Two places to report}
   \begin{columns}[T,onlytextwidth]
@@ -768,10 +790,9 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item Reporting norms are easier to set now than to repair later.
   \end{itemize}
   \vspace{4mm}
-  \begin{block}{}
+  \begin{block}{Famous last words}<2->
     \centering
-    Researchers stand on the shoulders of giants.
-    These new giants need firmer footing.
+    Researchers stand on the shoulders of giants. LLMs are the new giants -- but we need to make sure they are built on stable ground.
   \end{block}
 \end{frame}
 
@@ -800,10 +821,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 %=====================================================================
 \appendix
 \section{Backup}
-
-\begin{frame}{Backup}
-  \centering\large Backup slides
-\end{frame}
+\sectionsep{Backup}
 
 %---------------------------------------------------------------------
 \begin{frame}{Why LLM variation, not RA variation?}

@@ -44,6 +44,22 @@ scripts/                             CLI entry points -- run these
   run_protocol_gemma.py              Part 2, Gemma (local)
   run_protocol_anthropic.py          Part 2, Claude Opus (not in the paper)
   build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
+  protocol_data.py                   shared config: canonical path to the paper's own protocol
+                                     data -- not a CLI script, imported by the ones below
+  plot_style.py                      shared new-palette plotting constants/helpers -- not a
+                                     CLI script, imported by the reconstruct_*.py scripts
+  crosscheck_deepseek.py             cross-check a local rerun against the paper's data
+  crosscheck_gemma.py                same, for Gemma (partial local data -- see below)
+  reconstruct_original_deepseek_plot.py   regenerate Figure 3 (left) in the new palette
+  reconstruct_gpt_plot.py            regenerate Figure 2 in the new palette
+  reconstruct_gemma_plot.py          regenerate Figure 3 (right) in the new palette
+  replot_new_palette.py              earlier density+KDE-style regen (superseded by the
+                                     reconstruct_*.py scripts above for slide use -- kept
+                                     since it reflects the shipped provider modules' own
+                                     plot_tstat_distribution, which the reconstruct_*.py
+                                     scripts deliberately do NOT match, see below)
+  label_instability.py               counting exercise: how many firms change label across
+                                     repeated runs (see below)
 
 notebooks/                           original notebooks -- historical reference, not maintained
 data/journals.xlsx                   1,822 journals with AJG 2024 ratings, ISSNs, FT50 flags
@@ -55,6 +71,8 @@ requirements.txt
 
 Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, `results_anthropic/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
 The value `<scope>` in the first file is user specified. In the baseline analysis in the paper, `SCOPE = "4"`.
+
+The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures_new_palette/` — also not distributed here.
 
 ## Install
 
@@ -174,6 +192,68 @@ All four scripts are resumable: each firm is written as it completes, so an inte
 ### The Claude Opus run (`run_protocol_anthropic.py`)
 
 Added on request, alongside the paper's original three providers — its results are not part of the paper and reproduce no published figure. It mirrors `run_protocol_openai_gpt.py`'s design exactly (single condition, no temperature axis) so its output is directly comparable to that run if you want to extend the analysis yourself.
+
+---
+
+## Cross-checking against the paper's data, and regenerating figures in a new palette
+
+The `run_protocol_*.py` scripts above write to local `results_*/` folders — your own rerun. The **data actually behind the published figures** lives in a separate canonical location, referenced from `scripts/protocol_data.py`:
+
+```python
+PROTOCOL_DATA_ROOT = Path("/Users/.../llm_randomness_replication/results")   # a shared Google Drive folder
+PROTOCOL_DEEPSEEK_DIR = PROTOCOL_DATA_ROOT / "protocol_results_deepseek_v4pro_sentiment"
+PROTOCOL_GEMMA_DIR    = PROTOCOL_DATA_ROOT / "protocol_results_gemma_sentiment"
+PROTOCOL_GPT_DIR      = PROTOCOL_DATA_ROOT / "protocol_results_gpt56luna_sentiment"
+```
+
+**This path is machine-specific** (it points at a local Google Drive mount) and is not portable to another replicator's machine as shipped — edit `PROTOCOL_DATA_ROOT` to point at wherever you keep the paper's original per-firm CSVs before running any script in this section. All scripts below import from `protocol_data.py` rather than hardcoding the path, so it only needs to change in one place.
+
+### Cross-checking a local rerun (`crosscheck_deepseek.py`, `crosscheck_gemma.py`)
+
+Regresses a local `results_*/` rerun and the canonical protocol data against the **same** cached stock-returns series (`data/crosscheck/returns_2025.csv` — fetched once, reused, so any t-stat difference is attributable to LLM output drift, not to returns pulled on a different day), then reports summary stats and a Kolmogorov–Smirnov test comparing the two t-statistic distributions.
+
+```
+python scripts/crosscheck_deepseek.py
+python scripts/crosscheck_gemma.py
+```
+
+Output: `data/crosscheck/{results,protocol}_{deepseek,gemma}_sentiment_regressions.csv`, `data/crosscheck/{deepseek,gemma}_crosscheck_ks_test.csv`, and (deepseek only) an overlay plot `data/crosscheck/deepseek_crosscheck.pdf`.
+
+Only DeepSeek and Gemma are set up this way — there is no local `results_openai/` rerun to compare the GPT protocol data against. **`crosscheck_gemma.py` needs a caveat every time you read its output**: as of this writing the local `results_gemma/` rerun is far from complete (well under the paper's 100 firms), so its regressions run on a much smaller, noisier cross-section than the 100-firm protocol data — don't read a t-stat/significance gap here as drift until the firm counts actually match.
+
+### Regenerating the model-output figures in a new palette
+
+`MS_submission/figures/*.pdf` (the published figures) are never touched by any script in this repo — regeneration always writes to `figures_new_palette/` instead, so you can compare old and new side by side before deciding to swap anything into the paper or slides.
+
+```
+python scripts/reconstruct_original_deepseek_plot.py    # -> Figure 3 (left)
+python scripts/reconstruct_gpt_plot.py                  # -> Figure 2
+python scripts/reconstruct_gemma_plot.py                # -> Figure 3 (right)
+```
+
+Each reads raw per-firm CSVs straight from `protocol_data.py`'s canonical paths (not from any locally cached regression output), regresses against the cached returns series, and plots in the shared style defined in `plot_style.py` (colors, font scale, tick formatting — one definition, so all three stay visually consistent).
+
+**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `MS_submission/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the notebooks/scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
+
+The GPT protocol folder's name is a known historical misnomer: it was named `...gpt56sol...` (suggesting the Sol/flagship tier) but its contents are `gpt-5.6-luna`, the model actually cited in the paper text and behind `gpt_56_luna_tstat_distribution.pdf`. `protocol_data.py` points at the corrected folder name (`...gpt56luna...`) and sets `GPT_MODEL_ID` accordingly.
+
+### Counting exercise: label instability across runs (`label_instability.py`)
+
+A separate question from the t-statistic spread above: **even when aggregate output looks stable, which individual firms get mislabeled keeps changing between runs.** For each model/condition, this script computes, from the raw (non-digitized) `output` strings:
+
+- **K** — how many firms take more than one distinct label across all repeated runs ("ever disagrees with its own majority vote").
+- **k** — averaged over all runs, how many firms a single run disagrees with relative to its own majority vote ("typical-run disagreement").
+- **Mean pairwise run agreement** — sampled run pairs, fraction of firms labeled identically (what a replicator actually experiences on rerun).
+
+```
+python scripts/label_instability.py
+```
+
+`K` and `k` answer different questions on the same 100 firms: `k` is small (e.g. DeepSeek at default temperature: 2.8 firms per run, ~97% looks "stable") while `K` is large (69 firms disagree in *at least one* of the 200 runs) — a rotating minority draws from most of the sample, not a fixed unlucky few. There is no ground truth in this corpus, so this measures **label churn relative to the majority vote**, not accuracy — the script's docstring and printed output are explicit about that distinction.
+
+Includes a built-in check: the paper (`MS_submission.tex:357`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
+
+Output: `data/crosscheck/label_instability.csv`.
 
 ---
 

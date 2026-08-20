@@ -1,0 +1,6 @@
+condition,n_firms,n_runs,firms_ever_disagreeing_K,pct_firms_ever_disagreeing,typical_run_disagreement_k,pct_typical_run_disagreement,mean_pairwise_run_agreement_pct
+deepseek-v4-pro (temperature=default),100,200,69,69.0,2.81,2.815,95.4295
+deepseek-v4-pro (temperature=0.0),100,200,2,2.0,0.17,0.17,99.6895
+gpt-5.6-luna,100,200,71,71.0,12.13,12.13,82.83299999999998
+gemma-4-26b (temperature=0.0),100,200,0,0.0,0.0,0.0,100.0
+gemma-4-26b (temperature=1.5),100,200,27,27.0,1.06,1.06,98.37950000000001

@@ -53,7 +53,8 @@ SENTIMENT_MAP = {"positive": 1, "neutral": 0, "negative": -1}
 RETURN_PERIOD = ("2025-01-01", "2026-01-01")  # calendar-2025 "synchronous" return
 
 SIGNIFICANCE_LEVEL = 0.10  # two-sided. 0.10 -> 90% confidence. Change this one number.
-T_COLOR = "#2a78d6"       # categorical slot 1 (blue), single series -- no ramp needed
+T_COLOR = "#005493"       # dark blue, single series -- matches MS_submission/slides.tex sciblue,
+                          # and deepseek's "default" condition color
 GRIDLINE = "#e1e0d9"
 TEXT_MUTED = "#898781"
 TEXT_PRIMARY = "#0b0b0b"

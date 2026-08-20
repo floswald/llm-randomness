@@ -66,7 +66,10 @@ SENTIMENT_ALIASES = {"neither": "neutral"}  # semantic near-misses ("neither pos
 RETURN_PERIOD = ("2025-01-01", "2026-01-01")  # calendar-2025 "synchronous" return
 
 SIGNIFICANCE_LEVEL = 0.10  # two-sided. 0.10 -> 90% confidence. Change this one number.
-COND_COLORS = {"default": "#2a78d6", "0.0": "#1baf7a"}   # categorical slots 1 (blue), 2 (aqua)
+COND_COLORS = {"default": "#005493", "0.0": "#d9730d"}   # dark blue (matches MS_submission/slides.tex
+                                                          # sciblue) / orange -- separated by
+                                                          # lightness, not just hue, so the pair
+                                                          # survives grayscale and is colorblind-safe
 GRIDLINE = "#e1e0d9"
 TEXT_MUTED = "#898781"
 TEXT_PRIMARY = "#0b0b0b"
@@ -421,5 +424,6 @@ def plot_tstat_distribution(reg_df: pd.DataFrame):
     plt.tight_layout()
     fig_path = RESULTS_DIR.parent / f"{MODEL_ID.replace('.', '').replace('-', '_')}_tstat_distribution.png"
     plt.savefig(fig_path, dpi=150, facecolor=fig.get_facecolor())
+    plt.savefig(fig_path.with_suffix(".pdf"), facecolor=fig.get_facecolor())
     print(f"Saved figure to {fig_path}")
     return fig, fig_path
