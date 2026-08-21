@@ -212,9 +212,17 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \section{Motivation}
 
 %---------------------------------------------------------------------
-\begin{frame}{LLMs produce \emph{language}: Text. Data, code (images?)}
+\begin{frame}{What do LLMs produce? \emph{Language}. A classification.}
+
+\begin{center}
+  \large \bf What will the output be used for?
+\end{center}
+
+  
+
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
+      \tikz[remember picture,overlay]\coordinate (box1topleft) at (0,-0.1\textwidth);
       \pcard{apipastel}{apidark}{1. LLM output becomes data}{%
         Classification, annotation, extraction, scoring, simulated
         survey respondents and economic agents.
@@ -228,11 +236,14 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \end{column}
   \end{columns}
   \vspace{6mm}
-  \begin{block}{Our focus}<2->
-    The dividing line is whether model variance reaches the estimates.
-    Only the first category does. It carries the most direct
-    reproducibility risk.
+  \tikz[remember picture,overlay]\coordinate (blocktop) at (-0.005\textwidth,-0.05\textwidth);
+  \begin{block}{}<2->
+    LLM variation in category one has the largest risk for reproducibility - that's why we focus on this.
   \end{block}
+  \only<2->{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \draw[->,red,line width=2mm] (box1topleft) to[bend right=30] (blocktop);
+    \end{tikzpicture}}
 \end{frame}
 
 
@@ -315,7 +326,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \medskip
   \begin{block}{What we add}
     A mechanism-level account of \textit{why} output varies, and a
-    controlled illustration that separates deliberate sampling from
+    controlled experiment that separates deliberate sampling from
     everything else.
   \end{block}
 \end{frame}
@@ -356,7 +367,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 
 %---------------------------------------------------------------------
 \begin{frame}{Source 1: deliberate sampling}
-  Logits are turned into probabilities through a temperature $T$:
+  Convert scores $z$ into probabilities with a \emph{softmax}, scaled by a temperature $T$:
   \begin{equation*}
     P(x_i \mid \text{context}) \;=\;
     \frac{\exp(z_i/T)}{\sum_{j=1}^{|V|} \exp(z_j/T)},
@@ -411,6 +422,25 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   call, the timestamp and any provider fingerprint.
 \end{frame}
 
+
+\begin{frame}{Source 2: Silent model updates. Exhibit 1}
+
+\begin{columns}[T]
+  \begin{column}{0.7\textwidth}
+    \includegraphics[width=\linewidth]{../figures_new_palette/linkedin.png}
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \vspace{3cm}
+      \begin{itemize}
+      \item posted by the Chief Data Scientist of IBM on 21 August 2026.
+      \item \href{https://www.linkedin.com/posts/kirkmettler_ai-ml-harness-activity-7495822595280408576-HkMF}{LinkedIn Post}
+    \end{itemize}
+
+  \end{column}
+\end{columns}
+
+\end{frame}
+
 %---------------------------------------------------------------------
 \begin{frame}[fragile]{Source 3: floating point rounding}
   Representable numbers sit on an uneven grid. Near $1$ the spacing is about
@@ -453,6 +483,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \end{column}
   \end{columns}
   \vspace{5mm}
+  \pause
   \begin{itemize}
     \item Most changes in the last digits are harmless.
     \item The problem arises when the two leading candidates are nearly tied.
@@ -539,8 +570,8 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %=====================================================================
-\section{Illustration}
-\sectionsep{Illustration}
+\section{Experiment}
+\sectionsep{Experiment}
 
 \begin{frame}{Experimental design}
   A classic sentiment regression, in the spirit of
@@ -571,6 +602,49 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
       significance.
     \end{column}
   \end{columns}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{The task, concretely}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{Input: Item 1 + Item 1A excerpt} \small(Amgen, 10-K)\par
+      \smallskip
+      \begingroup\setlength{\fboxsep}{6pt}%
+      \colorbox{scipale}{\parbox{\dimexpr\linewidth-12pt\relax}{\ttfamily\tiny
+      Item 1. Business\\
+      Amgen Inc. discovers, develops, manufactures and delivers innovative
+      medicines to fight some of the world's toughest diseases. We focus
+      on areas of high unmet medical need and leverage our expertise to
+      strive for solutions that dramatically improve people's lives [...]
+      }}\par\endgroup
+      \smallskip
+      {\small 6{,}780 words total, truncated here for space --- the model
+      reads all of it.}
+    \end{column}
+    \hfill
+    \begin{column}{0.40\textwidth}
+      \textbf{Instruction, appended verbatim}\par
+      \smallskip
+      {\small\itshape ``Classify the overall tone of this passage from a
+      company's 10-K filing as positive, negative, or neutral for the
+      company. Answer with exactly one word: positive, negative, or
+      neutral.''}\par
+      \medskip
+      
+    \end{column}
+  \end{columns}
+  \pause
+  \vspace{1cm}
+  \textbf{Model output, this firm, 200 repeated runs (DeepSeek)}
+      \begin{itemize}\small
+        \item $T=0$: \texttt{neutral} --- 200/200 runs.
+        \item $T=1$: \texttt{neutral} (193), \texttt{positive} (6),
+          \texttt{negative} (1).
+      \end{itemize}
+      \smallskip
+      {\small Same filing, same question --- the sign itself flips on 7
+      of 200 runs.}
 \end{frame}
 
 %---------------------------------------------------------------------
