@@ -137,6 +137,16 @@ def _p2(excerpt: str) -> str:
     )
 
 
+def _p2b(excerpt: str) -> str:
+    # P2's rubric, but BEFORE the excerpt instead of after -- isolates the
+    # effect of instruction position from the effect of adding examples, so
+    # the P2 -> P3 gap can be split cleanly (P2->P2b = reposition rubric,
+    # P2b->P3 = add few-shot).
+    return (
+        f"{_RUBRIC}\n\n{_EXCERPT_HEADER}\n\n{excerpt}\n\n{_RIGID_CONTRACT}"
+    )
+
+
 def _p3(excerpt: str) -> str:
     return (
         f"{_RUBRIC}\n\n{_FEWSHOT}\n\n"
@@ -145,7 +155,7 @@ def _p3(excerpt: str) -> str:
     )
 
 
-PROMPTS = {"P0": _p0, "P1": _p1, "P2": _p2, "P3": _p3}
+PROMPTS = {"P0": _p0, "P1": _p1, "P2": _p2, "P2b": _p2b, "P3": _p3}
 
 TOTAL_PER_FIRM = len(PROMPTS) * len(QUESTIONS) * sum(RUNS_PER_TEMP.values())
 

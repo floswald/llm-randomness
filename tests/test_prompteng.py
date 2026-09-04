@@ -34,6 +34,13 @@ def test_rubric_present_from_p2_on():
         assert "going-concern doubt" not in gpe.build_prompt("x", pid)
 
 
+def test_p2b_is_rubric_before_excerpt_no_examples():
+    p = gpe.build_prompt("TARGET", "P2b")
+    assert "going-concern doubt" in p                     # has the rubric
+    assert "Answer: positive" not in p                    # no few-shot
+    assert p.index("going-concern doubt") < p.index("TARGET")   # rubric first
+
+
 def test_p3_has_three_fewshot_answers_and_the_excerpt():
     p = gpe.build_prompt("TARGET-EXCERPT", "P3")
     assert p.count("Answer: ") == 3
