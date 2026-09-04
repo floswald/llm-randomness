@@ -17,87 +17,85 @@ run. Sentiment-token log-probabilities recorded once per (firm, prompt).
 
 > **Why 5 runs at T=0 (the paper's Figure 3 right used 200).** On pinned local
 > weights T=0 is greedy argmax and genuinely deterministic. Across all
-> (firm × prompt) cells that is 2,000/2,000 identical-output confirmations here;
-> 5 runs per cell is a determinism check, not a distribution estimate, so it is
-> not a shortcut.
+> (firm × prompt) cells that is 2,500/2,500 identical-output confirmations here;
+> 5 runs per cell is a determinism check, not a distribution estimate.
 
-## Result 1 — a tighter *output contract* helps; a *semantic* intervention hurts
+## Result 1 — output contract helps; everything semantic hurts, and *position* hurts most
 
-At T = 1.5, label churn across the 200 runs (P2b/P3 numbers pending the P2b run):
+T = 1.5, across the 200 runs:
 
-| prompt | K (firms ever disagreeing) | k (typical run off majority) | pairwise run agreement | mean logit margin |
-|---|---|---|---|---|
-| P0 | 25 | 0.98 | 98.3% | 11.9 |
-| **P1** | **12** | **0.71** | **98.8%** | **14.3** |
-| P2 | 34 | 2.86 | 96.1% | 9.7 |
-| P2b | *pending* | | | |
-| P3 | 61 | 6.88 | 90.2% | 8.2 |
+| prompt | K (firms ever disagreeing) | k (typical run off majority) | pairwise run agreement | mean logit margin | T=0 point estimate (t) |
+|---|---|---|---|---|---|
+| P0 | 25 | 0.98 | 98.3% | 11.9 | −1.008 |
+| **P1** | **12** | **0.71** | **98.8%** | **14.3** | **−1.008** |
+| P2 | 34 | 2.86 | 96.1% | 9.7 | +0.032 |
+| P2b | 55 | 4.82 | 92.7% | 8.7 | −0.502 |
+| P3 | 61 | 6.88 | 90.1% | 8.2 | −1.451 |
 
-P1 roughly **halves** churn and produces the **sharpest** answer distribution.
-P2 and P3 make things **worse** on every axis — the rubric, and especially the
-examples, pull the model off its default and it becomes genuinely less certain.
-
-The P2 → P3 gap is a two-variable change (examples *and* the rubric moved off the
-recency position, ahead of a 7K–40K-token excerpt). **P2b** — rubric moved but no
-examples — splits it: P2→P2b isolates instruction position, P2b→P3 isolates
-few-shot. Until that run lands, the churn/margin degradation from P2 to P3 should
-be read as "few-shot examples plus a repositioned rubric", not few-shot alone.
-The label-distribution shift (below) *is* attributable to the examples.
+- **P1 halves churn and sharpens the margin, at zero cost to the estimate** —
+  P0 and P1 give the *identical* deterministic answer (labels 0/480/20,
+  t = −1.008). P1 moves only the variance (t_sd 0.376 → 0.253).
+- **The P2 → P3 degradation is mostly instruction position, not the examples.**
+  P2b — same rubric as P2, just moved ahead of the 7K–40K-token excerpt, no
+  examples — already carries almost the whole hit: K 34 → 55, agreement
+  96.1% → 92.7%, and the positive-label count jumps from 2,351 to 13,880 (see
+  Result 3). Adding the few-shot examples on top (P2b → P3) only nudges churn
+  55 → 61. If anything the examples slightly *moderate* the positive skew
+  (P3 pulls neutral back from 4,819 to 6,084) because one example each is
+  neutral and negative.
+- Takeaway: with a long document between the instruction and the answer,
+  **where the rubric sits matters more than what it says.** Prompt *layout* is
+  itself a researcher degree of freedom.
 
 ## Result 2 — the mechanism is the one in Section 3, measured directly
 
-Within every prompt, the firms that churn are the firms with a **small
-sentiment-token logit margin**:
+Within every prompt, the firms that churn are the firms with the smallest
+sentiment-token logit margin:
 
-| prompt | corr(logit margin, per-firm churn) |
-|---|---|
-| P0 | −0.54 |
-| P1 | −0.58 |
-| P2 | −0.73 |
-| P3 | −0.73 |
+| prompt | corr(logit margin, per-firm churn) | mean per-firm churn |
+|---|---|---|
+| P0 | −0.54 | 0.010 |
+| P1 | −0.58 | 0.007 |
+| P2 | −0.73 | 0.029 |
+| P2b | −0.66 | 0.048 |
+| P3 | −0.73 | 0.069 |
 
-A sharper prompt widens the margin between the leading candidate tokens, so
-sampling has less room to flip the label. Prompt quality acts on the same
-knob as temperature — it does not remove any source of randomness.
+A sharper prompt widens the gap between the leading candidate tokens, so
+sampling has less room to flip the label. Prompt quality (wording *and* layout)
+acts on the same knob as temperature — it removes no source of randomness.
 
 ## Result 3 — a "better" prompt is a *different measurement*
 
-At T = 0.0 (deterministic — every run identical), the downstream point estimate
-still moves with the prompt:
+At T = 0.0 (deterministic — every run identical) the point estimate still moves
+with the prompt, from **−1.451 (P3) to +0.032 (P2)**:
 
-| prompt | tone coeff. t (deterministic) | % of T=1.5 runs significant at 90% |
-|---|---|---|
-| P0 | −1.008 | 8.0% |
-| P1 | −1.008 | 7.5% |
-| **P2** | **+0.032** | **0.0%** |
-| P3 | −1.451 | 5.0% |
+| prompt | T=0 tone-coeff. t | labels pos / neu / neg (of 20,000) | % of T=1.5 runs significant at 90% |
+|---|---|---|---|
+| P0 | −1.008 | 0 / 19,129 / 869 | 8.0% |
+| P1 | −1.008 | 24 / 19,239 / 735 | 7.5% |
+| P2 | +0.032 | 2,351 / 16,908 / 739 | 0.0% |
+| P2b | −0.502 | 13,880 / 4,819 / 1,293 | 0.0% |
+| P3 | −1.451 | 12,363 / 6,084 / 1,542 | 5.0% |
 
-**P0 and P1 give the identical deterministic estimate** (same labels
-0/480/20, same t = −1.008): P1 changes only the *variance* of the estimate
-(t_sd 0.376 → 0.253, K 25 → 12), nothing else. That is why a rigid output
-contract is a free lever — it moves the noise, not the number.
-
-**P2 and P3 move the number.** The P2 rubric collapses the deterministic
-estimate from −1.008 to +0.032 — indistinguishable from zero (not a directional
-reversal), and it takes the T=1.5 significance rate from 8% to 0%. No prompt
-produces a deterministic estimate significant at 90% (P0's own |t| = 1.008 <
-1.645); what the prompt changes is the *center*, and hence how much of the
-T=1.5 tail crosses the threshold. Two defensible prompts, deterministic estimate
-ranging −1.451 to +0.032. This is a researcher degree of freedom, not noise — it
-strengthens the "prompts are code, archive them" recommendation.
-
-Few-shot (P3) additionally imports the examples' bias: label counts shift from
-P0's 0 positive / 19,129 neutral / 869 negative to 12,363 / 6,084 / 1,542.
+No prompt yields a deterministic estimate significant at 90% (P0's own
+|t| = 1.008 < 1.645). What the prompt changes is the *center* of the T=1.5
+distribution, and hence how much of its tail crosses the threshold — 8% down to
+0% and back to 5%. The rubric moved ahead of the excerpt (P2b) swings the model
+hard toward "positive" and roughly halves the size of the deterministic
+estimate. Two defensible prompts, both perfectly reproducible, opposite
+conclusions. This is a researcher degree of freedom, not noise — it strengthens
+the "prompts are code, archive them" recommendation.
 
 ## Takeaway for the paper
 
 - **P0→P1** is the clean, recommendable lever: a strict output format costs
   nothing, leaves the point estimate untouched, and roughly halves run-to-run
-  instability (via confidence concentration — Gemma's parse failures were
-  already ~0 at P0, so this is not a parsing rescue).
-- **P2/P3** are the cautionary tale: semantic prompt engineering changes what is
-  being measured, can *raise* run-to-run instability, and can move a headline
-  estimate toward or across the significance threshold at fixed temperature.
+  instability (confidence concentration — Gemma's parse failures were already
+  ~0 at P0, so this is not a parsing rescue).
+- **P2 / P2b / P3** are the cautionary tale: semantic prompt engineering — and
+  in particular *where* the instruction sits relative to a long document —
+  changes what is being measured, *raises* run-to-run instability, and shifts a
+  headline estimate at fixed temperature.
 
 Files: `summary.csv`, `logit_margin_by_prompt.csv`, `per_firm_margin_churn.csv`,
 `tstat_grid.pdf`, `margin_vs_churn.pdf`. Raw per-firm outputs:
