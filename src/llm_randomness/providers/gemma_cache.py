@@ -86,6 +86,18 @@ class CachedGemmaSession:
             for cls, state, meta in self._snapshot
         ]
 
+    def answer_logprobs(self):
+        """Log-softmax over the vocabulary for the FIRST answer token, from the
+        prefilled prompt. Temperature-independent (this is the distribution the
+        sampler would draw from). One decode step; the reconstructed cache is
+        discarded, so this does not disturb generate()."""
+        cache = self._fresh_cache()
+        for _token, logprobs in generate_step(
+            mx.array([[self._seed_token]]), self.model, None, self._mask,
+            prompt_cache=cache, max_tokens=1, sampler=make_sampler(temp=0.0),
+        ):
+            return logprobs
+
     def generate(self, max_tokens: int, temperature: float) -> str:
         cache = self._fresh_cache()
         tokens = []
