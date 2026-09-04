@@ -201,7 +201,8 @@ def plot_tstats(summary_ts: dict, out_dir: Path):
     fig.tight_layout()
     path = out_dir / "tstat_grid.pdf"
     fig.savefig(path)
-    print(f"  saved {path}")
+    fig.savefig(path.with_suffix(".png"), dpi=140)
+    print(f"  saved {path} (+ .png)")
 
 
 def plot_margin_vs_churn(pf: pd.DataFrame, out_dir: Path):
