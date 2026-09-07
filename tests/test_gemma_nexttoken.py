@@ -96,6 +96,23 @@ def test_token_probs_does_not_apply_the_chat_template():
     processor.tokenizer.assert_called_once_with("The")
 
 
+def test_chat_mode_templates_the_text_before_tokenizing(monkeypatch):
+    """chat=True is the opposite decision from the default, and the only thing that
+    changes is what reaches the tokenizer."""
+    processor = _fake_processor([BOS_ID, 10, 11])
+    model = _fake_model(_logits([[9.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]))
+
+    import mlx_vlm.prompt_utils as prompt_utils
+    monkeypatch.setattr(prompt_utils, "apply_chat_template",
+                        lambda processor, config, prompt: f"<start>{prompt}<end>")
+
+    nt.token_probs(model, processor, "The cat", chat=True)
+
+    processor.tokenizer.assert_called_once_with("<start>The cat<end>")
+    # The template supplies its own BOS -- found, not added a second time.
+    assert model.language_model.call_args.args[0].tolist() == [[BOS_ID, 10, 11]]
+
+
 def test_top_k_is_ordered_best_first_and_carries_ids():
     probs_row = np.zeros(23)
     probs_row[20], probs_row[21], probs_row[22] = 0.5, 0.3, 0.2

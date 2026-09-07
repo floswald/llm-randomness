@@ -271,7 +271,17 @@ python scripts/next_token_figure.py "The capital of France is"   # -> top-5 next
 
 Same Apple-Silicon/MLX requirements and same pinned weights as `run_protocol_gemma.py`; `--model` (with `--revision none`) swaps in a smaller MLX model for a quicker look.
 
-Two things worth knowing before reading the numbers. The prompt is **not** run through the chat template — unlike every other Gemma path here — because the point is raw continuation of the literal text. And BOS is prepended even though the tokenizer omits it: without it this checkpoint degenerates into echoing the token it was just shown ("The capital of France is" continues " is is is is"). Probabilities come from the 4-bit-quantized checkpoint, so the ranking of the top few tokens is meaningful and the third decimal is not.
+By default the prompt is **not** run through the chat template — unlike every other Gemma path here — because the point is raw continuation of the literal text. That default is wrong for instruction-shaped prompts: raw, the model has no reason to obey an instruction, it just continues the sentence containing it. Pass `--chat` to ask the instruction-tuned model instead:
+
+```
+python scripts/next_token_figure.py "reply with a weekday: the second day of the week is"
+  1. ' the'  p = 0.4344    2. ' looking'  p = 0.2325    3. ' typically'  p = 0.0626
+
+python scripts/next_token_figure.py --chat "reply with a weekday: the second day of the week is"
+  1. 'Tuesday'  p = 0.9924    2. 'Monday'  p = 0.0076    (rest ~0)
+```
+
+Also: BOS is prepended even though the tokenizer omits it, because without it this checkpoint degenerates into echoing the token it was just shown ("The capital of France is" continues " is is is is"). The chat template supplies its own BOS, so `--chat` finds one rather than adding another. Probabilities come from the 4-bit-quantized checkpoint, so the ranking of the top few tokens is meaningful and the third decimal is not.
 
 ---
 

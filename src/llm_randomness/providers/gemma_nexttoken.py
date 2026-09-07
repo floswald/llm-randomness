@@ -54,23 +54,39 @@ def load_gemma(repo: str = GEMMA_REPO, revision: str | None = GEMMA_REVISION):
     return load(local_path)
 
 
-def token_probs(model, processor, text: str):
+def token_probs(model, processor, text: str, chat: bool = False):
     """One forward pass over `text`.
 
     Returns (tokens, ids, probs) where `tokens` are the decoded prompt pieces,
     `ids` their vocabulary indices, and `probs` a [n_tokens, vocab] numpy array:
     row i is the model's next-token distribution given tokens 0..i.
 
+    `chat=False` (the default) feeds the literal text -- raw continuation, which
+    is what the figure illustrates. `chat=True` wraps it in the model's chat
+    template first, i.e. asks the instruction-tuned model to *answer* rather than
+    continue. The difference is not cosmetic for instruction-shaped prompts:
+    "reply with a weekday: the second day of the week is" continues with ' the'
+    (p=0.43) raw, but answers 'Tuesday' (p=0.99) templated. Under `chat=True` the
+    rows include the template's own turn-marker tokens, since those are genuinely
+    part of what the model conditioned on.
+
     BOS is prepended if the tokenizer did not add it, and its row is dropped
     afterwards so the rows line up with the words actually written in the
     sentence. The prepending is not cosmetic: this processor's tokenizer emits
     no BOS even with add_special_tokens=True, and without one Gemma degenerates
     into predicting the token it has just been shown ("The capital of France is"
-    continues " is is is is"). With BOS the same prompt behaves normally.
+    continues " is is is is"). With BOS the same prompt behaves normally. The
+    chat template supplies its own BOS, which is then found rather than added.
     """
     import mlx.core as mx
 
     tokenizer = getattr(processor, "tokenizer", processor)
+
+    if chat:
+        from mlx_vlm.prompt_utils import apply_chat_template
+
+        text = apply_chat_template(processor, config=model.config, prompt=text)
+
     ids = list(tokenizer(text)["input_ids"])
 
     # Identity check against the BOS id -- not a string test on the decoded token.
