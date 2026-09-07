@@ -34,6 +34,8 @@ src/llm_randomness/                  installable package -- the logic behind eve
     deepseek.py                      two temperature conditions -> Figure 3 (left)
     openai_gpt.py                    single condition, no temperature exposed -> Figure 2
     gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
+    gemma_nexttoken.py               illustrative, not part of the paper: one forward pass,
+                                     per-position next-token probability vectors
     anthropic.py                     Claude Opus, single condition -- added separately,
                                      not part of the paper's figures
 
@@ -43,6 +45,7 @@ scripts/                             CLI entry points -- run these
   run_protocol_openai_gpt.py         Part 2, OpenAI GPT
   run_protocol_gemma.py              Part 2, Gemma (local)
   run_protocol_anthropic.py          Part 2, Claude Opus (not in the paper)
+  next_token_figure.py               illustrative next-token diagram / top-5 predictions
   build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
   protocol_data.py                   shared config: canonical path to the paper's own protocol
                                      data -- not a CLI script, imported by the ones below
@@ -254,6 +257,21 @@ python scripts/label_instability.py
 Includes a built-in check: the paper (`MS_submission.tex:357`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
 
 Output: `data/crosscheck/label_instability.csv`.
+
+---
+
+## Illustration: what "next token" actually means (`next_token_figure.py`)
+
+Not part of the paper. A teaching diagram for the mechanism everything else in this package measures the variability of: a short sentence is tokenized, run through Gemma in one forward pass, and each token's full output probability vector (262,144 entries, abbreviated) is drawn next to it, with the top-5 continuations of the last position called out.
+
+```
+python scripts/next_token_figure.py                              # -> figures/gemma_next_token_predictions.png
+python scripts/next_token_figure.py "The capital of France is"   # -> top-5 next tokens on stdout, no figure
+```
+
+Same Apple-Silicon/MLX requirements and same pinned weights as `run_protocol_gemma.py`; `--model` (with `--revision none`) swaps in a smaller MLX model for a quicker look.
+
+Two things worth knowing before reading the numbers. The prompt is **not** run through the chat template — unlike every other Gemma path here — because the point is raw continuation of the literal text. And BOS is prepended even though the tokenizer omits it: without it this checkpoint degenerates into echoing the token it was just shown ("The capital of France is" continues " is is is is"). Probabilities come from the 4-bit-quantized checkpoint, so the ranking of the top few tokens is meaningful and the third decimal is not.
 
 ---
 
