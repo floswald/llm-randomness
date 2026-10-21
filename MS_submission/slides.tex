@@ -134,6 +134,24 @@
         {\small figure placeholder\\[2pt]\ttfamily\tiny\detokenize{#2}};
     \end{tikzpicture}}}
 
+% Button linking to a backup slide: \backupbutton{<hypertarget label>}
+\newcommand{\backupbutton}[1]{%
+  \hyperlink{#1}{%
+    \begin{tikzpicture}
+      \node[draw=lavdark,line width=0.8pt,fill=lavpastel,rounded corners=3pt,
+            inner sep=4pt,align=center,text=lavdark]
+        {\scriptsize\bfseries Details $\rightarrow$ Backup};
+    \end{tikzpicture}}}
+
+% Button linking back to where a backup slide was reached from: \backbutton{<hypertarget label>}
+\newcommand{\backbutton}[1]{%
+  \hyperlink{#1}{%
+    \begin{tikzpicture}
+      \node[draw=lavdark,line width=0.8pt,fill=lavpastel,rounded corners=3pt,
+            inner sep=3pt,align=center,text=lavdark]
+        {\tiny\bfseries $\leftarrow$ Back};
+    \end{tikzpicture}}}
+
 %---------------------------------------------------------------------
 %  Title
 %---------------------------------------------------------------------
@@ -160,8 +178,8 @@
 Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (HEC Paris), C. Scheuch (Humboldt) and L. Vilhuber (Cornell) \vspace{5mm}
 
 \large
-\textbf{\color{sciblue}AI for Economics and Finance Conference} \\
-\color{sciblue}University of Turin --- 27-28 August 2026
+\textbf{\color{sciblue}Bocconi AISS Bytes} \\
+\color{sciblue}26 October 2026
 \end{center}
 
 
@@ -362,15 +380,31 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item Sampling draws instead, which makes text less repetitive.
     \item Later scores depend on the tokens already written.
   \end{itemize}
-  \alert{One different token early on can change the whole answer.}
+  \alert{One different token early on can change the whole answer.} 
 \end{frame}
 
+\begin{frame}{The reliability of Wikipedia is very...}
+
+  \includegraphics[width=\textwidth]{../figures/gemma2_instruction_tuning_topk.png}
+  
+\end{frame}
+
+\begin{frame}{10 Sentence continuations from gemma-2-2b-it}
+
+  \includegraphics[width=1\textwidth]{../figures/gemma_sentence_variants.png}
+
+\end{frame}
+
+
+
 %---------------------------------------------------------------------
+
+% Gemma-2-2b has |V| = 256,000. i.e. it 
 \begin{frame}{Source 1: deliberate sampling}
-  Convert scores $z$ into probabilities with a \emph{softmax}, scaled by a temperature $T$:
+  Convert the logit score of token $i$ given the context, $z_i(\text{context})$, into probabilities with a \emph{softmax}, scaled by a temperature $T$:
   \begin{equation*}
-    P(x_i \mid \text{context}) \;=\;
-    \frac{\exp(z_i/T)}{\sum_{j=1}^{|V|} \exp(z_j/T)},
+    P(i \mid \text{context}) \;=\;
+    \frac{\exp\big(z_i(\text{context})/T\big)}{\sum_{j=1}^{|V|} \exp\big(z_j(\text{context})/T\big)},
     \qquad T > 0 .
   \end{equation*}
   \begin{itemize}
@@ -442,8 +476,21 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}[fragile]{Source 3: floating point rounding}
-  Representable numbers sit on an uneven grid. Near $1$ the spacing is about
+\begin{frame}[fragile,t]{Source 3: floating point rounding}
+  Computer-Representable numbers sit on an uneven grid.
+  \medskip
+
+  \begin{minipage}[t][3.3cm][t]{\linewidth}
+  \raggedright
+  \only<2>{%
+  Try this in R/python/julia/whatever:
+  \medskip
+  \begingroup\setlength{\fboxsep}{8pt}%
+  \centerline{\colorbox{scipale}{\parbox{0.86\textwidth}{\ttfamily\small
+  > print(9.3, digits = 22)\\
+  {[1] 9.300000000000000710543}}}}\endgroup}%
+  \only<3->{%
+  Near $1$ the spacing is about
   $2 \times 10^{-16}$. Near $10^{20}$ it is $16{,}384$.
   \medskip
   \begingroup\setlength{\fboxsep}{8pt}%
@@ -451,14 +498,16 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   > 1 + (1e20 - 1e20)\\
   {[1] 1}\\[4pt]
   > (1 + 1e20) - 1e20\\
-  {[1] 0}}}}\endgroup
+  {[1] 0}}}}\endgroup}
+  \end{minipage}
+  \onslide<4->{%
   \medskip
   \begin{itemize}
-    \item The two expressions are mathematically identical.
-    \item In the second, the $1$ is absorbed and lost before the subtraction.
-    \item Finite precision arithmetic is not associative.
-  \end{itemize}
-  \textcolor{red}{$\rightarrow$ The order of operations changes the answer.}
+    \item In second expression, the $1$ is absorbed and lost before the subtraction.
+    \item \textcolor{sciblue}{\textbf{Finite precision arithmetic is not associative:}$(a+b)+c$ not necessarily equal $a+(b+c)$}
+  \end{itemize}}
+  \onslide<5->{
+  \textcolor{red}{$\rightarrow$ The order of operations changes the answer.}}
 \end{frame}
 
 %---------------------------------------------------------------------
@@ -746,6 +795,34 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \end{block}
 \end{frame}
 
+%---------------------------------------------------------------------
+\begin{frame}{Prompt wording is a researcher degree of freedom}
+  \hypertarget{main:promptwording}{}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \pcard{locpastel}{locdark}{A free lunch}{%
+        Adding a strict output format (one word, lowercase, nothing else)
+        halves run-to-run churn at $T=1.5$ and leaves the $T=0$ point
+        estimate untouched.}
+    \end{column}
+    \hfill
+    \begin{column}{0.48\textwidth}
+      \pcard{apipastel}{apidark}{Not a free lunch}{%
+        Moving a semantic rubric from after to before a long excerpt --
+        wording unchanged -- swings the deterministic ($T=0$) point
+        estimate and roughly doubles churn.}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \begin{block}{Lesson}
+    Churn tracks the sentiment-token logit margin within every prompt.
+    Prompt wording and layout act on the same knob as temperature --
+    they do not remove randomness, they relocate it.
+  \end{block}
+  \vspace{2mm}
+  \hfill\backupbutton{backup:prompteng}
+\end{frame}
+
 %=====================================================================
 \section{Guidance}
 \sectionsep{Guidance}
@@ -913,8 +990,63 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
       flipped in the paper, 12/100 on rerun -- similar rate, different set.)
     \item \textbf{QA tools exist, they don't scale.} Cohen's kappa and
       double-coding are standard for RAs, not affordable at LLM volumes.
-    \item \textbf{A promise RAs never made.} LLM pipelines ship with a
+    \item \textbf{RAs are human, LLMs are code.} LLM pipelines ship with a
       script and get treated as ``just rerun it.''
+  \end{itemize}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Prompt-engineering experiment: the instructions\hfill\backbutton{main:promptwording}}
+  \hypertarget{backup:prompteng}{}
+  \scriptsize
+  Excerpt and header are held fixed; only the instruction changes, and
+  where it sits relative to the excerpt (P2 after, P2b/P3 before).
+  \vspace{1mm}
+  \begin{block}{P1 -- rigid output contract (added to P0's instruction)}
+    \ttfamily\scriptsize
+    Respond with exactly one word, lowercase, no punctuation or extra text:
+    positive, negative, or neutral.
+  \end{block}
+  \vspace{-1mm}
+  \begin{block}{P2 / P2b -- semantic rubric (replaces the plain instruction)}
+    \ttfamily\scriptsize
+    Classify the overall tone of this passage for the company using these
+    definitions: positive = emphasizes growth, strong performance, favorable
+    conditions, or competitive advantages. negative = emphasizes
+    deteriorating conditions, losses, material adverse risks, litigation, or
+    going-concern doubt. neutral = balanced or primarily factual, with no
+    clear positive or negative lean. Judge the passage as a whole, not only
+    the risk factors.
+  \end{block}
+  \vspace{-1mm}
+  \begin{block}{P3 -- + 3 synthetic few-shot examples (after P2b's rubric, before the excerpt)}
+    \ttfamily\scriptsize
+    Example: ``[...] regional chain of retail hardware stores [...]
+    approximately 1,400 people across 62 locations [...]'' $\to$ neutral
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Prompt-engineering experiment: full results}
+  \scriptsize
+  Gemma 4 (local), paper's sentiment-on-10-K protocol, 100 firms,
+  $T=0$ (5 runs) and $T=1.5$ (200 runs). Only the prompt varies:
+  P0 paper's prompt; P1 P0 + strict output format; P2 P1 + rubric
+  \emph{after} the excerpt; P2b same rubric moved \emph{before} the
+  excerpt, no examples; P3 P2b + few-shot examples.
+  \begin{table}
+  \centering\scriptsize
+  \input{../data/prompteng/table_full_results.tex}
+  \end{table}
+  \begin{itemize}
+    \item P0$\to$P1: identical deterministic labels, variance only shrinks --
+      a strict output contract is a clean, costless lever.
+    \item P2$\to$P3 degradation is mostly \emph{instruction position}, not
+      the few-shot examples: P2b alone carries almost the whole hit
+      ($K$ 34$\to$55; positive labels 2{,}351$\to$13{,}880 of 20{,}000).
+    \item At $T=0$ no prompt is significant at 90\% ($|t|<1.645$ throughout);
+      the fraction of $T=1.5$ runs significant swings 8.0\%
+      (P0) $\to$ 0.0\% (P2) $\to$ 5.0\% (P3) with the prompt alone.
   \end{itemize}
 \end{frame}
 
