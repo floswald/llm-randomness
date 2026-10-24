@@ -353,21 +353,35 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \section{Where does the randomness come from?}
 \sectionsep{Where does the randomness come from?}
 
-\begin{frame}{How a model picks the next word}
+\begin{frame}{How a model picks the next word (here: gemma-2-2b-it)}
   The model writes one token at a time. Each candidate for next token gets a probability.
   \medskip
   \begin{center}
   \begin{tikzpicture}[node distance=3mm]
+%    \node[fill=scipale,rounded corners=3pt,inner sep=6pt]
+%      (ctx) {\small ``John Maynard Keynes lived \dots''};
+%    \node[right=22mm of ctx,fill=locpastel,rounded corners=3pt,inner sep=5pt]
+%      (a) {\small \textbf{from} \; 0.70};
+%    \node[below=2mm of a,fill=goldpastel,rounded corners=3pt,inner sep=5pt]
+%      (b) {\small \textbf{in} \; 0.15};
+%    \node[below=2mm of b,fill=apipastel,rounded corners=3pt,inner sep=5pt]
+%      (c) {\small \textbf{during} \; 0.10};
+%    \node[below=2mm of c,fill=lavpastel,rounded corners=3pt,inner sep=5pt]
+%      (d) {\small other \; 0.05};
+%    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=1.00] (ctx.east) -- (a.west);
+%    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.55] (ctx.east) -- (b.west);
+%    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.35] (ctx.east) -- (c.west);
+%    \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.18] (ctx.east) -- (d.west);
     \node[fill=scipale,rounded corners=3pt,inner sep=6pt]
-      (ctx) {\small ``John Maynard Keynes lived \dots''};
+      (ctx) {\small ``The reliability of Wikipedia is very\dots''};
     \node[right=22mm of ctx,fill=locpastel,rounded corners=3pt,inner sep=5pt]
-      (a) {\small \textbf{from} \; 0.70};
+      (a) {\small \textbf{much} \; 0.484};
     \node[below=2mm of a,fill=goldpastel,rounded corners=3pt,inner sep=5pt]
-      (b) {\small \textbf{in} \; 0.15};
+      (b) {\small \textbf{important} \; 0.131};
     \node[below=2mm of b,fill=apipastel,rounded corners=3pt,inner sep=5pt]
-      (c) {\small \textbf{during} \; 0.10};
+      (c) {\small \textbf{often} \; 0.054};
     \node[below=2mm of c,fill=lavpastel,rounded corners=3pt,inner sep=5pt]
-      (d) {\small other \; 0.05};
+      (d) {\small \textbf{questionable} \; 0.033};
     \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=1.00] (ctx.east) -- (a.west);
     \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.55] (ctx.east) -- (b.west);
     \draw[-{Stealth[length=3mm]},sciblue,thick,opacity=0.35] (ctx.east) -- (c.west);
@@ -380,26 +394,10 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item Sampling draws instead, which makes text less repetitive.
     \item Later scores depend on the tokens already written.
   \end{itemize}
-  \alert{One different token early on can change the whole answer.} 
+  \alert{One different token early on can change the whole answer.}
 \end{frame}
 
-\begin{frame}{The reliability of Wikipedia is very...}
-
-  \includegraphics[width=\textwidth]{../figures/gemma2_instruction_tuning_topk.png}
-  
-\end{frame}
-
-\begin{frame}{10 Sentence continuations from gemma-2-2b-it}
-
-  \includegraphics[width=1\textwidth]{../figures/gemma_sentence_variants.png}
-
-\end{frame}
-
-
-
-%---------------------------------------------------------------------
-
-% Gemma-2-2b has |V| = 256,000. i.e. it 
+% Gemma-2-2b has |V| = 256,000. i.e. it
 \begin{frame}{Source 1: deliberate sampling}
   Convert the logit score of token $i$ given the context, $z_i(\text{context})$, into probabilities with a \emph{softmax}, scaled by a temperature $T$:
   \begin{equation*}
@@ -413,18 +411,34 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item At $T=0$ the expression is undefined and the model goes greedy.
   \end{itemize}
   \medskip
+  \pause
   \begin{block}{What the researcher controls}
-    Setting $T=0$ improves consistency at no monetary cost.
-    Yet several 2026 reasoning models no longer expose the parameter.
-    Providers replaced it with a reasoning intensity setting.
+    Setting $T=0$ improves consistency at no monetary cost. Several 2026 models no longer expose the parameter, but a level of \emph{reasoning}. Underlying sampling continues.
   \end{block}
 \end{frame}
+
+\begin{frame}{The reliability of Wikipedia is very...}
+
+  \includegraphics[width=\textwidth]{../figures/gemma2_it_topk_169.png}
+
+\end{frame}
+
+\begin{frame}{10 Sentence continuations from gemma-2-2b-it}
+
+  \includegraphics[width=1\textwidth]{../figures/gemma_sentence_variants.png}
+
+\end{frame}
+
+
+
+%---------------------------------------------------------------------
+
 
 %---------------------------------------------------------------------
 \begin{frame}{A note on seeds}
   \begin{itemize}
     \item Several providers expose a seed: OpenAI, Google, Mistral, Alibaba.
-    \item Temperature fixes the distribution. The seed fixes the draw from it.
+    \item Temperature fixes distribution, seed fixes the draw from it.
     \item Seeds are irrelevant under greedy decoding.
   \end{itemize}
   \medskip
@@ -483,7 +497,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \begin{minipage}[t][3.3cm][t]{\linewidth}
   \raggedright
   \only<2>{%
-  Try this in R/python/julia/whatever:
+  Try this in R/python/julia/matlab/stata/whatever:
   \medskip
   \begingroup\setlength{\fboxsep}{8pt}%
   \centerline{\colorbox{scipale}{\parbox{0.86\textwidth}{\ttfamily\small
@@ -615,7 +629,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \item Even so, two machines loading the same weights can disagree.
     \item The same open model varies across cloud providers \citep{yang2026}.
   \end{itemize}
-  \alert{The real divide is a controlled environment versus an unobservable one.}
+  \alert{The real issue is a controlled environment versus an unobservable one.}
 \end{frame}
 
 %=====================================================================
@@ -647,8 +661,8 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
       \begin{equation*}
         r_{i,t} = \alpha + \beta \, s_{i,t} + e_{i,t}
       \end{equation*}
-      \small We track the $t$ statistic, which carries both sign and
-      significance.
+      \small We track the $t$ statistic of $\beta$ (both sign and
+      significance)
     \end{column}
   \end{columns}
 \end{frame}
@@ -673,7 +687,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
     \end{column}
     \hfill
     \begin{column}{0.40\textwidth}
-      \textbf{Instruction, appended verbatim}\par
+      \textbf{Instruction appended verbatim}\par
       \smallskip
       {\small\itshape ``Classify the overall tone of this passage from a
       company's 10-K filing as positive, negative, or neutral for the
@@ -685,14 +699,14 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \end{columns}
   \pause
   \vspace{1cm}
-  \textbf{Model output, this firm, 200 repeated runs (DeepSeek)}
+  \textbf{Model output for this firm over 200 repeated runs (DeepSeek):}
       \begin{itemize}\small
         \item $T=0$: \texttt{neutral} --- 200/200 runs.
         \item $T=1$: \texttt{neutral} (193), \texttt{positive} (6),
           \texttt{negative} (1).
       \end{itemize}
       \smallskip
-      {\small Same filing, same question --- the sign itself flips on 7
+      {\small Same filing, same question --- different classification in 7
       of 200 runs.}
 \end{frame}
 
@@ -796,18 +810,32 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{Prompt wording is a researcher degree of freedom}
+\begin{frame}{``But my accuracy is 99\%, why should I care?''}
+  \textbf{Accuracy is not the point.} Your regression sees labels, not
+  accuracy. Two actual draws ($T=1.5$), two flips among 100 firms:
+  \begin{table}
+  \centering\footnotesize
+  \input{../data/prompteng/table_two_runs.tex}
+  \end{table}
+  \vspace{2mm}
+  \begin{block}{Lesson}
+    Same 98/100 agreement either run, but result depends on \emph{identity} of firms.
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Maybe you just wrote an imprecise prompt?}
   \hypertarget{main:promptwording}{}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \pcard{locpastel}{locdark}{A free lunch}{%
+      \pcard{locpastel}{locdark}{Can Do Better}{%
         Adding a strict output format (one word, lowercase, nothing else)
         halves run-to-run churn at $T=1.5$ and leaves the $T=0$ point
         estimate untouched.}
     \end{column}
     \hfill
     \begin{column}{0.48\textwidth}
-      \pcard{apipastel}{apidark}{Not a free lunch}{%
+      \pcard{apipastel}{apidark}{Can Do Worse}{%
         Moving a semantic rubric from after to before a long excerpt --
         wording unchanged -- swings the deterministic ($T=0$) point
         estimate and roughly doubles churn.}
@@ -816,8 +844,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \vspace{2mm}
   \begin{block}{Lesson}
     Churn tracks the sentiment-token logit margin within every prompt.
-    Prompt wording and layout act on the same knob as temperature --
-    they do not remove randomness, they relocate it.
+    Prompt wording does not remove randomness.
   \end{block}
   \vspace{2mm}
   \hfill\backupbutton{backup:prompteng}
@@ -912,7 +939,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \begin{enumerate}
     \item Set temperature to zero whenever the option exists.
     \item Never call temperature zero deterministic.
-    \item Let the venue decide what you promise: an API cannot support exact
+    \item Where you execute model matters: an API cannot guarantee exact
           regeneration.
     \item Consider containers for local setups, while remembering that
           hardware still differs.
@@ -936,7 +963,7 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
   \vspace{5mm}
   \begin{itemize}
     \item Six mechanisms produce variation, and users control only the first.
-    \item Temperature zero is cheap and helps a lot. It settles nothing.
+    \item Temperature zero is cheap and helps a lot. Not a silver bullet.
     \item Open weights on a documented local stack are the strongest route.
     \item Reporting norms are easier to set now than to repair later.
   \end{itemize}
