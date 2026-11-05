@@ -196,6 +196,23 @@ All four scripts are resumable: each firm is written as it completes, so an inte
 
 Added on request, alongside the paper's original three providers — its results are not part of the paper and reproduce no published figure. It mirrors `run_protocol_openai_gpt.py`'s design exactly (single condition, no temperature axis) so its output is directly comparable to that run if you want to extend the analysis yourself.
 
+### Model headline numbers
+
+Parameter counts and vocabulary size for the two Gemma checkpoints were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
+
+| Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
+|---|---|---|---|---|---|
+| Gemma-2-2B-it (4-bit, MLX) | illustrative figures (`next_token_figure.py`-style demos, slides) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
+| Gemma-4-26B-A4B-it (4-bit, MLX) | Part 2 protocol, local, Figure 3 (right) | **25.2B total / 3.8B active** — confirmed from local weights + Google's model card | **262,144** — confirmed from local `config.json` | not disclosed | not estimable (tokens undisclosed) |
+| DeepSeek-V4-Pro (API) | Part 2 protocol, Figure 3 (left) | 1.6T total / 49B active (DeepSeek technical report) | ~128K (129,280 incl. special tokens) | ~33T | ~1×10²⁵ (estimated) |
+| GPT-5.6-luna (API) | Part 2 protocol, Figure 2 | not disclosed | not disclosed | not disclosed | not disclosed |
+| Claude Opus 5 (API) | Part 2 protocol, not in the paper | not disclosed | not disclosed | not disclosed | not disclosed |
+
+Notes:
+- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_nexttoken.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
+- DeepSeek, OpenAI, and Anthropic do not ship local weights for these models, so their numbers come entirely from published technical reports (DeepSeek) or are simply unpublished (OpenAI, Anthropic) — treat any parameter-count figure you see for GPT-5.6 or Claude Opus 5 elsewhere online as unverified speculation, not vendor-confirmed.
+- The compute estimate uses *active* params for the MoE models (Gemma-4, DeepSeek-V4), since that's what's actually multiplied against each training token; total-param figures (25.2B, 1.6T) describe storage/capacity, not training FLOPs.
+
 ---
 
 ## Cross-checking against the paper's data, and regenerating figures in a new palette
