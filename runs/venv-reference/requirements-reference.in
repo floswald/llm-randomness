@@ -1,0 +1,14 @@
+# Reference environment: README's documented reference versions pinned exactly,
+# everything else resolved as of the day after mlx-vlm 0.6.4's PyPI release
+# (2026-07-06). anthropic is exempt from the cutoff: requirements.txt asks for
+# anthropic>=0.120, which did not exist yet; the Gemma pipeline does not use it.
+#
+#   uv pip compile runs/venv-reference/requirements-reference.in \
+#     --python ~/.pyenv/versions/3.12.13/bin/python3.12 \
+#     --exclude-newer 2026-07-07T00:00:00Z \
+#     --exclude-newer-package anthropic=2026-11-10T00:00:00Z \
+#     -o runs/venv-reference/requirements-lock.txt
+-r ../../requirements.txt
+mlx==0.31.2
+mlx-vlm==0.6.4
+huggingface_hub==1.11.0

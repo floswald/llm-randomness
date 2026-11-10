@@ -29,8 +29,10 @@ own docstring for its snapshot-and-reconstruct design and why the generic
 prefix-cache path a first-pass reconstruction used here doesn't work for
 Gemma-4's mixed KVCache/RotatingKVCache layers.
 """
+import hashlib
 import os
 import time
+from datetime import datetime, timezone
 import traceback
 from pathlib import Path
 
@@ -237,8 +239,18 @@ def digitize_sentiment(output) -> int:
     return SENTIMENT_MAP["neutral"]  # every output gets a number, no N/A
 
 
+def _tickers_audit(tickers) -> str:
+    """Count and sha256 of the sorted tickers concatenated with no separator --
+    identifies exactly which firm set a Yahoo download covered."""
+    tickers = sorted(tickers)
+    digest = hashlib.sha256("".join(tickers).encode()).hexdigest()
+    return f"{len(tickers)} tickers, sha256(concat sorted tickers)={digest}"
+
+
 def fetch_returns(tickers: list) -> pd.Series:
     start, end = RETURN_PERIOD
+    print(f"  [yahoo] download started {datetime.now(timezone.utc).isoformat(timespec='seconds')}"
+          f" -- requested: {_tickers_audit(tickers)}")
     rows = {}
     for i, ticker in enumerate(tickers, 1):
         try:
@@ -251,6 +263,8 @@ def fetch_returns(tickers: list) -> pd.Series:
             print(f"  {ticker}: {type(e).__name__}: {e} -- skipping")
         if i % 25 == 0:
             print(f"  fetched {i}/{len(tickers)}")
+    print(f"  [yahoo] download finished {datetime.now(timezone.utc).isoformat(timespec='seconds')}"
+          f" -- with data: {_tickers_audit(rows)}")
     return pd.Series(rows, name="return")
 
 
@@ -266,8 +280,13 @@ def prepare_sentiment_frame() -> tuple[pd.DataFrame, pd.Series]:
 
     firms_in_data = sorted(sent_df["firm"].unique())
     print(f"\nFetching {RETURN_PERIOD[0]} to {RETURN_PERIOD[1]} returns for {len(firms_in_data)} firms...")
+    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     returns = fetch_returns(firms_in_data)
     print(f"\n{len(returns)}/{len(firms_in_data)} firms have return data")
+    # Yahoo data can be revised or withdrawn after the fact -- keep what this run used.
+    snapshot_path = ROOT / "data" / "gemma_returns_snapshot.csv"
+    returns.rename_axis("firm").to_frame().assign(fetched_at_utc=fetched_at).to_csv(snapshot_path)
+    print(f"Saved returns snapshot to {snapshot_path}")
     return sent_df, returns
 
 
