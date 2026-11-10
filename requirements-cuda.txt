@@ -1,0 +1,12 @@
+# CUDA/Linux backend for the Gemma determinism robustness checks (#14, #17).
+# torch/CUDA/cuDNN come from the nvcr.io/nvidia/pytorch base image (see
+# Dockerfile.cuda) -- do not pin torch here, it would fight the base image's
+# own matched build.
+transformers>=5.6
+accelerate>=1.1
+bitsandbytes>=0.45
+huggingface_hub>=1.11.0
+pandas>=1.5
+numpy>=1.24
+statsmodels>=0.14
+yfinance>=0.2
