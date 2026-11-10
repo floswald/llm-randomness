@@ -10,7 +10,13 @@ Figure 3 (right) used.
 Not the paper's 100-firm x 200-run protocol -- see gemma_cuda.py's
 docstring for why this intentionally runs a small grid on one firm instead.
 
-Usage (inside Dockerfile.cuda, --gpus all):
+Runs bare-metal in a plain venv (see README's Reproducibility section) --
+no Docker required, verified live by @larsvilhuber on 2x RTX 3060 (24GB
+total). The default GRID below needs more memory than that for its 8bit/
+bf16 rows -- on a smaller box, edit GRID down to the configs that fit
+(4bit is the one that matters most: ~15-18GB).
+
+Usage:
     python scripts/run_protocol_gemma_cuda.py --firm AAPL --n-repeats 20
 """
 import argparse
@@ -37,7 +43,7 @@ GRID = [
     {"precision": "4bit", "batch_size": 1},
     {"precision": "4bit", "batch_size": 8},
     {"precision": "8bit", "batch_size": 1},
-    {"precision": "fp16", "batch_size": 1},
+    {"precision": "bf16", "batch_size": 1},
 ]
 
 
@@ -52,7 +58,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--firm", default="AAPL", help="ticker, matches item1_and_item1a_excerpts/<firm>.txt")
     parser.add_argument("--n-repeats", type=int, default=20)
-    parser.add_argument("--device", default="cuda:0")
+    parser.add_argument("--device", default="auto", help="device_map value, 'auto' splits across visible GPUs")
     parser.add_argument("--max-tokens", type=int, default=10)
     args = parser.parse_args()
 

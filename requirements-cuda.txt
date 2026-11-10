@@ -1,7 +1,13 @@
-# CUDA/Linux backend for the Gemma determinism robustness checks (#14, #17).
-# torch/CUDA/cuDNN come from the nvcr.io/nvidia/pytorch base image (see
-# Dockerfile.cuda) -- do not pin torch here, it would fight the base image's
-# own matched build.
+# CUDA/Linux backend for Gemma (Figure 3 right + the #14 determinism
+# robustness check, #17). Bare-metal venv, no Docker required -- verified
+# live by @larsvilhuber on a real CUDA box (see PR #18 comments).
+#
+# torch is NOT pinned here -- install it first, separately, from the cu12x
+# index matching your driver's CUDA version, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# CUDA/cuDNN/cuBLAS come bundled in that wheel as nvidia-* pip packages, and
+# bitsandbytes ships prebuilt CUDA binaries -- no separate CUDA toolkit
+# install needed, only the host NVIDIA driver.
 transformers>=5.6
 accelerate>=1.1
 bitsandbytes>=0.45

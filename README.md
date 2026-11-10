@@ -44,7 +44,7 @@ These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter mode
 |---|---|---|---|
 | Figure 2 (OpenAI GPT) | `scripts/run_protocol_openai_gpt.py` | any (API) | ~1.5–2.5h for the full 20,000-call run (`--n-runs 1` for a ~1min smoke test) |
 | Figure 3, left (DeepSeek) | `scripts/run_protocol_deepseek.py` | any (API) | ~3–4.5h for the full 40,000-call run (`--n-runs 1` for a smoke test) |
-| Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA via Docker (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-measured-m1-pro--32gb)). **Linux/CUDA: untested**, no measurement yet — see [Reproducibility](#reproducibility-macos--linuxcuda) |
+| Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA, bare-metal venv (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-measured-m1-pro--32gb)). **Linux/CUDA**: verified live on real hardware — see [Reproducibility](#reproducibility-macos--linuxcuda) |
 
 The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data (`LLM_RANDOMNESS_PROTOCOL_DATA_ROOT`) — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
 
@@ -202,7 +202,7 @@ You only need the key for the script you intend to run; providers are independen
 
 ### Running Gemma locally
 
-`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility. This section covers the **macOS/MLX backend** — the one actually used for the paper's Figure 3 (right). A second, **Linux/CUDA backend** also exists (`--backend cuda`, auto-selected off Apple Silicon) — see [Reproducibility (macOS / Linux-CUDA)](#reproducibility-macos--linuxcuda) below; it is untested on real hardware as of this writing, unlike everything in this section.
+`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility. This section covers the **macOS/MLX backend** — the one actually used for the paper's Figure 3 (right). A second, **Linux/CUDA backend** also exists (`--backend cuda`, auto-selected off Apple Silicon, verified live on real hardware) — see [Reproducibility (macOS / Linux-CUDA)](#reproducibility-macos--linuxcuda) below.
 
 - **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only. Reference machine for perfect reproducibility: macOS 26, arm64.
 - **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
@@ -232,28 +232,27 @@ Everything else in this package (`run_papers.py`, the DeepSeek/OpenAI/Anthropic 
 
 | | macOS/MLX | Linux/CUDA |
 |---|---|---|
-| Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere), or via `Dockerfile.cuda` |
-| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision, quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
-| Status | **Measured, verified live** against pinned weights — see timings above | **Untested** — no CUDA hardware available during development; code reviewed against the real `transformers` config (`Gemma4ForConditionalGeneration`, multimodal — `AutoModelForImageTextToText`/`AutoProcessor`, not `AutoModelForCausalLM`/`AutoTokenizer`) but never run end to end |
+| Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
+| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
+| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on a real CUDA box (2x RTX 3060, 12GB each) — see [PR #18](../../pull/18) comments for the fixes that came out of that test |
 
-**What a Linux box needs for the CUDA route (via Docker):**
-1. NVIDIA GPU + a driver new enough for CUDA 12.x (`nvidia-smi` on the host to check — the driver is the host requirement, CUDA itself ships inside the container, from the pinned `nvcr.io/nvidia/pytorch:24.10-py3` base image).
-2. Docker Engine on a real Linux host (or a Linux VM with GPU passthrough — macOS can't do this, Metal doesn't pass through to a Linux guest, which is exactly why this is a separate backend rather than a shared container).
-3. **NVIDIA Container Toolkit** (`nvidia-ctk`/`nvidia-docker2`), so `docker run --gpus all` actually exposes the GPU inside the container — without it the container runs but silently has no CUDA device.
-4. ~20GB+ free disk for image layers plus the pinned checkpoint (full-precision safetensors, larger than the MLX build since quantization happens on load here, not ahead of time).
-5. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit) up to 50GB+ (fp16); an 8–24GB consumer card only clears the 4-bit config.
+**No Docker needed.** A bare-metal venv works — CUDA/cuDNN/cuBLAS come bundled in PyTorch's own `cu12x` Linux wheels as `nvidia-*` pip packages, and bitsandbytes ships prebuilt CUDA binaries; you don't install a separate CUDA toolkit, only the host NVIDIA driver. (An earlier version of this section specified a `Dockerfile.cuda` built on `nvcr.io/nvidia/pytorch` — removed after live testing showed it added two extra host requirements, Docker Engine and the NVIDIA Container Toolkit, for no real benefit: the NGC image's own bundled torch build can't be installed outside that image, making a plain `pip install torch==X.Y.Z` from the public index *easier* to reproduce exactly, not harder.)
+
+**What a Linux box needs:**
+1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
+2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit) up to 50GB+ (bf16); a single 12GB-class consumer card can't hold the 4-bit model alone and needs `--device auto` to split across multiple GPUs (the default). `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
+3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading.
 
 ```
-docker build -f Dockerfile.cuda -t llm-randomness-gemma-cuda .
-docker run --gpus all \
-  -v $PWD/.hf_cache:/app/.hf_cache \
-  -v $PWD/results_gemma:/app/results_gemma \
-  llm-randomness-gemma-cuda
+python3 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
+pip install -r requirements.txt -r requirements-cuda.txt
+python scripts/run_protocol_gemma.py --backend cuda
 ```
 
-The `.hf_cache` mount persists the downloaded weights across container runs. `manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
+`manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
 
-A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). Also untested on real hardware; see issues #14 and #17.
+A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). The full grid (4bit/8bit/bf16 × batch 1/8) needs more than 24GB total GPU memory; on a smaller box, trim `GRID` in the script down to what fits. See issues #14 and #17.
 
 ---
 
