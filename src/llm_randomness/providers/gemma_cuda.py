@@ -295,7 +295,13 @@ def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: i
     # right-padding, generate() would continue from each sequence's last
     # (padding) token rather than its last real token.
     processor.tokenizer.padding_side = "left"
-    inputs = processor(text=[prompt] * batch_size, return_tensors="pt", padding=True).to(model.device)
+    # Same chat-template wrapping as the MLX leg (gemma_cache.py: mlx_vlm
+    # apply_chat_template, then prepare_inputs(add_special_tokens=False) --
+    # the template already emits <bos>).
+    messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+    templated = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = processor(text=[templated] * batch_size, return_tensors="pt", padding=True,
+                       add_special_tokens=False).to(model.device)
     with torch.no_grad():
         out = model.generate(
             **inputs,
