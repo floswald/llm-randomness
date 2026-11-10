@@ -89,6 +89,98 @@ def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: i
     return [processor.tokenizer.decode(seq, skip_special_tokens=True).strip() for seq in gen_only]
 
 
+class CudaGemmaSession:
+    """CUDA counterpart to gemma_cache.py's CachedGemmaSession, with the same
+    .generate(max_tokens, temperature) interface so it drops straight into
+    gemma.py's process_firm() unchanged -- generation logic, resumability,
+    regression and plotting are backend-agnostic there, only the model
+    load/generate calls differ by backend.
+
+    No KV-cache reuse across generate() calls (unlike CachedGemmaSession):
+    every call re-runs the full forward pass against the same prompt. Slower
+    per-firm, but simpler, and avoids re-deriving MLX's snapshot-and-restore
+    design (see gemma_cache.py's own docstring for why that was non-trivial)
+    for a different cache implementation (transformers' DynamicCache) with
+    no CUDA hardware available here to verify a from-scratch port against.
+    """
+
+    def __init__(self, model, processor, prompt: str):
+        self.model = model
+        self.processor = processor
+        self.inputs = processor(text=prompt, return_tensors="pt").to(model.device)
+
+    def generate(self, max_tokens: int, temperature: float) -> str:
+        import torch
+
+        gen_kwargs = {"max_new_tokens": max_tokens}
+        if temperature and temperature > 0:
+            gen_kwargs.update(do_sample=True, temperature=temperature)
+        else:
+            gen_kwargs.update(do_sample=False, num_beams=1)
+
+        with torch.no_grad():
+            out = self.model.generate(**self.inputs, **gen_kwargs)
+        gen_only = out[:, self.inputs["input_ids"].shape[1]:]
+        return self.processor.tokenizer.decode(gen_only[0], skip_special_tokens=True).strip()
+
+
+def run_all_cuda(precision: str = "4bit", device: str = "cuda:0", seed: int = 0) -> None:
+    """CUDA counterpart to gemma.run_all() -- same resumability/firm-ordering
+    logic (imported, not reimplemented), only the model load and the session
+    class differ. Figure 3 (right) should be bit-identical in STRUCTURE
+    (same firms, same N_RUNS/TEMPERATURES) when run this way, though not
+    bit-identical in OUTPUT to the MLX run -- see this module's docstring on
+    why the two backends start from differently-prepared weights even at
+    nominally the same precision.
+    """
+    import torch
+
+    from . import gemma as gm
+    from ..manifest import write_manifest
+
+    torch.manual_seed(seed)
+
+    gm.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    firms = gm.load_firms()
+    pending = [f for f in firms if not (
+        (gm.RESULTS_DIR / f"{f}.csv").exists()
+        and len(gm.load_matching_rows(gm.RESULTS_DIR / f"{f}.csv")) == gm.TOTAL_PER_FIRM
+    )]
+    print(f"[{gm.MODEL_LABEL}/cuda] {len(firms) - len(pending)}/{len(firms)} firms already "
+          f"complete under the current scope, {len(pending)} remaining\n")
+
+    if not pending:
+        return
+
+    model, processor = load_model(precision, device)
+    print(f"Gemma loaded ({GEMMA_REPO} @ {GEMMA_REVISION[:12]}, precision={precision}, device={device})\n")
+
+    def make_session(prompt: str) -> CudaGemmaSession:
+        return CudaGemmaSession(model, processor, prompt)
+
+    t_start = time.time()
+    for firm in pending:
+        gm.process_firm(firm, make_session)
+    print(f"\nDone this session in {(time.time() - t_start) / 60:.1f}min")
+
+    write_manifest(
+        gm.RESULTS_DIR,
+        backend="cuda",
+        model_repo=GEMMA_REPO,
+        model_revision=GEMMA_REVISION,
+        device=device,
+        seed=seed,
+        packages=["torch", "transformers", "bitsandbytes", "accelerate"],
+        extra={"precision": precision},
+    )
+
+    del model, processor
+    import gc
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def run_config(prompt: str, max_tokens: int, precision: str, device: str,
                 batch_size: int, n_repeats: int) -> dict:
     """One (precision, device, batch_size) configuration: load once, generate
