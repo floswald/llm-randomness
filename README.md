@@ -46,7 +46,56 @@ These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter mode
 | Figure 3, left (DeepSeek) | `scripts/run_protocol_deepseek.py` | any (API) | ~3–4.5h for the full 40,000-call run (`--n-runs 1` for a smoke test) |
 | Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA via Docker (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-measured-m1-pro--32gb)). **Linux/CUDA: untested**, no measurement yet — see [Reproducibility](#reproducibility-macos--linuxcuda) |
 
-After any of the three above, rerun the matching `reconstruct_*.py` / `variance_diagnostics.py` from the fast table, pointed at your own `results_*` output instead of the canonical data, to produce the exhibit file from your own run.
+The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data (`LLM_RANDOMNESS_PROTOCOL_DATA_ROOT`) — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
+
+### Quickstart (macOS, full run)
+
+Start to finish, on a Mac, env setup through every exhibit:
+
+```
+# 1. clone + enter repo (skip if already there)
+git clone git@github.com:floswald/llm-randomness.git
+cd llm-randomness
+
+# 2. Python env
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt   # mlx/mlx-vlm/huggingface_hub install automatically (Apple Silicon marker)
+
+# 3. sanity check -- offline, free, no GPU/API needed
+pytest tests/
+
+# 4. Part 1 -- LLM mentions (free, OpenAlex, no key)
+python scripts/run_papers.py --scope 4
+
+# 5. Part 2 -- API providers (need your own keys, these bill your account --
+#    run with --n-runs 1 first as a smoke test before committing to a full run)
+export DEEPSEEK_API_KEY=...
+export OPENAI_API_KEY=...
+python scripts/run_protocol_deepseek.py
+python scripts/run_protocol_openai_gpt.py
+
+# 6. Part 2 -- Gemma, local, no key (auto-picks the mlx backend on Apple Silicon,
+#    downloads ~15GB of weights on first run)
+python scripts/run_protocol_gemma.py
+
+# 7. Regenerate the exhibit figures/table -- from the CANONICAL protocol data
+#    (LLM_RANDOMNESS_PROTOCOL_DATA_ROOT), not from what steps 5-6 just wrote --
+#    these scripts have no flag to point at your own results_* output instead
+export LLM_RANDOMNESS_PROTOCOL_DATA_ROOT=/path/to/protocol_results
+python scripts/reconstruct_gpt_plot.py
+python scripts/reconstruct_original_deepseek_plot.py
+python scripts/reconstruct_gemma_plot.py
+python scripts/variance_diagnostics.py
+
+# 8. To check your OWN fresh run (steps 5-6) against the canonical data instead
+#    of just regenerating the published exhibit -- deepseek and gemma only,
+#    no equivalent script exists for GPT
+python scripts/crosscheck_deepseek.py
+python scripts/crosscheck_gemma.py
+```
+
+Step 5 is slow and billed (~3–4.5h / ~1.5–2.5h total, rough estimate — see the table above); step 6 is ~3.5h, measured, free, but is a one-time ~15GB download.
 
 ---
 
