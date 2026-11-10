@@ -1,0 +1,58 @@
+{
+  "git_sha": "be9fd02e9cbe4aa7824eea6c977f978b7fc5c780",
+  "backend": "cuda",
+  "os": "Linux",
+  "os_release": "7.0.0-42-generic",
+  "arch": "x86_64",
+  "python_version": "3.13.11",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.22.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  },
+  "model_repo": "unsloth/gemma-4-26B-A4B-it",
+  "model_revision": "60941ad6341d0b7af91277ff25c4175f08b56819",
+  "device": "auto",
+  "seed": 0,
+  "firm": "AAPL",
+  "n_repeats": 20,
+  "grid": [
+    {
+      "precision": "4bit",
+      "batch_size": 1
+    },
+    {
+      "precision": "4bit",
+      "batch_size": 8
+    },
+    {
+      "precision": "8bit",
+      "batch_size": 1
+    },
+    {
+      "precision": "fp16",
+      "batch_size": 1
+    }
+  ],
+  "failed_configs": [
+    {
+      "precision": "4bit",
+      "batch_size": 8,
+      "device": "auto",
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 1.79 GiB. GPU 0 has a total capacity of 11.63 GiB of which 1.28 GiB is free. Process 3266 has 208.00 MiB memory in use. Including non-PyTorch memory, this process has 10.13 GiB memory in use. Of the allocated memory 9.94 GiB is allocated by PyTorch, and 57.02 Mi"
+    },
+    {
+      "precision": "8bit",
+      "batch_size": 1,
+      "device": "auto",
+      "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 1 has a total capacity of 11.63 GiB of which 12.31 MiB is free. Including non-PyTorch memory, this process has 11.61 GiB memory in use. Of the allocated memory 11.43 GiB is allocated by PyTorch, and 53.70 MiB is reserved by PyTorch but unallocated"
+    },
+    {
+      "precision": "fp16",
+      "batch_size": 1,
+      "device": "auto",
+      "error": "RuntimeError: unable to mmap 49907246508 bytes from file </home/vilhuber/Workspace/Github/llm-randomness/.hf_cache/hub/models--unsloth--gemma-4-26B-A4B-it/snapshots/60941ad6341d0b7af91277ff25c4175f08b56819/model-00001-of-00002.safetensors>: Cannot allocate memory (12)"
+    }
+  ]
+}

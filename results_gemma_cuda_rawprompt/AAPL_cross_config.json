@@ -1,0 +1,36 @@
+[
+  {
+    "precision": "4bit",
+    "device": "auto",
+    "batch_size": 1,
+    "n_repeats": 20,
+    "load_seconds": 75.9,
+    "n_distinct_outputs": 1,
+    "distinct_outputs": [
+      "The following passage is a"
+    ],
+    "internally_deterministic": true,
+    "outputs": [
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a",
+      "The following passage is a"
+    ]
+  }
+]

@@ -60,11 +60,20 @@ def main():
     prompt = build_prompt(excerpt)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows, failed = [], []
     for cfg in GRID:
         print(f"--- precision={cfg['precision']} batch_size={cfg['batch_size']} ---")
-        row = run_config(prompt, args.max_tokens, cfg["precision"], args.device,
-                          cfg["batch_size"], args.n_repeats)
+        try:
+            row = run_config(prompt, args.max_tokens, cfg["precision"], args.device,
+                              cfg["batch_size"], args.n_repeats)
+        except Exception as e:   # e.g. CUDA OOM: 8bit/fp16 do not fit on smaller GPUs
+            print(f"  FAILED: {type(e).__name__}: {str(e)[:300]}")
+            failed.append({**cfg, "device": args.device, "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            import gc
+            import torch
+            gc.collect()
+            torch.cuda.empty_cache()
+            continue
         print(f"  internally_deterministic={row['internally_deterministic']} "
               f"distinct={row['distinct_outputs']}")
         rows.append(row)
@@ -90,7 +99,7 @@ def main():
         device=args.device,
         seed=0,
         packages=["torch", "transformers", "bitsandbytes", "accelerate"],
-        extra={"firm": args.firm, "n_repeats": args.n_repeats, "grid": GRID},
+        extra={"firm": args.firm, "n_repeats": args.n_repeats, "grid": GRID, "failed_configs": failed},
     )
 
 

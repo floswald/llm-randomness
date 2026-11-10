@@ -31,3 +31,7 @@ MS_submission/citation_notes_files/
 
 results_gemma_prompteng/
 data/prompteng/returns_2025.csv
+
+# CUDA leg
+.venv/
+.hf_cache/
