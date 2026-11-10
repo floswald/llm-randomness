@@ -1,0 +1,44 @@
+# 2026-11-10T22:46:00Z analysis-only rerun (all generations complete) in .venv, commit 8673360
+100 firm excerpts found at /Users/lv39/Workspace/Github/llm-randomness/item1_and_item1a_excerpts
+Results will be written to /Users/lv39/Workspace/Github/llm-randomness/runs/venv-latest/results_gemma
+[gemma] 100/100 firms already complete under the current scope, 0 remaining
+
+40000 in-scope rows from 100 firm(s)
+Saved combined file to /Users/lv39/Workspace/Github/llm-randomness/data/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    38392
+-1     1607
+ 1        1
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  [yahoo] download started 2026-11-10T22:46:03+00:00 -- requested: 100 tickers, sha256(concat sorted tickers)=9aad3fbde055f5c2ba8abd0c3187f42ebb12065b1e71781d6da9edf46ede2b2e
+  fetched 25/100
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+  [yahoo] download finished 2026-11-10T22:46:16+00:00 -- with data: 99 tickers, sha256(concat sorted tickers)=dfed9d3aa8046669c18431a76c540561f89ac0285901fcf3e9ea4fde09a11015
+
+99/100 firms have return data
+Saved returns snapshot to /Users/lv39/Workspace/Github/llm-randomness/data/gemma_returns_snapshot.csv
+400/400 (temperature, run) pairs produced a valid regression (0 skipped: <3 firms or zero-variance tone)
+temperature
+0.0    200
+1.5    200
+dtype: int64
+
+Saved 400 regression results to /Users/lv39/Workspace/Github/llm-randomness/data/gemma_sentiment_regressions.csv
+
+              coef                                ...                        
+             count      mean       std       min  ...   25%   50%   75%   max
+temperature                                       ...                        
+0.0          200.0 -0.138624  0.000000 -0.138624  ...  99.0  99.0  99.0  99.0
+1.5          200.0 -0.136110  0.031547 -0.312034  ...  99.0  99.0  99.0  99.0
+
+[2 rows x 32 columns]
+Saved figure to /Users/lv39/Workspace/Github/llm-randomness/data/gemma_tstat_distribution_temp00.pdf
+Saved figure to /Users/lv39/Workspace/Github/llm-randomness/data/gemma_tstat_distribution_temp15.pdf
+exit code: 0

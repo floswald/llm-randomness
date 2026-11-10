@@ -1,0 +1,42 @@
+# 2026-11-10T22:46:49Z python runs/compare_runs.py (.venv)
+== Tone counts ==
+paper (be9fd02)  {0.0: {-1: 800, 0: 19200}, 1.5: {-1: 890, 0: 19110}}
+venv-latest      {0.0: {-1: 800, 0: 19200}, 1.5: {-1: 807, 0: 19192, 1: 1}}
+venv-reference   {0.0: {-1: 800, 0: 19200}, 1.5: {-1: 885, 0: 19115}}
+
+== Temperature 0: per-firm tone (constant across runs?) ==
+paper (be9fd02)  firms with >1 distinct tone over 200 runs: 0; distinct raw outputs at T=0: ['negative', 'neutral']
+venv-latest      firms with >1 distinct tone over 200 runs: 0; distinct raw outputs at T=0: ['negative', 'neutral']
+venv-reference   firms with >1 distinct tone over 200 runs: 0; distinct raw outputs at T=0: ['negative', 'neutral']
+T=0 tone differs, paper (be9fd02) vs venv-latest: 0 firms 
+T=0 tone differs, paper (be9fd02) vs venv-reference: 0 firms 
+T=0 tone differs, venv-latest vs venv-reference: 0 firms 
+
+== Temperature 1.5: raw output identical row-by-row (firm, run)? ==
+paper (be9fd02) vs venv-latest: 20000 rows, tone equal 98.420%, raw output equal 76.650%
+paper (be9fd02) vs venv-reference: 20000 rows, tone equal 99.845%, raw output equal 98.025%
+venv-latest vs venv-reference: 20000 rows, tone equal 98.455%, raw output equal 76.705%
+
+== Regressions ==
+paper (be9fd02)
+             coef_mean   coef_sd    t_mean  share_p_lt_10      n
+temperature                                                     
+0.0          -0.135425  0.000000 -0.983830          0.000  100.0
+1.5          -0.140334  0.036191 -1.070998          0.055  100.0
+venv-latest
+             coef_mean   coef_sd    t_mean  share_p_lt_10     n
+temperature                                                    
+0.0          -0.138624  0.000000 -1.008330          0.000  99.0
+1.5          -0.136110  0.031547 -0.976159          0.045  99.0
+venv-reference
+             coef_mean   coef_sd    t_mean  share_p_lt_10     n
+temperature                                                    
+0.0          -0.138624  0.000000 -1.008330          0.000  99.0
+1.5          -0.133592  0.033647 -0.983997          0.055  99.0
+
+== Returns snapshots (same-day downloads) ==
+latest 2026-11-10T22:46:03+00:00 vs reference 2026-11-10T22:45:34+00:00: same tickers True, max |diff| 3.14e-07
+venv-latest reanalysis vs original venv-latest regressions, max |coef diff|: 1.365537126152283e-07
+
+== Decomposition at T=0: paper tones x today's returns ==
+paper T=0 tones with 2026-11-10 returns: coef -0.138624, n 99  (paper reported -0.135425, n 100)
