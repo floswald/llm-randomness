@@ -1,5 +1,5 @@
 {
-  "git_sha": "be9fd02e9cbe4aa7824eea6c977f978b7fc5c780",
+  "git_sha": "8286e6d74329208b85fe9f38fc5f5dca0c58a623",
   "backend": "cuda",
   "os": "Linux",
   "os_release": "7.0.0-42-generic",
