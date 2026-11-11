@@ -15,3 +15,4 @@
 2026-11-11T15:26:29Z submitted continuation jobid=36241 (STEPS=6, afterany:36216)
 2026-11-11T15:26:29Z submitted continuation jobid=36242 (STEPS=6, afterany:36241)
 2026-11-11T15:26:29Z submitted continuation jobid=36243 (STEPS=6, afterany:36242)
+2026-11-11T15:26:53Z CANCELLED all jobs on user instruction (performance issue, PR #25); waiting for refactor from RTX3060 agent

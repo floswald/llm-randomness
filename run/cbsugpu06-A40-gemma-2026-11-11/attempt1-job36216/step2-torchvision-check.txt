@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torchvision/__init__.py", line 7, in <module>
+    from . import extension  # usort:skip  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torchvision/extension.py", line 76, in <module>
+    _check_cuda_version()
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torchvision/extension.py", line 67, in _check_cuda_version
+    raise RuntimeError(
+RuntimeError: Detected that PyTorch and torchvision were compiled with different CUDA major versions. PyTorch has CUDA Version=12.8 and torchvision has CUDA Version=13.0. Please reinstall the torchvision that matches your PyTorch install.
+torchvision import failed (see above); reinstalling torchvision==0.26.0 from https://download.pytorch.org/whl/cu128
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Collecting torchvision==0.26.0
+  Downloading torchvision-0.26.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+Downloading torchvision-0.26.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl (8.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.1/8.1 MB 133.4 MB/s  0:00:00
+Installing collected packages: torchvision
+  Attempting uninstall: torchvision
+    Found existing installation: torchvision 0.26.0
+    Uninstalling torchvision-0.26.0:
+      Successfully uninstalled torchvision-0.26.0
+Successfully installed torchvision-0.26.0+cu128
+torch 2.11.0+cu128 torchvision 0.26.0+cu128

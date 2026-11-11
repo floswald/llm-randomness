@@ -1,0 +1,9 @@
+backend: cuda
+100 firm excerpts found at /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11/item1_and_item1a_excerpts
+Results will be written to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11/run/cbsugpu06-A40-gemma-2026-11-11/results_gemma
+[gemma/cuda] 0/100 firms already complete under the current scope, 100 remaining
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 2439.18it/s]
+Gemma loaded (unsloth/gemma-4-26B-A4B-it @ 60941ad6341d, precision=4bit, device=auto)
+
+[gemma] CPT done in 2491s
