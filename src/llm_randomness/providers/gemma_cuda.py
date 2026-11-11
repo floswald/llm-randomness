@@ -25,6 +25,22 @@ No KV-cache reuse (contrast gemma_cache.py's CachedGemmaSession): each call
 re-runs the full forward pass from scratch. Simpler, and the robustness
 check's run counts are small enough that prefill-caching's complexity
 isn't worth it here.
+
+Verified live against real CUDA hardware (2x RTX 3060 12GB, driver 580.178,
+CUDA 13.0) by @larsvilhuber -- see PR #18 comments. Three things fixed as a
+result, none of which showed up without a real GPU to test against:
+  - "fp16" -> "bf16": Gemma is known to overflow (NaN/garbage) in float16;
+    Ampere+ cards support bf16 natively, so there is no reason to risk fp16.
+  - device_map="cuda:0" (hardcoded single device) -> "auto" default: a
+    12GB-class consumer card can't hold a 4-bit 26B model alone, needs to
+    split across multiple GPUs (or offload) via Accelerate's auto placement.
+  - torch_dtype= -> dtype=: transformers renamed this from_pretrained kwarg;
+    torch_dtype now only warns-and-forwards in some versions, dtype= is the
+    one that definitely works against modern transformers.
+Not yet verified on that hardware: the full PRECISION_CONFIGS matrix (8bit
+and bf16 need more than 24GB total for this model) and whether
+AutoProcessor's text-only path needs an explicit image stub for this
+checkpoint -- still open per the PR thread.
 """
 import time
 from pathlib import Path
@@ -36,7 +52,7 @@ PRECISION_CONFIGS = {
     # name -> kwargs for transformers.BitsAndBytesConfig / from_pretrained dtype
     "4bit": {"load_in_4bit": True},
     "8bit": {"load_in_8bit": True},
-    "fp16": {"torch_dtype": "float16"},
+    "bf16": {"dtype": "bfloat16"},   # NOT fp16 -- Gemma overflows in float16
 }
 
 
@@ -52,12 +68,16 @@ def load_model(precision: str, device: str):
 
     processor = AutoProcessor.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
 
+    # device="auto" (the default -- see run_all_cuda/run_config) lets Accelerate
+    # split the model across however many GPUs are visible; a single consumer
+    # card below ~18GB can't hold the 4-bit model alone. Pass e.g. "cuda:0" only
+    # if you specifically want a single-GPU run and know it fits.
     kwargs = {"revision": GEMMA_REVISION, "device_map": device}
     cfg = PRECISION_CONFIGS[precision]
     if "load_in_4bit" in cfg or "load_in_8bit" in cfg:
         kwargs["quantization_config"] = BitsAndBytesConfig(**cfg)
     else:
-        kwargs["torch_dtype"] = getattr(torch, cfg["torch_dtype"])
+        kwargs["dtype"] = getattr(torch, cfg["dtype"])
 
     model = AutoModelForImageTextToText.from_pretrained(GEMMA_REPO, **kwargs)
     model.eval()
@@ -124,7 +144,7 @@ class CudaGemmaSession:
         return self.processor.tokenizer.decode(gen_only[0], skip_special_tokens=True).strip()
 
 
-def run_all_cuda(precision: str = "4bit", device: str = "cuda:0", seed: int = 0) -> None:
+def run_all_cuda(precision: str = "4bit", device: str = "auto", seed: int = 0) -> None:
     """CUDA counterpart to gemma.run_all() -- same resumability/firm-ordering
     logic (imported, not reimplemented), only the model load and the session
     class differ. Figure 3 (right) should be bit-identical in STRUCTURE
