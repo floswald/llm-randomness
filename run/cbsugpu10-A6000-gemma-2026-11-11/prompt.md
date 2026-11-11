@@ -25,3 +25,4 @@
 - Step 3: `pytest tests/` runs verbatim. If it fails, it is re-run with `--ignore` on the two MLX-only test files, as on the cv-ai leg.
 - Step 2: if `import torchvision` fails (the CUDA mismatch already reported on PR #25), torchvision is reinstalled from the same torch index. This changes the environment only.
 - Step 6: `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/run_protocol_gemma.py --backend cuda --results-dir run/cbsugpu10-A6000-gemma-2026-11-11/results_gemma` (defaults: 4bit, `--device auto`).
+- Step 2 (added after P100 attempt 1, job 36205): run `python -m pip install --upgrade pip` in the fresh venv before the torch install, because bundled pip 23.1.2 fails on the PyTorch index. The job now stops if the torch install fails, and also stops if `requirements-cuda.txt` replaces the CUDA-index torch. This changes the environment only.
