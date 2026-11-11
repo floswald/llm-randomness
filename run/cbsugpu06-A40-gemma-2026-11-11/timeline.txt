@@ -1,1 +1,3 @@
 2026-11-11T13:42:25Z submitted jobid=36204;bioslurm cluster=bioslurm
+2026-11-11T13:59:04Z cancelled pending job (pre-start) to apply step-2 env fix found by attempt 1 on P100 (job 36205)
+2026-11-11T14:00:26Z submitted jobid=36216;bioslurm cluster=bioslurm (attempt 2, step-2 env fix)
