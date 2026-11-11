@@ -8,6 +8,10 @@
 # CUDA/cuDNN/cuBLAS come bundled in that wheel as nvidia-* pip packages, and
 # bitsandbytes ships prebuilt CUDA binaries -- no separate CUDA toolkit
 # install needed, only the host NVIDIA driver.
+#
+# Requires an Ampere-or-newer GPU (compute capability >= 8.0): the model
+# computes in bf16, and pre-Ampere cards (P100/V100/T4) have no efficient bf16
+# attention kernel, so prefill OOMs on long prompts. See README.
 transformers>=5.6
 accelerate>=1.1
 bitsandbytes>=0.45
