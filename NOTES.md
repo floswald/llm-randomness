@@ -113,9 +113,11 @@ regression, and the few outputs that differ.
 1. **The weights are pinned but the runtime is not.** `requirements.txt` gives
    only lower bounds, so the README's claim of perfect reproducibility holds only if
    a replicator happens to install the reference versions. With current releases,
-   about 23% of sampled outputs differ.
+   about 23% of sampled outputs differ. See #23.
 2. **Yahoo is not a stable data source.** A firm can disappear between the paper run
    and a replication, which changes the deterministic T = 0 result. No snapshot of the
-   returns the paper used exists in the repo.
+   returns the paper used exists in the repo. See #24.
 
-Both are filed as issues, with proposed fixes.
+Both are filed as issues, with proposed fixes:
+[#23](https://github.com/floswald/llm-randomness/issues/23) (version pinning) and
+[#24](https://github.com/floswald/llm-randomness/issues/24) (Yahoo returns).
