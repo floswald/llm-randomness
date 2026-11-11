@@ -332,6 +332,9 @@ def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: i
     return [processor.tokenizer.decode(seq, skip_special_tokens=True).strip() for seq in gen_only]
 
 
+PREFILL_STEP_SIZE = 2048   # mlx_vlm's DEFAULT_PREFILL_STEP_SIZE (generate/ar.py)
+
+
 class CudaGemmaSession:
     """CUDA counterpart to gemma_cache.py's CachedGemmaSession -- same
     .generate(max_tokens, temperature) / .answer_logprobs() interface, so it
@@ -340,9 +343,11 @@ class CudaGemmaSession:
     MLX (CachedGemmaSession)                    | here
     --------------------------------------------+-------------------------------
     apply_chat_template, add_special_tokens=False | _apply_chat_template, same
-    prefill ids[:-1] into model's own mixed cache | one forward over ids[:-1] into
-      (KVCache full-attn + RotatingKVCache)       |   DynamicCache(config) (full +
-                                                  |   sliding-window layers)
+    prefill ids[:-1] into model's own mixed cache | prefill ids[:-1] into the hybrid
+      (KVCache full-attn + RotatingKVCache)       |   DynamicCache (full + sliding-
+                                                  |   window layers)
+    chunked: min(2048, remaining-1) per step      | same chunk schedule
+      while >1 left, then the last token alone    |   (PREFILL_STEP_SIZE)
     snapshot; _fresh_cache() copies per call      | snapshot; copy.deepcopy per call
     decode starts from seed token ids[-1]         | same
     make_sampler(temp): argmax at 0, else         | argmax at 0, else multinomial
@@ -355,9 +360,13 @@ class CudaGemmaSession:
     generation_config.json (top_k=64, top_p=0.95), which truncates the T=1.5
     sampling distribution that MLX samples from untruncated.
 
+    Chunking also bounds peak attention memory by the chunk size rather than
+    the prompt length -- one-pass prefill OOMed on a 65 KB excerpt on 12 GB
+    cards (run cv-ai-RTX3060x2-gemma-2026-11-11T1033).
+
     Not alignable here: the RNG stream (torch vs MLX -- same distribution,
-    different draws), MLX's chunked prefill (2048 tokens/step) vs one pass,
-    and the weights' quantization (bnb on load vs Unsloth's MLX build).
+    different draws), kernel-level numerics, and the weights' quantization
+    (bnb on load vs Unsloth's MLX build; see issue #27).
     """
 
     def __init__(self, model, processor, prompt: str):
@@ -382,12 +391,23 @@ class CudaGemmaSession:
             if eos is not None:
                 self._eos_ids |= set(eos) if isinstance(eos, (list, tuple)) else {eos}
 
+        # Chunk schedule copied from mlx_vlm generate_step (generate/ar.py):
+        # while more than one token remains, process min(step, remaining - 1);
+        # the final token is then processed on its own.
+        prefix = ids[:-1][None].to(self._device)
+        cache, start, m = None, 0, self._n_prefix
         with torch.no_grad():
-            prefix = ids[:-1][None].to(self._device)
-            out = model(input_ids=prefix, use_cache=True, logits_to_keep=1,
-                        position_ids=torch.arange(self._n_prefix, device=self._device)[None])
-        self._snapshot = out.past_key_values
-        del out
+            while start < m:
+                remaining = m - start
+                n = min(PREFILL_STEP_SIZE, remaining - 1) if remaining > 1 else 1
+                out = model(input_ids=prefix[:, start:start + n], past_key_values=cache,
+                            use_cache=True, logits_to_keep=1,
+                            position_ids=torch.arange(start, start + n, device=self._device)[None])
+                cache = out.past_key_values
+                del out
+                start += n
+                torch.cuda.empty_cache()   # cf. mx.clear_cache() between MLX chunks
+        self._snapshot = cache
 
     def _step(self, cache, token: int, pos: int):
         import torch
