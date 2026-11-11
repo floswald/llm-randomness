@@ -1,0 +1,6 @@
+this vs paper (data/ @ 618f703)                              T=0.0: rows=20000 identical output=100.0%
+this vs paper (data/ @ 618f703)                              T=1.5: rows=20000 identical output=76.6%
+this vs 2026-11-10 venv-reference                            T=0.0: rows=20000 identical output=100.0%
+this vs 2026-11-10 venv-reference                            T=1.5: rows=20000 identical output=76.7%
+this vs il-lv39-m1-m4max40c-gemma-2026-11-11 (cd9c146)       T=0.0: rows=20000 identical output=100.0%
+this vs il-lv39-m1-m4max40c-gemma-2026-11-11 (cd9c146)       T=1.5: rows=20000 identical output=100.0%
