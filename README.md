@@ -234,25 +234,27 @@ Everything else in this package (`run_papers.py`, the DeepSeek/OpenAI/Anthropic 
 |---|---|---|
 | Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
 | Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
-| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on a real CUDA box (2x RTX 3060, 12GB each) — see [PR #18](../../pull/18) comments for the fixes that came out of that test |
+| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on 2x RTX 3060 (12GB each) — see [PR #18](../../pull/18)/[#22](../../pull/22) comments. Re-testing in progress on larger single-card hardware (A40/A6000 Ada, 48GB) and dual-P100 (16GB/32GB) nodes |
 
 **No Docker needed.** A bare-metal venv works — CUDA/cuDNN/cuBLAS come bundled in PyTorch's own `cu12x` Linux wheels as `nvidia-*` pip packages, and bitsandbytes ships prebuilt CUDA binaries; you don't install a separate CUDA toolkit, only the host NVIDIA driver. (An earlier version of this section specified a `Dockerfile.cuda` built on `nvcr.io/nvidia/pytorch` — removed after live testing showed it added two extra host requirements, Docker Engine and the NVIDIA Container Toolkit, for no real benefit: the NGC image's own bundled torch build can't be installed outside that image, making a plain `pip install torch==X.Y.Z` from the public index *easier* to reproduce exactly, not harder.)
 
 **What a Linux box needs:**
 1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
-2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit) up to 50GB+ (bf16); a single 12GB-class consumer card can't hold the 4-bit model alone and needs `--device auto` to split across multiple GPUs (the default). `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
-3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading.
+2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit), ~28GB (8-bit), 50GB+ (bf16, unquantized). A single 48GB card (A40, RTX 6000/A6000 Ada) should clear 4-bit and 8-bit alone; a 12GB-class consumer card or a 16GB P100 can't hold even the 4-bit model alone and needs `--device auto` (the default) to split across multiple GPUs. `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
+3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the checkpoint with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of checkpoint size (a 50GB mmap was refused outright on a smaller-RAM box).
+4. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` set in the environment — without it, 4bit/batch_size=1 ran out of memory on a long prompt even though it fits in principle.
 
 ```
 python3 -m venv .venv && source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
 pip install -r requirements.txt -r requirements-cuda.txt
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python scripts/run_protocol_gemma.py --backend cuda
 ```
 
 `manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
 
-A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). The full grid (4bit/8bit/bf16 × batch 1/8) needs more than 24GB total GPU memory; on a smaller box, trim `GRID` in the script down to what fits. See issues #14 and #17.
+A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). A config that doesn't fit in GPU memory (e.g. CUDA OOM) is recorded in `manifest.json`'s `failed_configs` instead of crashing the whole run, so a partial grid on a smaller box still produces a usable result. See issues #14 and #17.
 
 ---
 
