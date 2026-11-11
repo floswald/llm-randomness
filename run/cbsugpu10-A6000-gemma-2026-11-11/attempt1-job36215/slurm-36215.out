@@ -1,0 +1,14 @@
+=========== running tmux on this machine =============
+error connecting to /tmp/tmux-5300/default (No such file or directory)
+2026-11-11T14:18:53Z job=36215 START host=cbsugpu10.biohpc.cornell.edu steps='2 3 6' head=03518f8 CUDA_VISIBLE_DEVICES=0
+2026-11-11T14:18:53Z job=36215 step2 begin
+2026-11-11T14:27:47Z job=36215 step2 install rc=0
+2026-11-11T14:27:47Z job=36215 step2 torch index-install=2.11.0+cu128 after-requirements=2.11.0+cu128
+2026-11-11T14:27:59Z job=36215 step2 torchvision env fix applied rc=0
+2026-11-11T14:28:08Z job=36215 hardware.json written rc=0
+2026-11-11T14:28:08Z job=36215 step3 begin (pytest tests/ verbatim)
+2026-11-11T14:28:18Z job=36215 step3 pytest rc=2
+2026-11-11T14:28:18Z job=36215 step3 rerun ignoring MLX-only test files
+2026-11-11T14:29:54Z job=36215 step3 pytest(--ignore mlx) rc=1
+2026-11-11T14:29:54Z job=36215 step6 begin
+slurmstepd: error: *** JOB 36215 ON cbsugpu10 CANCELLED AT 2026-11-11T10:26:48 ***
