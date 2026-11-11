@@ -1,0 +1,35 @@
+=========== running tmux on this machine =============
+error connecting to /tmp/tmux-5300/default (No such file or directory)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:986.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Expected query, key and value to all be of dtype: {Half, Float}. Got Query dtype: c10::BFloat16, Key dtype: c10::BFloat16, and Value dtype: c10::BFloat16 instead. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:91.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:988.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:990.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:706.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+torch 2.11.0+cu126 Tesla P100-PCIE-16GB (6, 0)
+L= 2048 torch.bfloat16  EFFICIENT_ATTENTION  UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Memory Efficient attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:552.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py:16: UserWarning: Flash attention only supports gpu architectures in the range [sm80, sm121]. Attempting to run on a sm 6.0 gpu. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:342.)
+  F.scaled_dot_product_attention(q, k, v, is_causal=True)
+L= 2048 torch.bfloat16  FLASH_ATTENTION      UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+L= 2048 torch.bfloat16  MATH                 OK peak_extra=0.71 GiB
+L= 2048 torch.bfloat16  DEFAULT              peak_extra=0.69 GiB
+L= 2048 torch.float16   EFFICIENT_ATTENTION  OK peak_extra=0.05 GiB
+L= 2048 torch.float16   FLASH_ATTENTION      UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+L= 2048 torch.float16   MATH                 OK peak_extra=0.70 GiB
+L= 2048 torch.float16   DEFAULT              peak_extra=0.03 GiB
+L= 8192 torch.bfloat16  EFFICIENT_ATTENTION  UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+L= 8192 torch.bfloat16  FLASH_ATTENTION      UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+L= 8192 torch.bfloat16  MATH                 OK peak_extra=9.75 GiB
+L= 8192 torch.bfloat16  DEFAULT              peak_extra=9.69 GiB
+L= 8192 torch.float16   EFFICIENT_ATTENTION  OK peak_extra=0.19 GiB
+L= 8192 torch.float16   FLASH_ATTENTION      UNAVAILABLE/FAIL: RuntimeError: No available kernel. Aborting execution.
+L= 8192 torch.float16   MATH                 OK peak_extra=9.75 GiB
+L= 8192 torch.float16   DEFAULT              peak_extra=0.12 GiB

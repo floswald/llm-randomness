@@ -15,3 +15,15 @@
 2026-11-11T14:00:26Z submitted jobid=36217;bioslurm cluster=bioslurm (attempt 2, step-2 env fix)
 2026-11-11T14:00:28Z job=36217 START host=cbsugpu03.biohpc.cornell.edu steps='2 3 6' head=a0511b5 CUDA_VISIBLE_DEVICES=0,1
 2026-11-11T14:00:28Z job=36217 step2 begin
+2026-11-11T14:13:13Z job=36217 step2 install rc=0
+2026-11-11T14:13:13Z job=36217 step2 torch index-install=2.11.0+cu126 after-requirements=2.11.0+cu126
+2026-11-11T14:13:30Z job=36217 step2 torchvision env fix applied rc=0
+2026-11-11T14:13:44Z job=36217 hardware.json written rc=0
+2026-11-11T14:13:44Z job=36217 step3 begin (pytest tests/ verbatim)
+2026-11-11T14:13:58Z job=36217 step3 pytest rc=2
+2026-11-11T14:13:58Z job=36217 step3 rerun ignoring MLX-only test files
+2026-11-11T14:16:50Z job=36217 step3 pytest(--ignore mlx) rc=1
+2026-11-11T14:16:50Z job=36217 step6 begin
+2026-11-11T14:18:38Z job=36217 step6 rc=1
+2026-11-11T14:18:38Z job=36217 END
+2026-11-11T14:20:29Z diag job 36230: SDPA bf16 on sm_60 -> MATH backend only (O(L^2) memory); run STOPPED, blocked on code decision (PR #25)

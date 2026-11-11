@@ -1,0 +1,12 @@
+#!/bin/bash -l
+#SBATCH --cluster=bioslurm
+#SBATCH --partition=gpu
+#SBATCH --job-name=sdpa-diag-P100
+#SBATCH --nodelist=cbsugpu03
+#SBATCH --gres=gpu:tP100:1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=16G
+#SBATCH --time=00:20:00
+#SBATCH --output=/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory-%j.txt
+source /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/bin/activate
+python /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/run/cbsugpu03-P100x2-gemma-2026-11-11/diag/sdpa_memory.py

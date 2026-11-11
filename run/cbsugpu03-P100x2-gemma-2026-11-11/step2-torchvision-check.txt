@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torchvision/__init__.py", line 8, in <module>
+    from torchvision import _meta_registrations, datasets, io, models, ops, transforms, utils  # usort:skip
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torchvision/_meta_registrations.py", line 163, in <module>
+    @torch.library.register_fake("torchvision::nms")
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torch/library.py", line 1087, in register
+    use_lib._register_fake(
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torch/library.py", line 204, in _register_fake
+    handle = entry.fake_impl.register(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/lib/python3.11/site-packages/torch/_library/fake_impl.py", line 50, in register
+    if torch._C._dispatch_has_kernel_for_dispatch_key(self.qualname, "Meta"):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: operator torchvision::nms does not exist
+torchvision import failed (see above); reinstalling torchvision==0.26.0 from https://download.pytorch.org/whl/cu126
+Looking in indexes: https://download.pytorch.org/whl/cu126
+Collecting torchvision==0.26.0
+  Downloading torchvision-0.26.0%2Bcu126-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+Downloading torchvision-0.26.0%2Bcu126-cp311-cp311-manylinux_2_28_x86_64.whl (7.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.3/7.3 MB 116.6 MB/s  0:00:00
+Installing collected packages: torchvision
+  Attempting uninstall: torchvision
+    Found existing installation: torchvision 0.26.0
+    Uninstalling torchvision-0.26.0:
+      Successfully uninstalled torchvision-0.26.0
+Successfully installed torchvision-0.26.0+cu126
+torch 2.11.0+cu126 torchvision 0.26.0+cu126
