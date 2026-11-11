@@ -1,0 +1,128 @@
+{
+  "schema": "llm-randomness/run-hardware/v1",
+  "collected_at_utc": "2026-11-11T16:21:23+00:00",
+  "hostname": "cbsugpu06.biohpc.cornell.edu",
+  "os": {
+    "system": "Linux",
+    "release": "5.14.0-687.60.1.el9_8.x86_64",
+    "pretty_name": "Rocky Linux 9.8 (Blue Onyx)",
+    "glibc": "glibc 2.34"
+  },
+  "cpu": {
+    "Architecture": "x86_64",
+    "Model name": "Intel(R) Xeon(R) Gold 6330 CPU @ 2.00GHz",
+    "CPU(s)": "112",
+    "Thread(s) per core": "2",
+    "Core(s) per socket": "28",
+    "Socket(s)": "2",
+    "NUMA node(s)": "2",
+    "CPU max MHz": "3100.0000",
+    "L3 cache": "84 MiB (2 instances)",
+    "flags_subset": [
+      "fma",
+      "sse4_1",
+      "sse4_2",
+      "avx",
+      "avx2",
+      "avx512f",
+      "avx512dq",
+      "avx512ifma",
+      "avx512cd",
+      "avx512bw",
+      "avx512vl",
+      "avx512vbmi",
+      "avx512_vbmi2",
+      "avx512_vnni",
+      "avx512_bitalg",
+      "avx512_vpopcntdq"
+    ]
+  },
+  "memory": {
+    "MemTotal_kB": 527255140,
+    "MemAvailable_kB": 508921676,
+    "SwapTotal_kB": 4194300
+  },
+  "gpu": {
+    "driver_cuda_version": "13.2",
+    "devices": [
+      {
+        "index": "0",
+        "name": "NVIDIA A40",
+        "uuid": "GPU-88bb7534-94c0-6d74-2fb9-b68633e3e45e",
+        "pci.bus_id": "00000000:17:00.0",
+        "memory.total": "46068",
+        "driver_version": "595.112.07",
+        "compute_cap": "8.6",
+        "power.limit": "300.00",
+        "clocks.max.sm": "1740",
+        "clocks.max.mem": "7251",
+        "vbios_version": "94.02.5C.00.03"
+      },
+      {
+        "index": "1",
+        "name": "NVIDIA A40",
+        "uuid": "GPU-71de3137-5be2-1758-8a0b-9c34467998e0",
+        "pci.bus_id": "00000000:CA:00.0",
+        "memory.total": "46068",
+        "driver_version": "595.112.07",
+        "compute_cap": "8.6",
+        "power.limit": "300.00",
+        "clocks.max.sm": "1740",
+        "clocks.max.mem": "7251",
+        "vbios_version": "94.02.5C.00.03"
+      }
+    ],
+    "topology": "\u001b[4mGPU0\tGPU1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNODE\t0,2,4,6,8,10\t0\t\tN/A\nGPU1\tNODE\t X \t\t1\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks"
+  },
+  "cuda_visible_devices": "0",
+  "scheduler": {
+    "type": "slurm",
+    "SLURM_JOB_GPUS": "0",
+    "SLURM_CLUSTER_NAME": "bioslurm",
+    "SLURM_GPUS_ON_NODE": "1",
+    "SLURM_JOB_PARTITION": "gpu",
+    "SLURM_CPUS_PER_TASK": "16",
+    "SLURM_MEM_PER_NODE": "163840",
+    "SLURM_JOB_ID": "36247",
+    "SLURM_JOB_NODELIST": "cbsugpu06"
+  },
+  "scratch_disk": {
+    "total": 268435456000,
+    "used": 1256284160,
+    "free": 267179171840
+  },
+  "software": {
+    "python": "3.11.4 (main, Jul  5 2023, 13:45:01) [GCC 11.2.0]",
+    "executable": "/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-11T1038/.venv/bin/python",
+    "torch": "2.11.0+cu128",
+    "torchvision": "0.26.0+cu128",
+    "transformers": "5.22.2",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0",
+    "huggingface_hub": "2.4.0",
+    "torch_cuda_build": "12.8",
+    "torch_cuda_available": true,
+    "torch_arch_list": [
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_90",
+      "sm_100",
+      "sm_120"
+    ],
+    "torch_device_count": 1,
+    "torch_devices": [
+      {
+        "name": "NVIDIA A40",
+        "capability": "8.6",
+        "total_memory_bytes": 47699722240
+      }
+    ],
+    "cudnn": 91900
+  },
+  "git": {
+    "commit": "8d45f696a49bedb0031e9a43a626f8707bca0453",
+    "branch": "run/cbsugpu06-A40-gemma-2026-11-11T1038",
+    "dirty_outside_run": ""
+  }
+}
