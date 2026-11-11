@@ -89,8 +89,10 @@ else
   source .venv/bin/activate
 fi
 
-python "$RUNDIR/collect_hardware.py" > "$RUNDIR/hardware.json" 2> "$RUNDIR/hardware-stderr.txt"
-mark "hardware.json written rc=$?"
+HWJ="$RUNDIR/hardware.json"
+[[ " $STEPS " == *" 2 "* ]] || HWJ="$RUNDIR/hardware-$SLURM_JOB_ID.json"   # continuation jobs keep the original
+python "$RUNDIR/collect_hardware.py" > "$HWJ" 2> "$RUNDIR/hardware-stderr.txt"
+mark "$(basename "$HWJ") written rc=$?"
 
 # ---- Step 3: pytest tests/ ----
 if [[ " $STEPS " == *" 3 "* ]]; then

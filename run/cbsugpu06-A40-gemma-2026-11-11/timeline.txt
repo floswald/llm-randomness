@@ -1,3 +1,17 @@
 2026-11-11T13:42:25Z submitted jobid=36204;bioslurm cluster=bioslurm
 2026-11-11T13:59:04Z cancelled pending job (pre-start) to apply step-2 env fix found by attempt 1 on P100 (job 36205)
 2026-11-11T14:00:26Z submitted jobid=36216;bioslurm cluster=bioslurm (attempt 2, step-2 env fix)
+2026-11-11T14:30:14Z job=36216 START host=cbsugpu06.biohpc.cornell.edu steps='2 3 6' head=fb40787 CUDA_VISIBLE_DEVICES=0
+2026-11-11T14:30:15Z job=36216 step2 begin
+2026-11-11T14:38:59Z job=36216 step2 install rc=0
+2026-11-11T14:38:59Z job=36216 step2 torch index-install=2.11.0+cu128 after-requirements=2.11.0+cu128
+2026-11-11T14:39:12Z job=36216 step2 torchvision env fix applied rc=0
+2026-11-11T14:39:22Z job=36216 hardware.json written rc=0
+2026-11-11T14:39:22Z job=36216 step3 begin (pytest tests/ verbatim)
+2026-11-11T14:39:32Z job=36216 step3 pytest rc=2
+2026-11-11T14:39:32Z job=36216 step3 rerun ignoring MLX-only test files
+2026-11-11T14:41:48Z job=36216 step3 pytest(--ignore mlx) rc=1
+2026-11-11T14:41:48Z job=36216 step6 begin
+2026-11-11T15:26:29Z submitted continuation jobid=36241 (STEPS=6, afterany:36216)
+2026-11-11T15:26:29Z submitted continuation jobid=36242 (STEPS=6, afterany:36241)
+2026-11-11T15:26:29Z submitted continuation jobid=36243 (STEPS=6, afterany:36242)
