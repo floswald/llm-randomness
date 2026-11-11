@@ -1,0 +1,167 @@
+start 2026-11-11T13:30:22Z git=cd9c14617205069289c063e3720aa5c6cbbf75cc
+backend: mlx
+100 firm excerpts found at /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/item1_and_item1a_excerpts
+Results will be written to /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/results_gemma
+[gemma] 0/100 firms already complete under the current scope, 100 remaining
+
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 4683.15it/s]
+/Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/.venv/lib/python3.12/site-packages/transformers/audio_utils.py:829: UserWarning: At least one mel filter has all zero values. The value for `num_mel_filters` (128) may be set too high. Or, the value for `num_frequency_bins` (257) may be set too low.
+  warnings.warn(
+Gemma loaded (unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit @ 6b06e97d84a3)
+
+[gemma] CPT done in 23s
+[gemma] CSX done in 22s
+[gemma] XOM done in 22s
+[gemma] ROK done in 22s
+[gemma] JBHT done in 23s
+[gemma] ALB done in 23s
+[gemma] NVR done in 23s
+[gemma] AMGN done in 26s
+[gemma] IBM done in 23s
+[gemma] ETN done in 24s
+[gemma] MAS done in 23s
+[gemma] TXN done in 23s
+[gemma] PCAR done in 25s
+[gemma] LIN done in 24s
+[gemma] CTAS done in 24s
+[gemma] PG done in 24s
+[gemma] AOS done in 25s
+[gemma] PPG done in 25s
+[gemma] ITW done in 25s
+[gemma] SLB done in 26s
+[gemma] ERIE done in 25s
+[gemma] PKG done in 28s
+[gemma] OMC done in 26s
+[gemma] ATO done in 31s
+[gemma] VMC done in 27s
+[gemma] GL done in 27s
+[gemma] BALL done in 27s
+[gemma] AME done in 27s
+[gemma] HRL done in 27s
+[gemma] ROP done in 27s
+[gemma] PH done in 28s
+[gemma] COST done in 28s
+[gemma] ROST done in 28s
+[gemma] GIS done in 48s
+[gemma] KR done in 28s
+[gemma] ABT done in 28s
+[gemma] CASY done in 28s
+[gemma] TGT done in 28s
+[gemma] EA done in 28s
+[gemma] TPL done in 30s
+[gemma] PAYX done in 28s
+[gemma] LII done in 29s
+[gemma] TDG done in 28s
+[gemma] NSC done in 31s
+[gemma] MMM done in 30s
+[gemma] UPS done in 29s
+[gemma] T done in 29s
+[gemma] CMG done in 29s
+[gemma] BA done in 30s
+[gemma] VZ done in 29s
+[gemma] IEX done in 31s
+[gemma] IT done in 30s
+[gemma] KMB done in 30s
+[gemma] JNJ done in 30s
+[gemma] NDSN done in 29s
+[gemma] WST done in 30s
+[gemma] GPC done in 30s
+[gemma] FRT done in 31s
+[gemma] GWW done in 31s
+[gemma] ADM done in 31s
+[gemma] HWM done in 32s
+[gemma] CL done in 31s
+[gemma] BBY done in 31s
+[gemma] PSA done in 31s
+[gemma] GLW done in 32s
+[gemma] TMO done in 31s
+[gemma] DG done in 31s
+[gemma] AZO done in 33s
+[gemma] TSN done in 31s
+[gemma] SYK done in 36s
+[gemma] TXT done in 32s
+[gemma] SNA done in 32s
+[gemma] AAPL done in 32s
+[gemma] EL done in 33s
+[gemma] ODFL done in 32s
+[gemma] UNP done in 32s
+[gemma] DOV done in 32s
+[gemma] CRH done in 32s
+[gemma] TYL done in 32s
+[gemma] MTD done in 33s
+[gemma] SHW done in 32s
+[gemma] CDW done in 33s
+[gemma] PM done in 34s
+[gemma] MKC done in 32s
+[gemma] AVY done in 33s
+[gemma] NUE done in 35s
+[gemma] MO done in 34s
+[gemma] CAT done in 34s
+[gemma] TER done in 34s
+[gemma] TJX done in 35s
+[gemma] DD done in 34s
+[gemma] TEL done in 35s
+[gemma] VRSN done in 36s
+[gemma] ADP done in 35s
+[gemma] DLTR done in 34s
+[gemma] SBUX done in 36s
+[gemma] IRM done in 35s
+[gemma] TDY done in 35s
+[gemma] CHRW done in 36s
+[gemma] ORLY done in 41s
+
+Done this session in 49.6min
+40000 in-scope rows from 100 firm(s)
+Saved combined file to /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/data/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    38392
+-1     1607
+ 1        1
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  fetched 25/100
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+
+99/100 firms have return data
+400/400 (temperature, run) pairs produced a valid regression (0 skipped: <3 firms or zero-variance tone)
+temperature
+0.0    200
+1.5    200
+dtype: int64
+
+Saved 400 regression results to /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/data/gemma_sentiment_regressions.csv
+
+              coef                          ...                  
+             count      mean           std  ...   50%   75%   max
+temperature                                 ...                  
+0.0          200.0 -0.138624  2.782523e-17  ...  99.0  99.0  99.0
+1.5          200.0 -0.136110  3.154699e-02  ...  99.0  99.0  99.0
+
+[2 rows x 32 columns]
+Saved figure to /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/data/gemma_tstat_distribution_temp00.pdf
+Saved figure to /Users/lv39/Workspace/Github/llm-randomness-il-lv39-m1-m4max40c-gemma-2026-11-11/data/gemma_tstat_distribution_temp15.pdf
+     2994.66 real       649.49 user       653.06 sys
+         17234001920  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1155743  page reclaims
+                 223  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 119  messages sent
+                1422  messages received
+                   0  signals received
+                 650  voluntary context switches
+            40234010  involuntary context switches
+      13103377228041  instructions retired
+       4790951217922  cycles elapsed
+         20586902416  peak memory footprint
+exit=0 end 2026-11-11T14:20:16Z
