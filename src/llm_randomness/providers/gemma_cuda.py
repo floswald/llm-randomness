@@ -49,10 +49,12 @@ Also fixed against real CUDA hardware (@larsvilhuber, PR #18): "fp16" ->
 "bf16" (Gemma overflows/NaNs in float16; Ampere+ supports bf16 natively) and
 torch_dtype= -> dtype= (transformers renamed this from_pretrained kwarg).
 
-No KV-cache reuse (contrast gemma_cache.py's CachedGemmaSession): each call
-re-runs the full forward pass from scratch. Simpler, and the robustness
-check's run counts are small enough that prefill-caching's complexity
-isn't worth it here.
+CudaGemmaSession (the Figure 3 path, run_protocol_gemma.py --backend cuda)
+mirrors gemma_cache.py's CachedGemmaSession step for step: prefill once,
+snapshot, restore an independent copy per call, explicit decode loop with a
+pure-temperature sampler. See its docstring for the correspondence.
+generate_batch() (the #14 grid, run_protocol_gemma_cuda.py) deliberately
+keeps model.generate() with no cache reuse -- it measures batch effects.
 """
 import time
 from pathlib import Path
@@ -331,39 +333,100 @@ def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: i
 
 
 class CudaGemmaSession:
-    """CUDA counterpart to gemma_cache.py's CachedGemmaSession, with the same
-    .generate(max_tokens, temperature) interface so it drops straight into
-    gemma.py's process_firm() unchanged -- generation logic, resumability,
-    regression and plotting are backend-agnostic there, only the model
-    load/generate calls differ by backend.
+    """CUDA counterpart to gemma_cache.py's CachedGemmaSession -- same
+    .generate(max_tokens, temperature) / .answer_logprobs() interface, so it
+    drops straight into gemma.py's process_firm(), AND the same computation:
 
-    No KV-cache reuse across generate() calls (unlike CachedGemmaSession):
-    every call re-runs the full forward pass against the same prompt. Slower
-    per-firm, but simpler, and avoids re-deriving MLX's snapshot-and-restore
-    design (see gemma_cache.py's own docstring for why that was non-trivial)
-    for a different cache implementation (transformers' DynamicCache) with
-    no CUDA hardware available here to verify a from-scratch port against.
+    MLX (CachedGemmaSession)                    | here
+    --------------------------------------------+-------------------------------
+    apply_chat_template, add_special_tokens=False | _apply_chat_template, same
+    prefill ids[:-1] into model's own mixed cache | one forward over ids[:-1] into
+      (KVCache full-attn + RotatingKVCache)       |   DynamicCache(config) (full +
+                                                  |   sliding-window layers)
+    snapshot; _fresh_cache() copies per call      | snapshot; copy.deepcopy per call
+    decode starts from seed token ids[-1]         | same
+    make_sampler(temp): argmax at 0, else         | argmax at 0, else multinomial
+      categorical(logits/temp); no top-k/top-p    |   (softmax(logits/temp)); no
+                                                  |   top-k/top-p/penalties
+    stop on model.config.eos_token_id ([1,106,50])| stop on the same EOS set
+    tokenizer.decode(tokens), raw                 | tokenizer.decode(tokens), raw
+
+    Deliberately NOT model.generate(): it merges the checkpoint's
+    generation_config.json (top_k=64, top_p=0.95), which truncates the T=1.5
+    sampling distribution that MLX samples from untruncated.
+
+    Not alignable here: the RNG stream (torch vs MLX -- same distribution,
+    different draws), MLX's chunked prefill (2048 tokens/step) vs one pass,
+    and the weights' quantization (bnb on load vs Unsloth's MLX build).
     """
 
     def __init__(self, model, processor, prompt: str):
-        self.model = model
-        self.processor = processor
-        templated = _apply_chat_template(processor, prompt)
-        self.inputs = processor(text=templated, return_tensors="pt", add_special_tokens=False).to(model.device)
-
-    def generate(self, max_tokens: int, temperature: float) -> str:
         import torch
 
-        gen_kwargs = {"max_new_tokens": max_tokens}
-        if temperature and temperature > 0:
-            gen_kwargs.update(do_sample=True, temperature=temperature)
-        else:
-            gen_kwargs.update(do_sample=False, num_beams=1)
+        self.model = model
+        self.processor = processor
+        self.tokenizer = getattr(processor, "tokenizer", processor)
+        self._device = model.get_input_embeddings().weight.device
+
+        templated = _apply_chat_template(processor, prompt)
+        ids = processor(text=templated, return_tensors="pt", add_special_tokens=False)["input_ids"][0]
+        self._n_prefix = len(ids) - 1
+        self._seed_token = int(ids[-1])
+
+        # MLX reads model.config.eos_token_id, which in the MLX checkpoint's
+        # config.json is [1, 106, 50]. The HF checkpoint's top-level config has
+        # only 106, but its generation_config.json has [1, 106, 50] -- take the
+        # union so both backends stop on the same set.
+        self._eos_ids = set()
+        for eos in (model.config.eos_token_id, getattr(model.generation_config, "eos_token_id", None)):
+            if eos is not None:
+                self._eos_ids |= set(eos) if isinstance(eos, (list, tuple)) else {eos}
 
         with torch.no_grad():
-            out = self.model.generate(**self.inputs, **gen_kwargs)
-        gen_only = out[:, self.inputs["input_ids"].shape[1]:]
-        return self.processor.tokenizer.decode(gen_only[0], skip_special_tokens=True).strip()
+            prefix = ids[:-1][None].to(self._device)
+            out = model(input_ids=prefix, use_cache=True, logits_to_keep=1,
+                        position_ids=torch.arange(self._n_prefix, device=self._device)[None])
+        self._snapshot = out.past_key_values
+        del out
+
+    def _step(self, cache, token: int, pos: int):
+        import torch
+        out = self.model(input_ids=torch.tensor([[token]], device=self._device),
+                         past_key_values=cache, use_cache=True, logits_to_keep=1,
+                         position_ids=torch.tensor([[pos]], device=self._device))
+        return out.logits[0, -1].float()
+
+    def answer_logprobs(self):
+        """Log-softmax over the vocabulary for the FIRST answer token -- same
+        quantity as CachedGemmaSession.answer_logprobs()."""
+        import copy
+
+        import torch
+        with torch.no_grad():
+            logits = self._step(copy.deepcopy(self._snapshot), self._seed_token, self._n_prefix)
+        return torch.log_softmax(logits, dim=-1)
+
+    def generate(self, max_tokens: int, temperature: float) -> str:
+        import copy
+
+        import torch
+
+        cache = copy.deepcopy(self._snapshot)   # independent copy, cf. _fresh_cache()
+        tokens, token, pos = [], self._seed_token, self._n_prefix
+        with torch.no_grad():
+            for _ in range(max_tokens):
+                logits = self._step(cache, token, pos)
+                if temperature and temperature > 0:
+                    probs = torch.softmax(logits / temperature, dim=-1)
+                    token = int(torch.multinomial(probs, 1))
+                else:
+                    token = int(torch.argmax(logits))
+                if token in self._eos_ids:
+                    break
+                tokens.append(token)
+                pos += 1
+        del cache
+        return self.tokenizer.decode(tokens)
 
 
 def run_all_cuda(precision: str = "4bit", device: str = "auto", seed: int = 0) -> None:
