@@ -1,0 +1,11 @@
+++ pip install --force-reinstall --no-deps torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Collecting torchvision==0.26.0
+  Using cached torchvision-0.26.0%2Bcu128-cp313-cp313-manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+Using cached torchvision-0.26.0%2Bcu128-cp313-cp313-manylinux_2_28_x86_64.whl (8.1 MB)
+Installing collected packages: torchvision
+  Attempting uninstall: torchvision
+    Found existing installation: torchvision 0.26.0
+    Uninstalling torchvision-0.26.0:
+      Successfully uninstalled torchvision-0.26.0
+Successfully installed torchvision-0.26.0+cu128
