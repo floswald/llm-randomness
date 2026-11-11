@@ -1,1 +1,15 @@
 2026-11-11T15:38:56Z submitted jobid=36246 cluster=bioslurm (code: cuda-kv-cache-align @ 618f703)
+2026-11-11T15:39:06Z job=36246 START host=cbsugpu10.biohpc.cornell.edu steps='2 3 6' head=8c447df CUDA_VISIBLE_DEVICES=0
+2026-11-11T15:39:06Z job=36246 step2 begin
+2026-11-11T15:50:32Z job=36246 step2 install rc=0
+2026-11-11T15:50:32Z job=36246 step2 torch index-install=2.11.0+cu128 after-requirements=2.11.0+cu128
+2026-11-11T15:50:38Z job=36246 step2 torchvision import OK
+2026-11-11T15:50:50Z job=36246 hardware.json written rc=0
+2026-11-11T15:50:50Z job=36246 step3 begin (pytest tests/ verbatim)
+2026-11-11T15:51:02Z job=36246 step3 pytest rc=2
+2026-11-11T15:51:02Z job=36246 step3 rerun ignoring MLX-only test files
+2026-11-11T15:53:09Z job=36246 step3 pytest(--ignore mlx) rc=1
+2026-11-11T15:53:09Z job=36246 step6 begin
+2026-11-11T19:12:17Z job=36246 step6 rc=0
+2026-11-11T19:12:18Z job=36246 END
+2026-11-11T19:14:55Z step6 outputs written by code to tracked data/ copied to run/cbsugpu10-A6000-gemma-2026-11-11T1038/data_outputs/; data/ restored to committed state
