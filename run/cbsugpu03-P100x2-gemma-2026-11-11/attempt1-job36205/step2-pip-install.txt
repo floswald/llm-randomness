@@ -1,0 +1,372 @@
++ /home/lv39/miniconda3/bin/python3 -m venv .venv
++ source .venv/bin/activate
+++ deactivate nondestructive
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ '[' -n /bin/bash -o -n '' ']'
+++ hash -r
+++ '[' -n '' ']'
+++ unset VIRTUAL_ENV
+++ unset VIRTUAL_ENV_PROMPT
+++ '[' '!' nondestructive = nondestructive ']'
+++ VIRTUAL_ENV=/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv
+++ export VIRTUAL_ENV
+++ _OLD_VIRTUAL_PATH=/programs/rclone:/home/lv39/bin/biohpc-scripts:/home/lv39/bin/aea-scripts:/programs/docker/bin:/programs/rclone:/home/lv39/bin/biohpc-scripts:/home/lv39/bin/aea-scripts:/home/lv39/miniconda3/condabin:/programs/rclone:/home/lv39/.nvm/versions/node/v22.18.0/bin:/home/lv39/bin/biohpc-scripts:/home/lv39/.juliaup/bin:/home/lv39/bin/aea-scripts:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/usr/Arcconf:/programs/bin/labutils:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin:/programs/bin/labutils:/usr/Arcconf:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin:/programs/bin:/programs/bin/mummer:/programs/bin/util:/programs/bin/bowtie:/programs/bin/bwa:/programs/bin/cufflinks:/programs/bin/tophat:/programs/bin/fastx:/programs/bin/blast:/programs/bin/blat:/programs/bin/perlscripts:/programs/bin/labutils:/programs/bin/gnuplot:/programs/bin/seqclean:/programs/bin/blast+:/programs/bin/sra:/programs/bin/bedtools/bin:/programs/bin/plink:/programs/bin/fastqc:/programs/bin/bowtie2:/programs/bin/clustalw:/programs/bin/rsem:/programs/bin/vcftools:/programs/RepeatMasker:/programs/bin/exonerate/bin:/programs/augustus/bin:/programs/bin/structure:/programs/bin/irods:/programs/bin/bedops:/programs/iv/x86_64/bin:/usr/lib64/openmpi/bin:/programs/texlive/bin/x86_64-linux:/programs/R-4.0.5-r9/bin:/programs/samtools-1.20/bin:/programs/bcftools-1.20/bin:/programs/htslib-1.20/bin:/usr/Arcconf:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin
+++ PATH=/home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11/.venv/bin:/programs/rclone:/home/lv39/bin/biohpc-scripts:/home/lv39/bin/aea-scripts:/programs/docker/bin:/programs/rclone:/home/lv39/bin/biohpc-scripts:/home/lv39/bin/aea-scripts:/home/lv39/miniconda3/condabin:/programs/rclone:/home/lv39/.nvm/versions/node/v22.18.0/bin:/home/lv39/bin/biohpc-scripts:/home/lv39/.juliaup/bin:/home/lv39/bin/aea-scripts:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/usr/Arcconf:/programs/bin/labutils:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin:/programs/bin/labutils:/usr/Arcconf:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin:/programs/bin:/programs/bin/mummer:/programs/bin/util:/programs/bin/bowtie:/programs/bin/bwa:/programs/bin/cufflinks:/programs/bin/tophat:/programs/bin/fastx:/programs/bin/blast:/programs/bin/blat:/programs/bin/perlscripts:/programs/bin/labutils:/programs/bin/gnuplot:/programs/bin/seqclean:/programs/bin/blast+:/programs/bin/sra:/programs/bin/bedtools/bin:/programs/bin/plink:/programs/bin/fastqc:/programs/bin/bowtie2:/programs/bin/clustalw:/programs/bin/rsem:/programs/bin/vcftools:/programs/RepeatMasker:/programs/bin/exonerate/bin:/programs/augustus/bin:/programs/bin/structure:/programs/bin/irods:/programs/bin/bedops:/programs/iv/x86_64/bin:/usr/lib64/openmpi/bin:/programs/texlive/bin/x86_64-linux:/programs/R-4.0.5-r9/bin:/programs/samtools-1.20/bin:/programs/bcftools-1.20/bin:/programs/htslib-1.20/bin:/usr/Arcconf:/home/lv39/.local/bin:/home/lv39/bin:/home/lv39/homebin
+++ export PATH
+++ '[' -n '' ']'
+++ '[' -z '' ']'
+++ _OLD_VIRTUAL_PS1=
+++ PS1='(.venv) '
+++ export PS1
+++ VIRTUAL_ENV_PROMPT='(.venv) '
+++ export VIRTUAL_ENV_PROMPT
+++ '[' -n /bin/bash -o -n '' ']'
+++ hash -r
++ python --version
+Python 3.11.4
++ pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126
+Looking in indexes: https://download.pytorch.org/whl/cu126
+Collecting torch==2.11.0
+  Obtaining dependency information for torch==2.11.0 from https://download-r2.pytorch.org/whl/cu126/torch-2.11.0%2Bcu126-cp311-cp311-manylinux_2_28_x86_64.whl.metadata
+  Downloading https://download-r2.pytorch.org/whl/cu126/torch-2.11.0%2Bcu126-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Collecting filelock (from torch==2.11.0)
+  Obtaining dependency information for filelock from https://files.pythonhosted.org/packages/e0/1b/5e74289a1878e666bb4b65fe5805a04cafcac2aa5f519ef1ead67ef91c56/filelock-4.2.4-py3-none-any.whl.metadata
+  Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+Collecting typing-extensions>=4.10.0 (from torch==2.11.0)
+  Obtaining dependency information for typing-extensions>=4.10.0 from https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl.metadata
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Discarding https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl#sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 (from https://download.pytorch.org/whl/cu126/typing-extensions/) (requires-python:>=3.9): Requested typing-extensions>=4.10.0 from https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl#sha256=481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 (from torch==2.11.0) has inconsistent Name: expected 'typing-extensions', but metadata has 'typing_extensions'
+  Downloading typing_extensions-4.16.0.tar.gz (113 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 113.6/113.6 kB 5.4 MB/s eta 0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  × pip subprocess to install build dependencies did not run successfully.
+  │ exit code: 1
+  ╰─> [3 lines of output]
+      Looking in indexes: https://download.pytorch.org/whl/cu126
+      ERROR: Could not find a version that satisfies the requirement flit_core<4,>=3.11 (from versions: none)
+      ERROR: No matching distribution found for flit_core<4,>=3.11
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+error: subprocess-exited-with-error
+
+× pip subprocess to install build dependencies did not run successfully.
+│ exit code: 1
+╰─> See above for output.
+
+note: This error originates from a subprocess, and is likely not a problem with pip.
++ pip install -r requirements.txt -r requirements-cuda.txt
+Ignoring mlx: markers 'sys_platform == "darwin" and platform_machine == "arm64"' don't match your environment
+Ignoring mlx-vlm: markers 'sys_platform == "darwin" and platform_machine == "arm64"' don't match your environment
+Ignoring huggingface_hub: markers 'sys_platform == "darwin" and platform_machine == "arm64"' don't match your environment
+Collecting pandas>=1.5 (from -r requirements.txt (line 2))
+  Downloading pandas-3.1.1-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.4/12.4 MB 99.9 MB/s eta 0:00:00
+Collecting openpyxl>=3.0 (from -r requirements.txt (line 3))
+  Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 250.9/250.9 kB 98.8 MB/s eta 0:00:00
+Collecting matplotlib>=3.5 (from -r requirements.txt (line 4))
+  Downloading matplotlib-3.11.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 68.6 MB/s eta 0:00:00
+Collecting openai>=1.40 (from -r requirements.txt (line 7))
+  Downloading openai-3.49.0-py3-none-any.whl (2.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 55.2 MB/s eta 0:00:00
+Collecting anthropic>=0.120 (from -r requirements.txt (line 8))
+  Downloading anthropic-2.8.0-py3-none-any.whl (2.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 43.0 MB/s eta 0:00:00
+Collecting numpy>=1.24 (from -r requirements.txt (line 9))
+  Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 41.0 MB/s eta 0:00:00
+Collecting scipy>=1.10 (from -r requirements.txt (line 10))
+  Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 37.8 MB/s eta 0:00:00
+Collecting statsmodels>=0.14 (from -r requirements.txt (line 11))
+  Downloading statsmodels-0.15.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (12.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.1/12.1 MB 47.5 MB/s eta 0:00:00
+Collecting yfinance>=0.2 (from -r requirements.txt (line 12))
+  Downloading yfinance-1.8.0-py3-none-any.whl (158 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 158.3/158.3 kB 79.9 MB/s eta 0:00:00
+Collecting tqdm>=4.65 (from -r requirements.txt (line 13))
+  Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 56.7 MB/s eta 0:00:00
+Collecting requests>=2.33 (from -r requirements.txt (line 22))
+  Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.1/73.1 kB 40.8 MB/s eta 0:00:00
+Collecting beautifulsoup4>=4.14 (from -r requirements.txt (line 23))
+  Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 109.9/109.9 kB 65.6 MB/s eta 0:00:00
+Collecting lxml>=6.1 (from -r requirements.txt (line 24))
+  Downloading lxml-6.1.3-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 49.3 MB/s eta 0:00:00
+Collecting transformers>=5.6 (from -r requirements.txt (line 25))
+  Downloading transformers-5.22.2-py3-none-any.whl (13.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.1/13.1 MB 48.6 MB/s eta 0:00:00
+Collecting pytest>=8.0 (from -r requirements.txt (line 28))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 61.2 MB/s eta 0:00:00
+Collecting accelerate>=1.1 (from -r requirements-cuda.txt (line 12))
+  Downloading accelerate-1.15.0-py3-none-any.whl (394 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 394.3/394.3 kB 62.0 MB/s eta 0:00:00
+Collecting bitsandbytes>=0.45 (from -r requirements-cuda.txt (line 13))
+  Downloading bitsandbytes-0.50.2-py3-none-manylinux_2_24_x86_64.whl (43.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.1/43.1 MB 39.5 MB/s eta 0:00:00
+Collecting huggingface_hub>=1.11.0 (from -r requirements-cuda.txt (line 14))
+  Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 857.0/857.0 kB 56.3 MB/s eta 0:00:00
+Collecting torchvision (from -r requirements-cuda.txt (line 15))
+  Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl (7.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 55.3 MB/s eta 0:00:00
+Collecting python-dateutil>=2.9.0 (from pandas>=1.5->-r requirements.txt (line 2))
+  Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.9/92.9 kB 56.1 MB/s eta 0:00:00
+Collecting et-xmlfile (from openpyxl>=3.0->-r requirements.txt (line 3))
+  Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Collecting contourpy>=1.0.1 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading contourpy-1.3.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (355 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 355.2/355.2 kB 68.1 MB/s eta 0:00:00
+Collecting cycler>=0.10 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Collecting fonttools>=4.28.2 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading fonttools-4.68.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 56.6 MB/s eta 0:00:00
+Collecting kiwisolver>=1.3.1 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading kiwisolver-1.5.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 57.7 MB/s eta 0:00:00
+Collecting packaging>=20.0 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading packaging-26.3-py3-none-any.whl (129 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.0/130.0 kB 64.4 MB/s eta 0:00:00
+Collecting pillow>=9 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 56.6 MB/s eta 0:00:00
+Collecting pyparsing>=3 (from matplotlib>=3.5->-r requirements.txt (line 4))
+  Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.4/126.4 kB 72.7 MB/s eta 0:00:00
+Collecting anyio<5,>=4.10.0 (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 75.5 MB/s eta 0:00:00
+Collecting httpx2<3,>=2.12.0 (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading httpx2-2.16.0-py3-none-any.whl (97 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.9/97.9 kB 63.9 MB/s eta 0:00:00
+Collecting jiter<1,>=0.16.0 (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading jiter-0.19.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (337 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 337.1/337.1 kB 71.9 MB/s eta 0:00:00
+Collecting pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13 (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading pydantic-2.14.3-py3-none-any.whl (494 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.1/494.1 kB 75.3 MB/s eta 0:00:00
+Collecting sniffio (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Collecting typing-extensions<5,>=4.14 (from openai>=1.40->-r requirements.txt (line 7))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 32.7 MB/s eta 0:00:00
+Collecting docstring-parser<1,>=0.15 (from anthropic>=0.120->-r requirements.txt (line 8))
+  Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Collecting opentelemetry-api<2,>=1.1.0 (from anthropic>=0.120->-r requirements.txt (line 8))
+  Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.3/60.3 kB 42.8 MB/s eta 0:00:00
+Collecting patsy>=0.5.6 (from statsmodels>=0.14->-r requirements.txt (line 11))
+  Downloading patsy-1.0.3-py2.py3-none-any.whl (233 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 233.3/233.3 kB 76.6 MB/s eta 0:00:00
+Collecting formulaic>=1.1.0 (from statsmodels>=0.14->-r requirements.txt (line 11))
+  Downloading formulaic-1.2.2-py3-none-any.whl (118 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 118.9/118.9 kB 73.6 MB/s eta 0:00:00
+Collecting curl_cffi>=0.17 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading curl_cffi-0.17.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (14.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.1/14.1 MB 56.0 MB/s eta 0:00:00
+Collecting peewee>=3.16.2 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading peewee-4.5.3-py3-none-any.whl (194 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 194.5/194.5 kB 75.0 MB/s eta 0:00:00
+Collecting platformdirs>=2.0.0 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading platformdirs-4.14.5-py3-none-any.whl (35 kB)
+Collecting protobuf>=3.19.0 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 343.2/343.2 kB 72.2 MB/s eta 0:00:00
+Collecting pytz>=2022.5 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 506.3/506.3 kB 74.2 MB/s eta 0:00:00
+Collecting websockets>=13.0 (from yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading websockets-17.4-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 226.0/226.0 kB 74.7 MB/s eta 0:00:00
+Collecting charset_normalizer<4,>=2 (from requests>=2.33->-r requirements.txt (line 22))
+  Downloading charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (269 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 270.0/270.0 kB 73.2 MB/s eta 0:00:00
+Collecting idna<4,>=2.5 (from requests>=2.33->-r requirements.txt (line 22))
+  Downloading idna-3.20-py3-none-any.whl (69 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 50.4 MB/s eta 0:00:00
+Collecting urllib3<3,>=1.26 (from requests>=2.33->-r requirements.txt (line 22))
+  Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 73.1 MB/s eta 0:00:00
+Collecting certifi>=2023.5.7 (from requests>=2.33->-r requirements.txt (line 22))
+  Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.1/135.1 kB 78.0 MB/s eta 0:00:00
+Collecting soupsieve>=1.6.1 (from beautifulsoup4>=4.14->-r requirements.txt (line 23))
+  Downloading soupsieve-2.10-py3-none-any.whl (38 kB)
+Collecting pyyaml>=5.1 (from transformers>=5.6->-r requirements.txt (line 25))
+  Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 63.1 MB/s eta 0:00:00
+Collecting regex>=2025.10.22 (from transformers>=5.6->-r requirements.txt (line 25))
+  Downloading regex-2026.11.9-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (805 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.0/806.0 kB 60.2 MB/s eta 0:00:00
+Collecting tokenizers<0.24.0,>=0.23.1 (from transformers>=5.6->-r requirements.txt (line 25))
+  Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 60.8 MB/s eta 0:00:00
+Collecting typer (from transformers>=5.6->-r requirements.txt (line 25))
+  Downloading typer-0.29.1-py3-none-any.whl (121 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 121.1/121.1 kB 68.7 MB/s eta 0:00:00
+Collecting safetensors>=0.8.0 (from transformers>=5.6->-r requirements.txt (line 25))
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 516.0/516.0 kB 77.4 MB/s eta 0:00:00
+Collecting iniconfig>=2 (from pytest>=8.0->-r requirements.txt (line 28))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting pluggy<2,>=1.6 (from pytest>=8.0->-r requirements.txt (line 28))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting pygments>=2.15 (from pytest>=8.0->-r requirements.txt (line 28))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 63.0 MB/s eta 0:00:00
+Collecting psutil (from accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 155.6/155.6 kB 82.9 MB/s eta 0:00:00
+Collecting torch>=2.0.0 (from accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading torch-2.15.0-cp311-cp311-manylinux_2_28_x86_64.whl (539.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 539.1/539.1 MB 7.0 MB/s eta 0:00:00
+Collecting click<9.0.0,>=8.4.2 (from huggingface_hub>=1.11.0->-r requirements-cuda.txt (line 14))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 64.9 MB/s eta 0:00:00
+Collecting filelock>=3.10.0 (from huggingface_hub>=1.11.0->-r requirements-cuda.txt (line 14))
+  Downloading filelock-4.2.10-py3-none-any.whl (218 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.0/218.0 kB 66.0 MB/s eta 0:00:00
+Collecting fsspec>=2023.5.0 (from huggingface_hub>=1.11.0->-r requirements-cuda.txt (line 14))
+  Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 221.7/221.7 kB 60.6 MB/s eta 0:00:00
+Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface_hub>=1.11.0->-r requirements-cuda.txt (line 14))
+  Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 47.9 MB/s eta 0:00:00
+Collecting cffi>=2.1.1 (from curl_cffi>=0.17->yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 217.8/217.8 kB 65.1 MB/s eta 0:00:00
+Collecting interface-meta>=1.2.0 (from formulaic>=1.1.0->statsmodels>=0.14->-r requirements.txt (line 11))
+  Downloading interface_meta-2.0.1-py3-none-any.whl (15 kB)
+Collecting narwhals>=1.17 (from formulaic>=1.1.0->statsmodels>=0.14->-r requirements.txt (line 11))
+  Downloading narwhals-2.28.0-py3-none-any.whl (490 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 490.6/490.6 kB 55.0 MB/s eta 0:00:00
+Collecting wrapt>=1.0 (from formulaic>=1.1.0->statsmodels>=0.14->-r requirements.txt (line 11))
+  Downloading wrapt-2.5.2-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (240 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 240.3/240.3 kB 67.6 MB/s eta 0:00:00
+Collecting httpcore2==2.16.0 (from httpx2<3,>=2.12.0->openai>=1.40->-r requirements.txt (line 7))
+  Downloading httpcore2-2.16.0-py3-none-any.whl (85 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 85.1/85.1 kB 51.5 MB/s eta 0:00:00
+Collecting truststore>=0.10 (from httpx2<3,>=2.12.0->openai>=1.40->-r requirements.txt (line 7))
+  Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Collecting h11>=0.16 (from httpcore2==2.16.0->httpx2<3,>=2.12.0->openai>=1.40->-r requirements.txt (line 7))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting annotated-types>=0.6.0 (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.40->-r requirements.txt (line 7))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting pydantic-core==2.50.4 (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.40->-r requirements.txt (line 7))
+  Downloading pydantic_core-2.50.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 49.3 MB/s eta 0:00:00
+Collecting typing-inspection>=0.4.4 (from pydantic!=2.0.*,!=2.1.*,!=2.2.*,!=2.3.*,<3,>=1.10.13->openai>=1.40->-r requirements.txt (line 7))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting tzdata (from python-dateutil>=2.9.0->pandas>=1.5->-r requirements.txt (line 2))
+  Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.2/348.2 kB 62.3 MB/s eta 0:00:00
+Collecting setuptools>=77.0.3 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 52.2 MB/s eta 0:00:00
+Collecting sympy>=1.13.3 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 48.4 MB/s eta 0:00:00
+Collecting networkx>=2.5.1 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 50.1 MB/s eta 0:00:00
+Collecting jinja2 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 64.0 MB/s eta 0:00:00
+Collecting cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading cuda_toolkit-13.2.2-py2.py3-none-any.whl (2.6 kB)
+Collecting cuda-bindings<14,>=13.0.3 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading cuda_bindings-13.5.0-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (8.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.4/8.4 MB 48.5 MB/s eta 0:00:00
+Collecting nvidia-cudnn-cu13==9.26.0.51 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl (519.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 519.2/519.2 MB 9.2 MB/s eta 0:00:00
+Collecting nvidia-cusparselt-cu13==0.8.1 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl (170.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 170.1/170.1 MB 21.7 MB/s eta 0:00:00
+Collecting nvidia-nccl-cu13==2.30.7 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl (216.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 216.0/216.0 MB 17.2 MB/s eta 0:00:00
+Collecting nvidia-nvshmem-cu13==3.7.2 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (135.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.4/135.4 MB 21.4 MB/s eta 0:00:00
+Collecting triton~=3.9.0 (from torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading triton-3.9.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (285.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 285.8/285.8 MB 12.8 MB/s eta 0:00:00
+Collecting nvidia-cublas==13.4.1.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl (404.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 404.9/404.9 MB 10.7 MB/s eta 0:00:00
+Collecting nvidia-cuda-nvrtc==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (47.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.0/47.0 MB 31.0 MB/s eta 0:00:00
+Collecting nvidia-cuda-runtime==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 42.9 MB/s eta 0:00:00
+Collecting nvidia-cufft==12.2.0.57.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (218.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.3/218.3 MB 9.4 MB/s eta 0:00:00
+Collecting nvidia-nvjitlink<14,>=13.2.86 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (46.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.6/46.6 MB 43.0 MB/s eta 0:00:00
+Collecting nvidia-cufile==1.17.1.22.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl (1.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 68.6 MB/s eta 0:00:00
+Collecting nvidia-cuda-cupti==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl (12.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 61.6 MB/s eta 0:00:00
+Collecting nvidia-cusolver==12.2.0.11.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl (227.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 227.9/227.9 MB 15.0 MB/s eta 0:00:00
+Collecting nvidia-cusparse==12.7.10.12.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (151.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 151.0/151.0 MB 17.7 MB/s eta 0:00:00
+Collecting nvidia-nvtx==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (153 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 153.5/153.5 kB 45.3 MB/s eta 0:00:00
+Collecting nvidia-cuda-cccl (from nvidia-nvshmem-cu13==3.7.2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 37.0 MB/s eta 0:00:00
+Collecting shellingham>=1.3.0 (from typer->transformers>=5.6->-r requirements.txt (line 25))
+  Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Collecting rich>=13.8.0 (from typer->transformers>=5.6->-r requirements.txt (line 25))
+  Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 310.7/310.7 kB 51.6 MB/s eta 0:00:00
+Collecting annotated-doc>=0.0.2 (from typer->transformers>=5.6->-r requirements.txt (line 25))
+  Downloading annotated_doc-0.0.6-py3-none-any.whl (5.3 kB)
+Collecting pycparser (from cffi>=2.1.1->curl_cffi>=0.17->yfinance>=0.2->-r requirements.txt (line 12))
+  Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 45.3 MB/s eta 0:00:00
+Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading cuda_pathfinder-1.8.6-py3-none-any.whl (62 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.6/62.6 kB 41.1 MB/s eta 0:00:00
+Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer->transformers>=5.6->-r requirements.txt (line 25))
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.0/97.0 kB 61.7 MB/s eta 0:00:00
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 37.8 MB/s eta 0:00:00
+Collecting MarkupSafe>=2.0 (from jinja2->torch>=2.0.0->accelerate>=1.1->-r requirements-cuda.txt (line 12))
+  Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers>=5.6->-r requirements.txt (line 25))
+  Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Installing collected packages: pytz, nvidia-cusparselt-cu13, mpmath, cuda-toolkit, wrapt, websockets, urllib3, tzdata, typing-extensions, truststore, triton, tqdm, sympy, soupsieve, sniffio, shellingham, setuptools, safetensors, regex, pyyaml, pyparsing, pygments, pycparser, psutil, protobuf, pluggy, platformdirs, pillow, peewee, packaging, nvidia-nvtx, nvidia-nvjitlink, nvidia-nccl-cu13, nvidia-cufile, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-cupti, nvidia-cuda-cccl, numpy, networkx, narwhals, mdurl, MarkupSafe, lxml, kiwisolver, jiter, interface-meta, iniconfig, idna, hf-xet, h11, fsspec, fonttools, filelock, et-xmlfile, docstring-parser, cycler, cuda-pathfinder, click, charset_normalizer, certifi, annotated-types, annotated-doc, typing-inspection, scipy, requests, python-dateutil, pytest, pydantic-core, patsy, opentelemetry-api, openpyxl, nvidia-nvshmem-cu13, nvidia-cusparse, nvidia-cufft, nvidia-cublas, markdown-it-py, jinja2, httpcore2, cuda-bindings, contourpy, cffi, beautifulsoup4, anyio, rich, pydantic, pandas, nvidia-cusolver, nvidia-cudnn-cu13, matplotlib, httpx2, curl_cffi, yfinance, typer, openai, huggingface_hub, formulaic, anthropic, torch, tokenizers, statsmodels, transformers, torchvision, bitsandbytes, accelerate
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 65.5.0
+    Uninstalling setuptools-65.5.0:
+      Successfully uninstalled setuptools-65.5.0
+Successfully installed MarkupSafe-3.0.4 accelerate-1.15.0 annotated-doc-0.0.6 annotated-types-0.8.0 anthropic-2.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bitsandbytes-0.50.2 certifi-2026.10.23 cffi-2.1.1 charset_normalizer-3.5.2 click-8.5.1 contourpy-1.3.3 cuda-bindings-13.5.0 cuda-pathfinder-1.8.6 cuda-toolkit-13.2.2 curl_cffi-0.17.0 cycler-0.12.1 docstring-parser-0.18.0 et-xmlfile-2.0.0 filelock-4.2.10 fonttools-4.68.0 formulaic-1.2.2 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore2-2.16.0 httpx2-2.16.0 huggingface_hub-2.4.0 idna-3.20 iniconfig-2.3.1 interface-meta-2.0.1 jinja2-3.1.6 jiter-0.19.0 kiwisolver-1.5.1 lxml-6.1.3 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 mpmath-1.3.0 narwhals-2.28.0 networkx-3.6.1 numpy-2.4.6 nvidia-cublas-13.4.1.3 nvidia-cuda-cccl-13.3.5.0.6 nvidia-cuda-cupti-13.2.86 nvidia-cuda-nvrtc-13.2.86 nvidia-cuda-runtime-13.2.86 nvidia-cudnn-cu13-9.26.0.51 nvidia-cufft-12.2.0.57 nvidia-cufile-1.17.1.22 nvidia-cusolver-12.2.0.11 nvidia-cusparse-12.7.10.12 nvidia-cusparselt-cu13-0.8.1 nvidia-nccl-cu13-2.30.7 nvidia-nvjitlink-13.5.37 nvidia-nvshmem-cu13-3.7.2 nvidia-nvtx-13.2.86 openai-3.49.0 openpyxl-3.1.5 opentelemetry-api-1.45.2 packaging-26.3 pandas-3.1.1 patsy-1.0.3 peewee-4.5.3 pillow-13.0.0 platformdirs-4.14.5 pluggy-1.7.0 protobuf-7.36.2 psutil-7.2.2 pycparser-3.12 pydantic-2.14.3 pydantic-core-2.50.4 pygments-2.21.0 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 pytz-2026.6 pyyaml-6.0.3 regex-2026.11.9 requests-2.34.2 rich-15.0.0 safetensors-0.8.0 scipy-1.17.1 setuptools-84.2.1 shellingham-1.5.4 sniffio-1.3.1 soupsieve-2.10 statsmodels-0.15.0 sympy-1.14.0 tokenizers-0.23.3 torch-2.15.0 torchvision-0.29.2 tqdm-4.70.1 transformers-5.22.2 triton-3.9.0 truststore-0.10.5 typer-0.29.1 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 websockets-17.4 wrapt-2.5.2 yfinance-1.8.0
+
+[notice] A new release of pip is available: 23.1.2 -> 26.3
+[notice] To update, run: pip install --upgrade pip
++ set +x

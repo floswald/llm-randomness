@@ -1,3 +1,17 @@
 2026-11-11T13:42:25Z submitted jobid=36205;bioslurm cluster=bioslurm
 2026-11-11T13:42:28Z job=36205 START host=cbsugpu03.biohpc.cornell.edu steps='2 3 6' head=cd9c146 CUDA_VISIBLE_DEVICES=0,1
 2026-11-11T13:42:28Z job=36205 step2 begin
+2026-11-11T13:54:52Z job=36205 step2 install rc=0
+2026-11-11T13:55:08Z job=36205 step2 torchvision import OK
+2026-11-11T13:55:26Z job=36205 hardware.json written rc=0
+2026-11-11T13:55:26Z job=36205 step3 begin (pytest tests/ verbatim)
+2026-11-11T13:55:45Z job=36205 step3 pytest rc=2
+2026-11-11T13:55:45Z job=36205 step3 rerun ignoring MLX-only test files
+2026-11-11T13:57:39Z job=36205 step3 pytest(--ignore mlx) rc=1
+2026-11-11T13:57:39Z job=36205 step6 begin
+2026-11-11T13:58:04Z job=36205 step6 rc=1
+2026-11-11T13:58:04Z job=36205 END
+2026-11-11T13:59:04Z attempt 1 (job 36205) failed: torch replaced by PyPI cu132 build w/o sm_60; logs moved to attempt1-job36205/
+2026-11-11T14:00:26Z submitted jobid=36217;bioslurm cluster=bioslurm (attempt 2, step-2 env fix)
+2026-11-11T14:00:28Z job=36217 START host=cbsugpu03.biohpc.cornell.edu steps='2 3 6' head=a0511b5 CUDA_VISIBLE_DEVICES=0,1
+2026-11-11T14:00:28Z job=36217 step2 begin

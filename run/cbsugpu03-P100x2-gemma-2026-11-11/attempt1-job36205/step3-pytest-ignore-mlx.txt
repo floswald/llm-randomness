@@ -1,0 +1,8 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu03-P100x2-gemma-2026-11-11
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, anyio-4.16.0
+collected 122 items
+
+tests/test_cli.py .

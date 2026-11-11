@@ -1,0 +1,4 @@
+=========== running tmux on this machine =============
+error connecting to /tmp/tmux-5300/default (No such file or directory)
+2026-11-11T14:00:28Z job=36217 START host=cbsugpu03.biohpc.cornell.edu steps='2 3 6' head=a0511b5 CUDA_VISIBLE_DEVICES=0,1
+2026-11-11T14:00:28Z job=36217 step2 begin

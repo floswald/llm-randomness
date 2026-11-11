@@ -45,16 +45,31 @@ nvidia-smi > "$RUNDIR/nvidia-smi-$SLURM_JOB_ID.txt" 2>&1
 if [[ " $STEPS " == *" 2 "* ]]; then
   mark "step2 begin"
   rm -rf .venv
-  {
-    set -x
+  # Attempt 1 (job 36205) showed: the venv's bundled pip 23.1.2 fails to install
+  # torch from the PyTorch index (typing-extensions metadata name mismatch ->
+  # sdist -> flit_core not on that index), and the failure went unnoticed, so
+  # requirements-cuda.txt pulled torch from PyPI instead (cu132, no sm_60).
+  # Environment-only fixes: upgrade pip in the fresh venv; fail fast; verify the
+  # CUDA-index torch survives the requirements install.
+  (
+    set -ex
     "$BASE_PY" -m venv .venv
     source .venv/bin/activate
     python --version
+    python -m pip install --upgrade pip
     pip install $TORCH_SPEC --index-url "$TORCH_INDEX"
+    python -c "import torch; print('TORCH_AFTER_INDEX_INSTALL', torch.__version__)"
     pip install -r requirements.txt -r requirements-cuda.txt
-    set +x
-  } > "$RUNDIR/step2-pip-install.txt" 2>&1
+    python -c "import torch; print('TORCH_AFTER_REQUIREMENTS', torch.__version__)"
+  ) > "$RUNDIR/step2-pip-install.txt" 2>&1
   rc=$?; mark "step2 install rc=$rc"
+  if [[ $rc -ne 0 ]]; then mark "ABORT step2 install failed"; exit 2; fi
+  T1=$(awk '/^TORCH_AFTER_INDEX_INSTALL/{print $2}' "$RUNDIR/step2-pip-install.txt")
+  T2=$(awk '/^TORCH_AFTER_REQUIREMENTS/{print $2}' "$RUNDIR/step2-pip-install.txt")
+  mark "step2 torch index-install=$T1 after-requirements=$T2"
+  if [[ "$T1" != "$T2" || "$T2" != *"+cu126" ]]; then
+    mark "ABORT torch was replaced or is not the +cu126 build"; exit 3
+  fi
   source .venv/bin/activate
   # Known env issue reported on PR #25 (cv-ai leg): PyPI torchvision built for a
   # different CUDA major than torch. Environment-only fix, no code change.
