@@ -237,21 +237,37 @@ def digitize_sentiment(output) -> int:
     return SENTIMENT_MAP["neutral"]  # every output gets a number, no N/A
 
 
-def fetch_returns(tickers: list) -> pd.Series:
+def fetch_returns(tickers: list, save_dir: Path | None = RESULTS_DIR) -> pd.Series:
+    """Download daily prices from Yahoo Finance and compute each ticker's simple return
+    over RETURN_PERIOD. Unless save_dir is None, also writes two CSVs there:
+    yahoo_prices_raw.csv (one row per ticker-day, as returned by yfinance) and
+    yahoo_returns_annual.csv (one row per ticker: ticker, return)."""
     start, end = RETURN_PERIOD
     rows = {}
+    raw = []
     for i, ticker in enumerate(tickers, 1):
         try:
             hist = yf.Ticker(ticker).history(start=start, end=end, auto_adjust=True)
             if len(hist) < 2:
                 print(f"  {ticker}: insufficient price data, skipping")
                 continue
+            raw.append(hist.assign(ticker=ticker))
             rows[ticker] = hist["Close"].iloc[-1] / hist["Close"].iloc[0] - 1
         except Exception as e:
             print(f"  {ticker}: {type(e).__name__}: {e} -- skipping")
         if i % 25 == 0:
             print(f"  fetched {i}/{len(tickers)}")
-    return pd.Series(rows, name="return")
+    returns = pd.Series(rows, name="return")
+    if save_dir is not None:
+        save_dir = Path(save_dir)
+        save_dir.mkdir(parents=True, exist_ok=True)
+        if raw:
+            raw_df = pd.concat(raw)
+            raw_df = raw_df[["ticker"] + [c for c in raw_df.columns if c != "ticker"]]
+            raw_df.to_csv(save_dir / "yahoo_prices_raw.csv")
+        returns.rename_axis("ticker").to_csv(save_dir / "yahoo_returns_annual.csv")
+        print(f"  saved Yahoo Finance prices and returns to {save_dir}")
+    return returns
 
 
 def prepare_sentiment_frame() -> tuple[pd.DataFrame, pd.Series]:
