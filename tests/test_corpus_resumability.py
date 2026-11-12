@@ -203,6 +203,7 @@ def gm(tmp_path, monkeypatch):
     monkeypatch.setattr(gemma, "ROOT", tmp_path)
     monkeypatch.setattr(gemma, "CORPUS_DIR", tmp_path / "corpus")
     monkeypatch.setattr(gemma, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(gemma, "DATA_DIR", tmp_path / "data")
     gemma.CORPUS_DIR.mkdir()
     gemma.RESULTS_DIR.mkdir()
     (tmp_path / "data").mkdir()

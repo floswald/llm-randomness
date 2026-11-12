@@ -43,6 +43,7 @@ import difflib
 ROOT = Path.cwd()
 CORPUS_DIR = ROOT / "item1_and_item1a_excerpts"   # <-- annual-report excerpts shipped with this package
 RESULTS_DIR = ROOT / "results_gemma"              # <-- where output CSVs go
+DATA_DIR = ROOT / "data"                          # <-- combined CSV, regression table, figures
 
 MODEL_LABEL = "gemma"
 GEMMA_REPO = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit"
@@ -216,7 +217,8 @@ def combine_results():
         return None
     df = pd.concat(frames, ignore_index=True)
     print(f"{len(df)} in-scope rows from {df['firm'].nunique()} firm(s)")
-    combined_path = ROOT / "data" / "gemma_200runs_2temps_combined.csv"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    combined_path = DATA_DIR / "gemma_200runs_2temps_combined.csv"
     df.to_csv(combined_path, index=False)
     print(f"Saved combined file to {combined_path}")
     return df
@@ -296,7 +298,8 @@ def run_regressions(sent_df: pd.DataFrame, returns: pd.Series) -> pd.DataFrame:
           f"({skipped} skipped: <3 firms or zero-variance tone)")
     print(reg_df.groupby("temperature").size())
 
-    reg_path = ROOT / "data" / "gemma_sentiment_regressions.csv"
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    reg_path = DATA_DIR / "gemma_sentiment_regressions.csv"
     reg_df.to_csv(reg_path, index=False)
     print(f"\nSaved {len(reg_df)} regression results to {reg_path}\n")
     print(reg_df.groupby("temperature")[["coef", "t", "p", "n"]].describe())
@@ -311,6 +314,7 @@ def plot_tstat_distributions(reg_df: pd.DataFrame):
     from scipy import stats as scipy_stats
 
     t_crit = scipy_stats.norm.ppf(1 - SIGNIFICANCE_LEVEL / 2)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     out = []
 
     for temperature in TEMPERATURES:
@@ -359,7 +363,7 @@ def plot_tstat_distributions(reg_df: pd.DataFrame):
 
         plt.tight_layout()
         temp_label = str(temperature).replace(".", "")
-        fig_path = ROOT / "data" / f"gemma_tstat_distribution_temp{temp_label}.pdf"
+        fig_path = DATA_DIR / f"gemma_tstat_distribution_temp{temp_label}.pdf"
         plt.savefig(fig_path, facecolor=fig.get_facecolor())
         print(f"Saved figure to {fig_path}")
         out.append((temperature, fig, fig_path))
