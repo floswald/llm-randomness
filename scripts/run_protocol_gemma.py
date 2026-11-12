@@ -47,6 +47,10 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--corpus-dir", default=str(ROOT / "item1_and_item1a_excerpts"))
     p.add_argument("--results-dir", default=str(ROOT / "results_gemma"))
+    p.add_argument("--output-dir", default=str(ROOT / "data"),
+                    help="where the combined CSV, regression table, and t-stat figures are written "
+                         "(default: data/, which is tracked by git -- point elsewhere, e.g. a "
+                         "run-specific directory, to avoid overwriting the committed copies)")
     p.add_argument("--n-runs", type=int, default=gm.N_RUNS, help="repeated calls per firm PER TEMPERATURE")
     p.add_argument("--skip-regression", action="store_true",
                     help="only run generation + combine, skip returns/regression/plot")
@@ -66,6 +70,7 @@ def main():
     gm.ROOT = ROOT
     gm.CORPUS_DIR = Path(args.corpus_dir)
     gm.RESULTS_DIR = Path(args.results_dir)
+    gm.DATA_DIR = Path(args.output_dir)
     gm.N_RUNS = args.n_runs
     # TOTAL_PER_FIRM is derived at import time -- must be recomputed in lockstep, or a
     # short run (e.g. --n-runs 1 for a smoke test) can never reach "complete".
@@ -75,6 +80,7 @@ def main():
     print(f"backend: {backend}")
     print(f"{n_files} firm excerpts found at {gm.CORPUS_DIR.resolve()}")
     print(f"Results will be written to {gm.RESULTS_DIR.resolve()}")
+    print(f"Combined CSV/regressions/figures will be written to {gm.DATA_DIR.resolve()}")
     if n_files == 0:
         raise SystemExit(f"No excerpts found at {gm.CORPUS_DIR.resolve()}")
 
