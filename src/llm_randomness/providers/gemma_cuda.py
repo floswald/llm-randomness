@@ -11,36 +11,48 @@ handful of firms and runs per config. See scripts/run_protocol_gemma_cuda.py.
 
 Weights: unsloth/gemma-4-26B-A4B-it (full-precision checkpoint, pinned
 revision below) -- the SAME upstream checkpoint family as gemma.py, but
-quantized on-load via bitsandbytes (NF4/int8) rather than loaded from a
-pre-quantized repo. There is no bnb-4bit repo for this model (checked via
-the HF API -- only GGUF, MLX, and NVFP4 pre-quantized builds exist); the
-standard transformers path is to load the full checkpoint and pass
-BitsAndBytesConfig to from_pretrained, which quantizes at load time. This
-means gemma.py (MLX, pre-quantized UD-MLX-4bit) and this module (CUDA,
-on-load bitsandbytes NF4) start from differently-prepared weights even at
-the "same" nominal 4-bit precision -- exactly the kind of configuration
-difference comment #14 wants surfaced, not hidden.
+quantized on-load via bitsandbytes rather than loaded from a pre-quantized
+repo. There is no bnb-4bit repo for this model (checked via the HF API --
+only GGUF, MLX, and NVFP4 pre-quantized builds exist). This means gemma.py
+(MLX, pre-quantized UD-MLX-4bit) and this module (CUDA, on-load bitsandbytes)
+start from differently-prepared weights even at the "same" nominal 4-bit
+precision -- exactly the kind of configuration difference comment #14 wants
+surfaced, not hidden.
+
+CUDA-specific loading (why not `from_pretrained(quantization_config=...)`):
+
+  * In transformers 5.x, Gemma-4's MoE experts are fused 3-D nn.Parameters
+    (Gemma4TextExperts.gate_up_proj / down_proj), not nn.Linear. The
+    bitsandbytes integration only replaces nn.Linear, so
+    `BitsAndBytesConfig(load_in_4bit=True)` leaves the experts -- ~22.8B of
+    the 26B parameters, ~46 GB in bf16 -- unquantized, and the model does not
+    fit on any GPU below ~48 GB. load_model() therefore reproduces what
+    from_pretrained + BitsAndBytesConfig does, plus the experts: every
+    nn.Linear except the ones transformers itself skips (lm_head and
+    embed_tokens, per HfQuantizer.get_modules_to_not_convert) becomes a bnb
+    Linear4bit/Linear8bitLt with BitsAndBytesConfig's default settings, and
+    each expert's slice of the fused tensors becomes its own bnb linear.
+    Everything else keeps the checkpoint dtype (bf16), as from_pretrained's
+    default dtype="auto" would. Found by @larsvilhuber running this against
+    real CUDA hardware -- see PR #18 and #22's threads.
+  * The checkpoint is read tensor by tensor with plain file reads, not
+    safetensors' mmap: the main shard is 50 GB, and the kernel's heuristic
+    overcommit refuses that mmap on a machine with less RAM+swap ("unable to
+    mmap ... Cannot allocate memory"). Peak host RAM is ~1 tensor (~1 GB).
+  * device="auto" splits the decoder layers evenly across however many GPUs
+    are visible (accelerate hooks move activations between them); with one
+    GPU, everything lands on it. Needed on multi-GPU boxes where no single
+    card holds the model (e.g. 2x RTX 3060 12GB); on a single 48GB card
+    (A40, RTX 6000/A6000 Ada) it's a no-op.
+
+Also fixed against real CUDA hardware (@larsvilhuber, PR #18): "fp16" ->
+"bf16" (Gemma overflows/NaNs in float16; Ampere+ supports bf16 natively) and
+torch_dtype= -> dtype= (transformers renamed this from_pretrained kwarg).
 
 No KV-cache reuse (contrast gemma_cache.py's CachedGemmaSession): each call
 re-runs the full forward pass from scratch. Simpler, and the robustness
 check's run counts are small enough that prefill-caching's complexity
 isn't worth it here.
-
-Verified live against real CUDA hardware (2x RTX 3060 12GB, driver 580.178,
-CUDA 13.0) by @larsvilhuber -- see PR #18 comments. Three things fixed as a
-result, none of which showed up without a real GPU to test against:
-  - "fp16" -> "bf16": Gemma is known to overflow (NaN/garbage) in float16;
-    Ampere+ cards support bf16 natively, so there is no reason to risk fp16.
-  - device_map="cuda:0" (hardcoded single device) -> "auto" default: a
-    12GB-class consumer card can't hold a 4-bit 26B model alone, needs to
-    split across multiple GPUs (or offload) via Accelerate's auto placement.
-  - torch_dtype= -> dtype=: transformers renamed this from_pretrained kwarg;
-    torch_dtype now only warns-and-forwards in some versions, dtype= is the
-    one that definitely works against modern transformers.
-Not yet verified on that hardware: the full PRECISION_CONFIGS matrix (8bit
-and bf16 need more than 24GB total for this model) and whether
-AutoProcessor's text-only path needs an explicit image stub for this
-checkpoint -- still open per the PR thread.
 """
 import time
 from pathlib import Path
@@ -55,6 +67,130 @@ PRECISION_CONFIGS = {
     "bf16": {"dtype": "bfloat16"},   # NOT fp16 -- Gemma overflows in float16
 }
 
+# Modules transformers' bnb quantizer leaves unquantized for this model
+# (HfQuantizer.get_modules_to_not_convert -> ['lm_head',
+# 'model.language_model.embed_tokens']).
+SKIP_MODULES = ("lm_head", "model.language_model.embed_tokens")
+
+
+def _bnb_settings(precision):
+    """BitsAndBytesConfig(**PRECISION_CONFIGS[precision]) -- read its defaults
+    rather than hard-coding them, so this follows whatever transformers would do."""
+    from transformers import BitsAndBytesConfig
+    return BitsAndBytesConfig(**PRECISION_CONFIGS[precision])
+
+
+def _new_linear(precision, bnb_cfg, in_f, out_f, bias):
+    import bitsandbytes as bnb
+    import torch
+    with torch.device("meta"):
+        if precision == "4bit":
+            return bnb.nn.Linear4bit(in_f, out_f, bias=bias, compute_dtype=bnb_cfg.bnb_4bit_compute_dtype,
+                                     quant_type=bnb_cfg.bnb_4bit_quant_type,
+                                     compress_statistics=bnb_cfg.bnb_4bit_use_double_quant,
+                                     quant_storage=bnb_cfg.bnb_4bit_quant_storage)
+        return bnb.nn.Linear8bitLt(in_f, out_f, bias=bias, has_fp16_weights=bnb_cfg.llm_int8_has_fp16_weight,
+                                   threshold=bnb_cfg.llm_int8_threshold)
+
+
+def _quantize_into(lin, precision, bnb_cfg, weight, device):
+    import bitsandbytes as bnb
+    weight = weight.contiguous()
+    if precision == "4bit":
+        lin.weight = bnb.nn.Params4bit(weight, requires_grad=False, quant_type=bnb_cfg.bnb_4bit_quant_type,
+                                       compress_statistics=bnb_cfg.bnb_4bit_use_double_quant,
+                                       quant_storage=bnb_cfg.bnb_4bit_quant_storage, module=lin).to(device)
+    else:
+        lin.weight = bnb.nn.Int8Params(weight, requires_grad=False,
+                                       has_fp16_weights=bnb_cfg.llm_int8_has_fp16_weight).to(device)
+
+
+def _make_quant_experts(orig, precision, bnb_cfg):
+    """Drop-in for Gemma4TextExperts with one bnb linear per expert. forward()
+    mirrors transformers' Gemma4TextExperts.forward exactly, except each
+    F.linear(x, W[e]) becomes a call to that expert's quantized linear."""
+    import torch
+    from torch import nn
+
+    class QuantGemma4TextExperts(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.num_experts = orig.num_experts
+            self.act_fn = orig.act_fn
+            self.gate_up = nn.ModuleList(
+                _new_linear(precision, bnb_cfg, orig.hidden_dim, 2 * orig.intermediate_dim, False)
+                for _ in range(orig.num_experts))
+            self.down = nn.ModuleList(
+                _new_linear(precision, bnb_cfg, orig.intermediate_dim, orig.hidden_dim, False)
+                for _ in range(orig.num_experts))
+
+        def forward(self, hidden_states, top_k_index, top_k_weights):
+            final_hidden_states = torch.zeros_like(hidden_states)
+            with torch.no_grad():
+                expert_mask = torch.nn.functional.one_hot(top_k_index, num_classes=self.num_experts + 1)
+                expert_mask = expert_mask.permute(2, 1, 0)
+                expert_hit = torch.greater(expert_mask.sum(dim=(-1, -2)), 0).nonzero()
+            for expert_idx in expert_hit:
+                expert_idx = expert_idx[0]
+                if expert_idx == self.num_experts:
+                    continue
+                top_k_pos, token_idx = torch.where(expert_mask[expert_idx])
+                current_state = hidden_states[token_idx]
+                gate, up = self.gate_up[expert_idx](current_state).chunk(2, dim=-1)
+                current_hidden_states = self.act_fn(gate) * up
+                current_hidden_states = self.down[expert_idx](current_hidden_states)
+                current_hidden_states = current_hidden_states * top_k_weights[token_idx, top_k_pos, None]
+                final_hidden_states.index_add_(0, token_idx, current_hidden_states.to(final_hidden_states.dtype))
+            return final_hidden_states
+
+    return QuantGemma4TextExperts()
+
+
+_ST_DTYPES = {"BF16": "bfloat16", "F16": "float16", "F32": "float32", "I64": "int64", "I32": "int32",
+              "U8": "uint8", "I8": "int8", "BOOL": "bool"}
+
+
+def _iter_safetensors(path):
+    """Yield (key, cpu tensor) from a .safetensors file using plain seek+read
+    (no mmap -- see module docstring)."""
+    import json
+    import struct
+    import torch
+    with open(path, "rb") as f:
+        (n,) = struct.unpack("<Q", f.read(8))
+        header = json.loads(f.read(n))
+        base = 8 + n
+        for key, meta in header.items():
+            if key == "__metadata__":
+                continue
+            start, end = meta["data_offsets"]
+            f.seek(base + start)
+            buf = bytearray(end - start)
+            f.readinto(buf)
+            dtype = getattr(torch, _ST_DTYPES[meta["dtype"]])
+            yield key, torch.frombuffer(buf, dtype=dtype).reshape(meta["shape"])
+
+
+def _layer_devices(n_layers, device):
+    """device="auto" splits layers across torch.cuda.device_count() GPUs;
+    with one visible GPU this reduces to [device]*n_layers, so the same code
+    path covers single-48GB-card (A40, A6000 Ada) and multi-GPU (2x12GB)
+    boxes without a separate branch."""
+    import torch
+    if device != "auto":
+        return [device] * n_layers
+    n_gpus = torch.cuda.device_count()
+    if n_gpus <= 1:
+        return ["cuda:0"] * n_layers
+    # The first GPU also holds the token embeddings (tied lm_head, 1.5 GB bf16)
+    # and the vision tower, together worth ~3 decoder layers at 4-bit, so it
+    # gets correspondingly fewer layers.
+    extra_on_first = 3
+    per = (n_layers + extra_on_first) // n_gpus
+    counts = [per - extra_on_first] + [per] * (n_gpus - 1)
+    counts[-1] += n_layers - sum(counts)
+    return [f"cuda:{g}" for g, c in enumerate(counts) for _ in range(c)]
+
 
 def load_model(precision: str, device: str):
     # config.json: architectures=["Gemma4ForConditionalGeneration"], model_type="gemma4",
@@ -63,25 +199,108 @@ def load_model(precision: str, device: str):
     # processor, not a plain tokenizer). AutoModelForCausalLM would fail against
     # this config; AutoModelForImageTextToText/AutoProcessor are the matching pair.
     # We only ever send text (no pixel_values), which this architecture supports.
+    import glob
+    import os
+    import re
+
     import torch
-    from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
+    from accelerate import dispatch_model, init_empty_weights
+    from accelerate.utils import set_module_tensor_to_device
+    from huggingface_hub import snapshot_download
+    from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
 
     processor = AutoProcessor.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
 
-    # device="auto" (the default -- see run_all_cuda/run_config) lets Accelerate
-    # split the model across however many GPUs are visible; a single consumer
-    # card below ~18GB can't hold the 4-bit model alone. Pass e.g. "cuda:0" only
-    # if you specifically want a single-GPU run and know it fits.
-    kwargs = {"revision": GEMMA_REVISION, "device_map": device}
     cfg = PRECISION_CONFIGS[precision]
-    if "load_in_4bit" in cfg or "load_in_8bit" in cfg:
-        kwargs["quantization_config"] = BitsAndBytesConfig(**cfg)
-    else:
-        kwargs["dtype"] = getattr(torch, cfg["dtype"])
+    quantized = "load_in_4bit" in cfg or "load_in_8bit" in cfg
+    if not quantized:
+        # Unquantized (bf16): the 3-D-expert issue does not arise, from_pretrained's
+        # own device_map="auto" handles multi-GPU placement fine here.
+        model = AutoModelForImageTextToText.from_pretrained(
+            GEMMA_REPO, revision=GEMMA_REVISION, device_map=device,
+            dtype=getattr(torch, cfg["dtype"]))
+        model.eval()
+        return model, processor
 
-    model = AutoModelForImageTextToText.from_pretrained(GEMMA_REPO, **kwargs)
+    bnb_cfg = _bnb_settings(precision)
+    dtype = torch.bfloat16   # checkpoint dtype == from_pretrained's default dtype="auto"
+
+    config = AutoConfig.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
+    with init_empty_weights(include_buffers=False):
+        model = AutoModelForImageTextToText.from_config(config, dtype=dtype)
+
+    lm = model.model.language_model
+    layer_dev = _layer_devices(len(lm.layers), device)
+    first, last = layer_dev[0], layer_dev[-1]
+
+    to_quantize = {}   # checkpoint key -> (module(s), kind)
+    for name, child in list(model.named_modules()):
+        if not isinstance(child, torch.nn.Linear) or name.startswith(SKIP_MODULES):
+            continue
+        parent_name, _, attr = name.rpartition(".")
+        q = _new_linear(precision, bnb_cfg, child.in_features, child.out_features, child.bias is not None)
+        setattr(model.get_submodule(parent_name), attr, q)
+        to_quantize[f"{name}.weight"] = (q, "linear")
+    for i, layer in enumerate(lm.layers):
+        prefix = f"model.language_model.layers.{i}.experts."
+        layer.experts = _make_quant_experts(layer.experts, precision, bnb_cfg)
+        to_quantize[prefix + "gate_up_proj"] = (layer.experts.gate_up, "experts")
+        to_quantize[prefix + "down_proj"] = (layer.experts.down, "experts")
+
+    def device_for(key):
+        m = re.match(r"model\.language_model\.layers\.(\d+)\.", key)
+        if m:
+            return layer_dev[int(m.group(1))]
+        if key.startswith("model.language_model.norm"):
+            return last
+        return first
+
+    local = snapshot_download(GEMMA_REPO, revision=GEMMA_REVISION,
+                              allow_patterns=["*.safetensors", "*.json", "*.jinja"])
+    for shard in sorted(glob.glob(os.path.join(local, "*.safetensors"))):
+        for key, t in _iter_safetensors(shard):
+            dev = device_for(key)
+            if t.is_floating_point():
+                t = t.to(dtype)
+            if key in to_quantize:
+                mod, kind = to_quantize[key]
+                if kind == "linear":
+                    _quantize_into(mod, precision, bnb_cfg, t, dev)
+                else:
+                    for e, lin in enumerate(mod):
+                        _quantize_into(lin, precision, bnb_cfg, t[e], dev)
+            else:
+                set_module_tensor_to_device(model, key, dev, value=t.clone())
+            del t
+
+    model.lm_head.weight = lm.embed_tokens.weight     # tied (tie_word_embeddings=True)
+    leftover = [n for n, p in model.named_parameters() if p.device.type == "meta"]
+    if leftover:
+        raise RuntimeError(f"parameters never loaded: {leftover[:5]}")
+    # Buffers not stored in the checkpoint (rotary inv_freq, embed_scale) were
+    # computed on CPU by the skeleton; move each to its module's device.
+    for name, buf in list(model.named_buffers()):
+        if buf.device.type == "cpu":
+            parent_name, _, attr = name.rpartition(".")
+            parent = model.get_submodule(parent_name)
+            parent._buffers[attr] = buf.to(device_for(name))
+
+    if len(set(layer_dev)) > 1:
+        device_map = {"model.vision_tower": first, "model.embed_vision": first,
+                      "model.language_model.embed_tokens": first, "model.language_model.rotary_emb": first,
+                      "model.language_model.norm": last, "lm_head": first}
+        device_map.update({f"model.language_model.layers.{i}": d for i, d in enumerate(layer_dev)})
+        model = dispatch_model(model, device_map=device_map, main_device=first)
     model.eval()
     return model, processor
+
+
+def _apply_chat_template(processor, prompt: str) -> str:
+    """Same wrapping as the MLX leg (gemma_cache.py: mlx_vlm apply_chat_template,
+    then prepare_inputs(add_special_tokens=False) -- the template already emits
+    <bos>), so both backends feed the instruction-tuned model the same string."""
+    messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+    return processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
 
 
 def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: int) -> list[str]:
@@ -97,7 +316,9 @@ def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: i
     # right-padding, generate() would continue from each sequence's last
     # (padding) token rather than its last real token.
     processor.tokenizer.padding_side = "left"
-    inputs = processor(text=[prompt] * batch_size, return_tensors="pt", padding=True).to(model.device)
+    templated = _apply_chat_template(processor, prompt)
+    inputs = processor(text=[templated] * batch_size, return_tensors="pt", padding=True,
+                       add_special_tokens=False).to(model.device)
     with torch.no_grad():
         out = model.generate(
             **inputs,
@@ -127,7 +348,8 @@ class CudaGemmaSession:
     def __init__(self, model, processor, prompt: str):
         self.model = model
         self.processor = processor
-        self.inputs = processor(text=prompt, return_tensors="pt").to(model.device)
+        templated = _apply_chat_template(processor, prompt)
+        self.inputs = processor(text=templated, return_tensors="pt", add_special_tokens=False).to(model.device)
 
     def generate(self, max_tokens: int, temperature: float) -> str:
         import torch

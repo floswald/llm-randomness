@@ -12,9 +12,13 @@ docstring for why this intentionally runs a small grid on one firm instead.
 
 Runs bare-metal in a plain venv (see README's Reproducibility section) --
 no Docker required, verified live by @larsvilhuber on 2x RTX 3060 (24GB
-total). The default GRID below needs more memory than that for its 8bit/
-bf16 rows -- on a smaller box, edit GRID down to the configs that fit
-(4bit is the one that matters most: ~15-18GB).
+total): only 4bit/batch_size=1 fit there, the rest hit CUDA OOM, which is
+why a failing config is now recorded in manifest.json instead of crashing
+the whole run (see `failed` below). Single 48GB cards (A40, RTX 6000/A6000
+Ada) should additionally clear 8bit (~28GB) without needing device="auto"
+to split across GPUs at all; bf16 (~50GB+ unquantized) is still tight even
+there. 16GB cards (P100) are below the 2x RTX 3060 case per-GPU, so pass
+--device auto on a dual-P100 node for the same multi-GPU split.
 
 Usage:
     python scripts/run_protocol_gemma_cuda.py --firm AAPL --n-repeats 20
@@ -66,11 +70,20 @@ def main():
     prompt = build_prompt(excerpt)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows, failed = [], []
     for cfg in GRID:
         print(f"--- precision={cfg['precision']} batch_size={cfg['batch_size']} ---")
-        row = run_config(prompt, args.max_tokens, cfg["precision"], args.device,
-                          cfg["batch_size"], args.n_repeats)
+        try:
+            row = run_config(prompt, args.max_tokens, cfg["precision"], args.device,
+                              cfg["batch_size"], args.n_repeats)
+        except Exception as e:   # e.g. CUDA OOM: 8bit/bf16 may not fit on smaller GPUs
+            print(f"  FAILED: {type(e).__name__}: {str(e)[:300]}")
+            failed.append({**cfg, "device": args.device, "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            import gc
+            import torch
+            gc.collect()
+            torch.cuda.empty_cache()
+            continue
         print(f"  internally_deterministic={row['internally_deterministic']} "
               f"distinct={row['distinct_outputs']}")
         rows.append(row)
@@ -96,7 +109,7 @@ def main():
         device=args.device,
         seed=0,
         packages=["torch", "transformers", "bitsandbytes", "accelerate"],
-        extra={"firm": args.firm, "n_repeats": args.n_repeats, "grid": GRID},
+        extra={"firm": args.firm, "n_repeats": args.n_repeats, "grid": GRID, "failed_configs": failed},
     )
 
 
