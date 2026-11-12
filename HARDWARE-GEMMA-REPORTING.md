@@ -4,14 +4,16 @@ This file is for **agents (and humans) running `scripts/run_protocol_gemma.py` o
 
 For what the Gemma protocol does and what a machine needs, see the main [README](README.md), in particular [Running Gemma locally](README.md#running-gemma-locally) and [Reproducibility (macOS / Linux+CUDA)](README.md#reproducibility-macos--linuxcuda). This file covers only *how to run it as a reported hardware test*.
 
+**Where to report:** post all run comments (START, progress, findings, proposed code changes, END) on **[PR #33](../../pull/33)**, the PR that added this file, **even after it is closed or merged**. "The reporting thread" below means PR #33. PR #25 holds the earlier runs and is no longer used for reporting.
+
 ---
 
 ## Ground rules
 
-1. **Do not change code.** Run the commit you were told to run, as is. If something needs a code change, post the proposed change on the coordinating PR/issue and **wait for approval** before touching code. Fixes to the *environment* or *invocation* only (for example, reinstalling a wheel or adding `--ignore` to `pytest`) are allowed, but you must report them.
+1. **Do not change code.** Run the commit you were told to run, as is. If something needs a code change, post the proposed change on the reporting thread and **wait for approval** before touching code. Fixes to the *environment* or *invocation* only (for example, reinstalling a wheel or adding `--ignore` to `pytest`) are allowed, but you must report them.
 2. **Pin one commit per run.** Name the branch and commit SHA in the START comment and in `hardware.json`. If the code changes in the middle of a run, stop the run, end it, and start a **new run ID** on the new commit. Never pool results from different commits.
 3. **Never push to `main`**, even if your token allows it. Results go to `main` only through a PR (see [Step 5](#step-5--open-a-results-pr)).
-4. **Report each step** on the coordinating PR/issue: a START comment, comments for findings and progress, and an END comment. Sign every comment with who ran it and where (for example `— <person> + Claude (<model>) on <hostname>`).
+4. **Report each step** on the reporting thread (PR #33): a START comment, comments for findings and progress, and an END comment. Sign every comment with who ran it and where (for example `— <person> + Claude (<model>) on <hostname>`).
 5. **Report failures and stops honestly.** A run that is stopped, blocked or skipped still gets an END comment that says so, and its records are still archived.
 
 ## Run ID
@@ -155,7 +157,7 @@ python -V; git rev-parse HEAD; git rev-parse --abbrev-ref HEAD
 - **Code:** `<branch>` @ `<sha>`, no local changes (or: list the approved changes, with links)
 - **Machine:** <one line; details in hardware.json>
 - **Supersedes / superseded by:** <run-ids, or n/a>
-- **Coordinating thread:** <link to PR/issue>
+- **Reporting thread:** PR #33 (link to this run's START and END comments)
 
 ## Steps
 
@@ -227,7 +229,7 @@ Stopping a run (because the code changed, or on request): cancel the running and
 
 ## Known issues
 
-As of 2026-11-12 (PR #25/#28). Check the coordinating thread for newer ones, and add to this list in your results PR if you find more.
+As of 2026-11-12 (PR #25/#28). Check the reporting thread (PR #33) for newer ones, and add to this list in your results PR if you find more.
 
 | # | Platform | Symptom | Handling |
 |---|---|---|---|
