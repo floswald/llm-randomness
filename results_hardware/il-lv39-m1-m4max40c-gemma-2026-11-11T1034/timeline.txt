@@ -1,0 +1,6 @@
+# il-lv39-m1-m4max40c-gemma-2026-11-11T1034: wall-clock timeline (UTC)
+# step 2/3 end times are the modification times of their log files; step 6 times are from the log itself.
+2026-11-11T15:35:27Z  end of step 2 (fresh venv, pip install -r requirements.txt)
+2026-11-11T15:35:42Z  end of step 3 (pytest tests/)
+2026-11-11T15:35:47Z  start of step 6 (git=618f70311defe173b9ba723dddf28948e35d998f)
+2026-11-11T16:25:39Z  end of step 6 (exit 0)

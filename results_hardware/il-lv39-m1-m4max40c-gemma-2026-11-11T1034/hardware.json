@@ -1,0 +1,40 @@
+{
+  "run_id": "il-lv39-m1-m4max40c-gemma-2026-11-11T1034",
+  "recorded_at_utc": "2026-11-11T15:34:43+00:00",
+  "hostname": "il-lv39-m1",
+  "machine_name": "Mac Studio",
+  "machine_model": "Mac16,9",
+  "model_number": "MHQH4LL/A",
+  "chip": "Apple M4 Max",
+  "cpu": {
+    "brand": "Apple M4 Max",
+    "physical_cores": 16,
+    "logical_cores": 16,
+    "performance_cores": 12,
+    "efficiency_cores": 4,
+    "arch": "arm64"
+  },
+  "memory_bytes": 68719476736,
+  "memory_gb": 64,
+  "gpu": {
+    "name": "Apple M4 Max",
+    "cores": 40,
+    "metal_support": "spdisplays_metal4",
+    "unified_memory": true
+  },
+  "accelerator_backend": "mlx (Metal)",
+  "os": {
+    "name": "macOS",
+    "version": "27.2",
+    "build": "26B123",
+    "kernel": "27.2.0"
+  },
+  "firmware": {
+    "boot_rom": "20457.41.3",
+    "os_loader": "20457.41.3"
+  },
+  "python": "3.12.13",
+  "git_commit": "618f70311defe173b9ba723dddf28948e35d998f",
+  "git_branch": "cuda-kv-cache-align (PR #28, stacked on #25)",
+  "ram_gb": 64
+}
