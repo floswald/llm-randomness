@@ -1,0 +1,66 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, anyio-4.16.0
+collected 122 items
+
+tests/test_cli.py .F....                                                 [  4%]
+tests/test_corpus_resumability.py ................                       [ 18%]
+tests/test_filing_extraction.py ............                             [ 27%]
+tests/test_journals_scope.py ....                                        [ 31%]
+tests/test_papers_matching.py ............                               [ 40%]
+tests/test_prompteng.py ....................                             [ 57%]
+tests/test_providers.py ....................                             [ 73%]
+tests/test_regression.py ..........                                      [ 81%]
+tests/test_returns.py ....                                               [ 85%]
+tests/test_sentiment.py ..................                               [100%]
+
+=================================== FAILURES ===================================
+_____________ test_gemma_cli_recomputes_total_per_firm_with_n_runs _____________
+
+tmp_path = PosixPath('/local/workdir/lv39/36657/pytest-of-lv39/pytest-0/test_gemma_cli_recomputes_tota0')
+
+    def test_gemma_cli_recomputes_total_per_firm_with_n_runs(tmp_path):
+        corpus = tmp_path / "corpus"
+        corpus.mkdir()
+        (corpus / "AAPL.txt").write_text("excerpt")
+        results = tmp_path / "results"
+    
+        from llm_randomness.providers import gemma as gm
+        with patch.object(gm, "run_all", return_value=None) as mock_run_all, \
+             patch.object(gm, "combine_results", return_value=None):
+            argv = ["--corpus-dir", str(corpus), "--results-dir", str(results),
+                    "--n-runs", "3", "--skip-regression"]
+            _run_script_main(SCRIPTS / "run_protocol_gemma.py", argv)
+    
+>       assert mock_run_all.called
+E       AssertionError: assert False
+E        +  where False = <MagicMock name='run_all' id='139854009447504'>.called
+
+tests/test_cli.py:56: AssertionError
+----------------------------- Captured stdout call -----------------------------
+backend: cuda
+1 firm excerpts found at /local/workdir/lv39/36657/pytest-of-lv39/pytest-0/test_gemma_cli_recomputes_tota0/corpus
+Results will be written to /local/workdir/lv39/36657/pytest-of-lv39/pytest-0/test_gemma_cli_recomputes_tota0/results
+[gemma/cuda] 0/1 firms already complete under the current scope, 1 remaining
+
+Gemma loaded (unsloth/gemma-4-26B-A4B-it @ 60941ad6341d, precision=4bit, device=auto)
+
+[gemma] AAPL done in 16s
+
+Done this session in 0.3min
+----------------------------- Captured stderr call -----------------------------
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  78%|███████▊  | 7/9 [00:00<00:00, 63.34it/s]Fetching 9 files:  78%|███████▊  | 7/9 [00:12<00:00, 63.34it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:18<00:03,  3.07s/it]Fetching 9 files: 100%|██████████| 9/9 [01:06<00:00, 11.86s/it]Fetching 9 files: 100%|██████████| 9/9 [01:06<00:00,  7.37s/it]
+------------------------------ Captured log call -------------------------------
+WARNING  huggingface_hub.utils._http:_http.py:1023 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+=============================== warnings summary ===============================
+tests/test_cli.py: 14 warnings
+  /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/.venv/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_cli.py::test_gemma_cli_recomputes_total_per_firm_with_n_runs
+============ 1 failed, 121 passed, 14 warnings in 155.48s (0:02:35) ============

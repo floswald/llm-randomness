@@ -1,0 +1,145 @@
+backend: cuda
+100 firm excerpts found at /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/item1_and_item1a_excerpts
+Results will be written to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/results_hardware/cbsugpu06-A40-gemma-2026-11-12T1418/results_gemma
+[gemma/cuda] 0/100 firms already complete under the current scope, 100 remaining
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 2373.84it/s]
+Gemma loaded (unsloth/gemma-4-26B-A4B-it @ 60941ad6341d, precision=4bit, device=auto)
+
+[gemma] CPT done in 197s
+[gemma] CSX done in 198s
+[gemma] XOM done in 196s
+[gemma] ROK done in 200s
+[gemma] JBHT done in 200s
+[gemma] ALB done in 197s
+[gemma] NVR done in 197s
+[gemma] AMGN done in 205s
+[gemma] IBM done in 201s
+[gemma] ETN done in 200s
+[gemma] MAS done in 204s
+[gemma] TXN done in 204s
+[gemma] PCAR done in 202s
+[gemma] LIN done in 201s
+[gemma] CTAS done in 204s
+[gemma] PG done in 204s
+[gemma] AOS done in 202s
+[gemma] PPG done in 202s
+[gemma] ITW done in 205s
+[gemma] SLB done in 210s
+[gemma] ERIE done in 198s
+[gemma] PKG done in 202s
+[gemma] OMC done in 196s
+[gemma] ATO done in 209s
+[gemma] VMC done in 198s
+[gemma] GL done in 198s
+[gemma] BALL done in 200s
+[gemma] AME done in 197s
+[gemma] HRL done in 196s
+[gemma] ROP done in 195s
+[gemma] PH done in 197s
+[gemma] COST done in 203s
+[gemma] ROST done in 196s
+[gemma] GIS done in 235s
+[gemma] KR done in 199s
+[gemma] ABT done in 197s
+[gemma] CASY done in 198s
+[gemma] TGT done in 203s
+[gemma] EA done in 200s
+[gemma] TPL done in 203s
+[gemma] PAYX done in 205s
+[gemma] LII done in 204s
+[gemma] TDG done in 203s
+[gemma] NSC done in 208s
+[gemma] MMM done in 206s
+[gemma] UPS done in 203s
+[gemma] T done in 205s
+[gemma] CMG done in 207s
+[gemma] BA done in 205s
+[gemma] VZ done in 206s
+[gemma] IEX done in 208s
+[gemma] IT done in 203s
+[gemma] KMB done in 201s
+[gemma] JNJ done in 200s
+[gemma] NDSN done in 197s
+[gemma] WST done in 199s
+[gemma] GPC done in 201s
+[gemma] FRT done in 203s
+[gemma] GWW done in 200s
+[gemma] ADM done in 200s
+[gemma] HWM done in 201s
+[gemma] CL done in 200s
+[gemma] BBY done in 201s
+[gemma] PSA done in 201s
+[gemma] GLW done in 206s
+[gemma] TMO done in 203s
+[gemma] DG done in 205s
+[gemma] AZO done in 206s
+[gemma] TSN done in 200s
+[gemma] SYK done in 215s
+[gemma] TXT done in 203s
+[gemma] SNA done in 205s
+[gemma] AAPL done in 206s
+[gemma] EL done in 207s
+[gemma] ODFL done in 206s
+[gemma] UNP done in 203s
+[gemma] DOV done in 208s
+[gemma] CRH done in 205s
+[gemma] TYL done in 205s
+[gemma] MTD done in 209s
+[gemma] SHW done in 208s
+[gemma] CDW done in 207s
+[gemma] PM done in 208s
+[gemma] MKC done in 203s
+[gemma] AVY done in 207s
+[gemma] NUE done in 208s
+[gemma] MO done in 218s
+[gemma] CAT done in 207s
+[gemma] TER done in 207s
+[gemma] TJX done in 209s
+[gemma] DD done in 206s
+[gemma] TEL done in 208s
+[gemma] VRSN done in 211s
+[gemma] ADP done in 209s
+[gemma] DLTR done in 207s
+[gemma] SBUX done in 212s
+[gemma] IRM done in 207s
+[gemma] TDY done in 208s
+[gemma] CHRW done in 209s
+[gemma] ORLY done in 219s
+
+Done this session in 339.8min
+40000 in-scope rows from 100 firm(s)
+Saved combined file to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/data/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    39558
+-1      441
+ 1        1
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  fetched 25/100
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+
+99/100 firms have return data
+353/400 (temperature, run) pairs produced a valid regression (47 skipped: <3 firms or zero-variance tone)
+temperature
+0.0    200
+1.5    153
+dtype: int64
+
+Saved 353 regression results to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/data/gemma_sentiment_regressions.csv
+
+              coef                          ...                  
+             count      mean           std  ...   50%   75%   max
+temperature                                 ...                  
+0.0          200.0 -0.071838  1.391261e-17  ...  99.0  99.0  99.0
+1.5          153.0 -0.103823  1.132625e-01  ...  99.0  99.0  99.0
+
+[2 rows x 32 columns]
+Saved figure to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/data/gemma_tstat_distribution_temp00.pdf
+Saved figure to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-12T1418/data/gemma_tstat_distribution_temp15.pdf
