@@ -1,0 +1,127 @@
+{
+  "load_seconds": 78.4,
+  "max_tokens": 10,
+  "torch": "2.11.0+cu128",
+  "firms": {
+    "CPT": {
+      "n_prompt_tokens": 7106,
+      "prefill_seconds": 12.1,
+      "cached_T0_outputs": {
+        "Neutral": 10
+      },
+      "cached_T0_deterministic": true,
+      "cached_seconds_per_call_mean": 0.408,
+      "uncached_seconds_per_call": 12.32,
+      "uncached_T0_output": "Neutral",
+      "T0_cached_equals_uncached": true,
+      "first_token_top5_cached": [
+        [
+          "Neutral",
+          -0.0001
+        ],
+        [
+          "neutral",
+          -10.3751
+        ],
+        [
+          "Negative",
+          -10.8751
+        ],
+        [
+          "```",
+          -15.1641
+        ],
+        [
+          "<|channel>",
+          -15.3282
+        ]
+      ],
+      "first_token_top5_uncached": [
+        [
+          "Neutral",
+          -0.0
+        ],
+        [
+          "neutral",
+          -10.3125
+        ],
+        [
+          "Negative",
+          -11.1875
+        ],
+        [
+          "```",
+          -15.0625
+        ],
+        [
+          "<|channel>",
+          -15.1641
+        ]
+      ],
+      "first_token_logprob_max_abs_diff_top1000": 0.51563,
+      "first_token_argmax_equal": true
+    },
+    "CSX": {
+      "n_prompt_tokens": 7497,
+      "prefill_seconds": 12.84,
+      "cached_T0_outputs": {
+        "Neutral": 10
+      },
+      "cached_T0_deterministic": true,
+      "cached_seconds_per_call_mean": 0.404,
+      "uncached_seconds_per_call": 13.11,
+      "uncached_T0_output": "Neutral",
+      "T0_cached_equals_uncached": true,
+      "first_token_top5_cached": [
+        [
+          "Neutral",
+          -0.0
+        ],
+        [
+          "neutral",
+          -10.7188
+        ],
+        [
+          "Negative",
+          -10.8438
+        ],
+        [
+          "```",
+          -15.3829
+        ],
+        [
+          "<|channel>",
+          -15.5
+        ]
+      ],
+      "first_token_top5_uncached": [
+        [
+          "Neutral",
+          -0.0001
+        ],
+        [
+          "neutral",
+          -10.3126
+        ],
+        [
+          "Negative",
+          -10.5626
+        ],
+        [
+          "```",
+          -15.3047
+        ],
+        [
+          "<|channel>",
+          -15.4376
+        ]
+      ],
+      "first_token_logprob_max_abs_diff_top1000": 0.49998,
+      "first_token_argmax_equal": true
+    }
+  },
+  "max_memory_allocated_gib": {
+    "cuda:0": 9.47,
+    "cuda:1": 9.84
+  }
+}

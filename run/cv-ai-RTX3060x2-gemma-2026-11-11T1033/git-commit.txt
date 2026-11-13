@@ -1,0 +1,2 @@
+commit 618f70311defe173b9ba723dddf28948e35d998f
+?? run/cv-ai-RTX3060x2-gemma-2026-11-11T1033/

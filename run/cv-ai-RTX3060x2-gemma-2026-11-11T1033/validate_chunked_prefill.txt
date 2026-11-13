@@ -1,0 +1,14 @@
+++ git rev-parse HEAD
+618f70311defe173b9ba723dddf28948e35d998f
+++ git diff --stat
+ src/llm_randomness/providers/gemma_cuda.py | 40 ++++++++++++++++++++++--------
+ 1 file changed, 30 insertions(+), 10 deletions(-)
+++ python run/cv-ai-RTX3060x2-gemma-2026-11-11T1033/validate_chunked_prefill.py
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 3514.45it/s]
+loaded in 78.9s
+CPT {"n_prompt_tokens": 7106, "chunked_prefill_seconds": 15.79, "chunked_prefill_peak_gib": {"cuda:0": 7.97, "cuda:1": 8.05}, "chunked_T0_outputs": {"Neutral": 10}, "chunked_T0_deterministic": true, "seconds_per_call_mean": 0.395, "peak_incl_decode_gib": {"cuda:0": 7.97, "cuda:1": 8.05}, "one_pass_T0_output": "Neutral", "T0_chunked_equals_one_pass": true, "first_token_argmax_equal": true, "first_token_logprob_max_abs_diff_top1000": 1.65622, "first_token_top5_chunked": [["Neutral", -0.0], ["neutral", -11.1875], ["Negative", -11.8125], ["<|channel>", -15.6133], ["```", -15.7774]], "first_token_top5_one_pass": [["Neutral", -0.0001], ["neutral", -10.3438], ["Negative", -10.9063], ["```", -15.1407], ["<|channel>", -15.1407]]}
+CSX {"n_prompt_tokens": 7497, "chunked_prefill_seconds": 15.61, "chunked_prefill_peak_gib": {"cuda:0": 7.97, "cuda:1": 8.05}, "chunked_T0_outputs": {"Neutral": 10}, "chunked_T0_deterministic": true, "seconds_per_call_mean": 0.398, "peak_incl_decode_gib": {"cuda:0": 7.97, "cuda:1": 8.05}, "one_pass_T0_output": "Neutral", "T0_chunked_equals_one_pass": true, "first_token_argmax_equal": true, "first_token_logprob_max_abs_diff_top1000": 1.81244, "first_token_top5_chunked": [["Neutral", -0.0], ["neutral", -10.6563], ["Negative", -11.3125], ["```", -15.4532], ["<|channel>", -15.7696]], "first_token_top5_one_pass": [["Neutral", -0.0001], ["Negative", -9.5001], ["neutral", -10.6876], ["```", -15.3126], ["Neither", -15.4923]]}
+GIS {"n_prompt_tokens": 27675, "chunked_prefill_seconds": 61.71, "chunked_prefill_peak_gib": {"cuda:0": 8.87, "cuda:1": 9.03}, "chunked_T0_outputs": {"Neutral": 10}, "chunked_T0_deterministic": true, "seconds_per_call_mean": 0.47, "peak_incl_decode_gib": {"cuda:0": 8.87, "cuda:1": 9.03}}
+ORLY {"n_prompt_tokens": 22739, "chunked_prefill_seconds": 50.18, "chunked_prefill_peak_gib": {"cuda:0": 8.69, "cuda:1": 8.84}, "chunked_T0_outputs": {"Neutral": 10}, "chunked_T0_deterministic": true, "seconds_per_call_mean": 0.451, "peak_incl_decode_gib": {"cuda:0": 8.69, "cuda:1": 8.84}}
+wrote /home/vilhuber/Workspace/Github/llm-randomness/run/cv-ai-RTX3060x2-gemma-2026-11-11T1033/validate_chunked_prefill.json
+exit=0
