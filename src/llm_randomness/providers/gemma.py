@@ -239,7 +239,13 @@ def digitize_sentiment(output) -> int:
     return SENTIMENT_MAP["neutral"]  # every output gets a number, no N/A
 
 
-def fetch_returns(tickers: list, save_dir: Path | None = RESULTS_DIR) -> pd.Series:
+_UNSET = object()  # sentinel so the default re-reads module-level RESULTS_DIR at call
+                    # time -- a literal default (e.g. save_dir=RESULTS_DIR) would bind
+                    # to the object RESULTS_DIR pointed to at def time, not to whatever
+                    # a caller later reassigns gm.RESULTS_DIR to (e.g. --results-dir)
+
+
+def fetch_returns(tickers: list, save_dir: Path | None | object = _UNSET) -> pd.Series:
     """Download daily prices from Yahoo Finance and compute each ticker's simple return
     over RETURN_PERIOD. Unless save_dir is None, also writes two CSVs there:
     yahoo_prices_raw.csv (one row per ticker-day, as returned by yfinance) and
@@ -260,6 +266,8 @@ def fetch_returns(tickers: list, save_dir: Path | None = RESULTS_DIR) -> pd.Seri
         if i % 25 == 0:
             print(f"  fetched {i}/{len(tickers)}")
     returns = pd.Series(rows, name="return")
+    if save_dir is _UNSET:
+        save_dir = RESULTS_DIR
     if save_dir is not None:
         save_dir = Path(save_dir)
         save_dir.mkdir(parents=True, exist_ok=True)

@@ -72,3 +72,22 @@ def test_fetch_returns_saves_raw_and_annual_csv(tmp_path):
     annual = pd.read_csv(tmp_path / "yahoo_returns_annual.csv", index_col="ticker")["return"]
     assert annual["AAPL"] == pytest.approx(0.05)
     assert annual["BA"] == pytest.approx(-0.05)
+
+
+def test_fetch_returns_default_save_dir_tracks_reassigned_results_dir(tmp_path, monkeypatch):
+    """The default save_dir must re-read RESULTS_DIR at call time, not bind to whatever
+    object RESULTS_DIR pointed to when fetch_returns was defined -- a plain
+    `save_dir: Path | None = RESULTS_DIR` default would silently keep writing to the
+    module's original results_* directory even after a caller (e.g. run_protocol_*.py's
+    --results-dir) reassigns ds.RESULTS_DIR, which is exactly the "wrong directory"
+    failure #31 fixed for combine_results/run_regressions/plot_tstat_distributions."""
+    new_dir = tmp_path / "some_other_results_dir"
+    monkeypatch.setattr(deepseek, "RESULTS_DIR", new_dir)
+
+    def fake_ticker(symbol):
+        return SimpleNamespace(history=lambda **kw: _fake_history([100.0, 110.0]))
+
+    with patch.object(deepseek.yf, "Ticker", side_effect=fake_ticker):
+        deepseek.fetch_returns(["AAPL"])  # no explicit save_dir -- must use the reassigned one
+
+    assert (new_dir / "yahoo_returns_annual.csv").exists()
