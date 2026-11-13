@@ -1,8 +1,8 @@
 from unittest.mock import MagicMock, patch
 
-import mlx.core as mx
 import pytest
 
+mx = pytest.importorskip("mlx.core")
 pytest.importorskip("mlx_vlm")
 
 from llm_randomness.providers.gemma_cache import CachedGemmaSession

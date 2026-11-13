@@ -49,8 +49,12 @@ def test_gemma_cli_recomputes_total_per_firm_with_n_runs(tmp_path):
     from llm_randomness.providers import gemma as gm
     with patch.object(gm, "run_all", return_value=None) as mock_run_all, \
          patch.object(gm, "combine_results", return_value=None):
+        # --backend mlx pinned explicitly: "auto" resolves to "cuda" on Linux, which would
+        # call run_all_cuda (unmocked, a real multi-minute model load) instead of run_all.
+        # This test only checks CLI arg-wiring, not backend dispatch -- irrelevant which
+        # backend, so pin the one that's actually mocked.
         argv = ["--corpus-dir", str(corpus), "--results-dir", str(results),
-                "--n-runs", "3", "--skip-regression"]
+                "--backend", "mlx", "--n-runs", "3", "--skip-regression"]
         _run_script_main(SCRIPTS / "run_protocol_gemma.py", argv)
 
     assert mock_run_all.called

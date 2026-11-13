@@ -9,10 +9,10 @@ import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
-import mlx.core as mx
 import numpy as np
 import pytest
 
+mx = pytest.importorskip("mlx.core")
 pytest.importorskip("mlx_vlm")
 
 from llm_randomness.providers import gemma_nexttoken as nt
