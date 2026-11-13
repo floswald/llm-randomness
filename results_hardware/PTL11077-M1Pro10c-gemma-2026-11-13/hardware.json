@@ -1,0 +1,16 @@
+{
+  "run_id": "PTL11077-M1Pro10c-gemma-2026-11-13",
+  "hostname": "PTL11077.local",
+  "git_branch": "main",
+  "git_commit": "3ee413fcab0f2d04dea760a0c7196e9c88a3d632",
+  "os": "macOS",
+  "macos_version": "15.7.7",
+  "build_version": "24G720",
+  "model_name": "MacBook Pro",
+  "model_identifier": "MacBookPro18,3",
+  "chip": "Apple M1 Pro",
+  "cores": "10 (8 performance and 2 efficiency)",
+  "ram_gb": "32 GB",
+  "cpu_brand": "Apple M1 Pro",
+  "python": "3.13.5"
+}
