@@ -1,0 +1,19 @@
+{
+  "git_sha": "f47eba0e5f2e07241f70237f8117bb309647ef80",
+  "backend": "cuda",
+  "os": "Linux",
+  "os_release": "5.14.0-687.60.1.el9_8.x86_64",
+  "arch": "x86_64",
+  "python_version": "3.11.4",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.23.0",
+    "bitsandbytes": "0.50.2",
+    "accelerate": "1.15.0"
+  },
+  "model_repo": "unsloth/gemma-4-26B-A4B-it",
+  "model_revision": "60941ad6341d0b7af91277ff25c4175f08b56819",
+  "device": "auto",
+  "seed": 0,
+  "precision": "4bit"
+}

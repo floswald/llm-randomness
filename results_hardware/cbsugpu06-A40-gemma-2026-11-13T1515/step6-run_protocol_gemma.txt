@@ -1,0 +1,148 @@
+backend: cuda
+100 firm excerpts found at /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/item1_and_item1a_excerpts
+Results will be written to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/results_gemma
+Combined CSV/regressions/figures will be written to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515
+[gemma/cuda] 0/100 firms already complete under the current scope, 100 remaining
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  89%|████████▉ | 8/9 [00:17<00:02,  2.17s/it]Fetching 9 files: 100%|██████████| 9/9 [00:59<00:00,  8.23s/it]Fetching 9 files: 100%|██████████| 9/9 [00:59<00:00,  6.61s/it]
+Gemma loaded (unsloth/gemma-4-26B-A4B-it @ 60941ad6341d, precision=4bit, device=auto)
+
+[gemma] CPT done in 190s
+[gemma] CSX done in 188s
+[gemma] XOM done in 185s
+[gemma] ROK done in 185s
+[gemma] JBHT done in 183s
+[gemma] ALB done in 183s
+[gemma] NVR done in 183s
+[gemma] AMGN done in 184s
+[gemma] IBM done in 182s
+[gemma] ETN done in 181s
+[gemma] MAS done in 181s
+[gemma] TXN done in 180s
+[gemma] PCAR done in 181s
+[gemma] LIN done in 181s
+[gemma] CTAS done in 180s
+[gemma] PG done in 182s
+[gemma] AOS done in 188s
+[gemma] PPG done in 187s
+[gemma] ITW done in 191s
+[gemma] SLB done in 192s
+[gemma] ERIE done in 193s
+[gemma] PKG done in 193s
+[gemma] OMC done in 190s
+[gemma] ATO done in 201s
+[gemma] VMC done in 191s
+[gemma] GL done in 195s
+[gemma] BALL done in 195s
+[gemma] AME done in 190s
+[gemma] HRL done in 192s
+[gemma] ROP done in 190s
+[gemma] PH done in 192s
+[gemma] COST done in 192s
+[gemma] ROST done in 185s
+[gemma] GIS done in 215s
+[gemma] KR done in 188s
+[gemma] ABT done in 188s
+[gemma] CASY done in 189s
+[gemma] TGT done in 192s
+[gemma] EA done in 188s
+[gemma] TPL done in 190s
+[gemma] PAYX done in 188s
+[gemma] LII done in 188s
+[gemma] TDG done in 187s
+[gemma] NSC done in 193s
+[gemma] MMM done in 189s
+[gemma] UPS done in 188s
+[gemma] T done in 188s
+[gemma] CMG done in 191s
+[gemma] BA done in 188s
+[gemma] VZ done in 188s
+[gemma] IEX done in 191s
+[gemma] IT done in 188s
+[gemma] KMB done in 189s
+[gemma] JNJ done in 190s
+[gemma] NDSN done in 188s
+[gemma] WST done in 188s
+[gemma] GPC done in 191s
+[gemma] FRT done in 190s
+[gemma] GWW done in 190s
+[gemma] ADM done in 190s
+[gemma] HWM done in 191s
+[gemma] CL done in 190s
+[gemma] BBY done in 190s
+[gemma] PSA done in 190s
+[gemma] GLW done in 191s
+[gemma] TMO done in 191s
+[gemma] DG done in 192s
+[gemma] AZO done in 193s
+[gemma] TSN done in 190s
+[gemma] SYK done in 202s
+[gemma] TXT done in 192s
+[gemma] SNA done in 192s
+[gemma] AAPL done in 194s
+[gemma] EL done in 195s
+[gemma] ODFL done in 194s
+[gemma] UNP done in 192s
+[gemma] DOV done in 194s
+[gemma] CRH done in 193s
+[gemma] TYL done in 193s
+[gemma] MTD done in 196s
+[gemma] SHW done in 196s
+[gemma] CDW done in 195s
+[gemma] PM done in 196s
+[gemma] MKC done in 193s
+[gemma] AVY done in 197s
+[gemma] NUE done in 199s
+[gemma] MO done in 210s
+[gemma] CAT done in 202s
+[gemma] TER done in 201s
+[gemma] TJX done in 202s
+[gemma] DD done in 201s
+[gemma] TEL done in 201s
+[gemma] VRSN done in 204s
+[gemma] ADP done in 200s
+[gemma] DLTR done in 200s
+[gemma] SBUX done in 206s
+[gemma] IRM done in 225s
+[gemma] TDY done in 207s
+[gemma] CHRW done in 206s
+[gemma] ORLY done in 215s
+
+Done this session in 320.5min
+40000 in-scope rows from 100 firm(s)
+Saved combined file to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    39558
+-1      441
+ 1        1
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  fetched 25/100
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+  saved Yahoo Finance prices and returns to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/results_gemma
+
+99/100 firms have return data
+353/400 (temperature, run) pairs produced a valid regression (47 skipped: <3 firms or zero-variance tone)
+temperature
+0.0    200
+1.5    153
+dtype: int64
+
+Saved 353 regression results to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/gemma_sentiment_regressions.csv
+
+              coef                          ...                  
+             count      mean           std  ...   50%   75%   max
+temperature                                 ...                  
+0.0          200.0 -0.071838  1.391261e-17  ...  99.0  99.0  99.0
+1.5          153.0 -0.103823  1.132625e-01  ...  99.0  99.0  99.0
+
+[2 rows x 32 columns]
+Saved figure to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/gemma_tstat_distribution_temp00.pdf
+Saved figure to /home/lv39/Workspace/Github/llm-randomness-runs/cbsugpu06-A40-gemma-2026-11-13T1515/results_hardware/cbsugpu06-A40-gemma-2026-11-13T1515/gemma_tstat_distribution_temp15.pdf
