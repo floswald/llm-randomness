@@ -1,0 +1,7 @@
+2026-11-13T15:11:08Z start (run dir created, branch run/il-lv39-m1-m4max40c-gemma-2026-11-13T1511 @ f47eba0)
+2026-11-13T15:11:53Z end step 2 (install)
+2026-11-13T15:12:25Z end step 3 (pytest)
+2026-11-13T15:12:29Z start step 6 (run_protocol_gemma.py)
+2026-11-13T15:12:54Z first firm (CPT) complete (includes model load)
+2026-11-13T16:02:13Z last firm complete (100/100); Yahoo returns fetch, regressions, figures follow
+2026-11-13T16:02:28Z end step 6
