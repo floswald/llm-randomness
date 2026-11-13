@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/florianoswald/git/llm-randomness-gemma-hw
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, anyio-4.16.0
+collected 139 items
+
+tests/test_cli.py ......                                                 [  4%]
+tests/test_corpus_resumability.py ................                       [ 15%]
+tests/test_filing_extraction.py ............                             [ 24%]
+tests/test_gemma_cache.py ....ss                                         [ 28%]
+tests/test_gemma_nexttoken.py ..........s                                [ 36%]
+tests/test_journals_scope.py ....                                        [ 39%]
+tests/test_papers_matching.py ............                               [ 48%]
+tests/test_prompteng.py ....................                             [ 62%]
+tests/test_providers.py ....................                             [ 76%]
+tests/test_regression.py ..........                                      [ 84%]
+tests/test_returns.py ....                                               [ 87%]
+tests/test_sentiment.py ..................                               [100%]
+
+================== 136 passed, 3 skipped in 63.83s (0:01:03) ===================
