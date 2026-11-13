@@ -5,11 +5,21 @@ percentage histogram (left axis), temperature=0.0 as a single vertical line (rig
 0-100%) since greedy decoding collapses to one deterministic t-statistic -- confirmed
 in this data too (200/200 runs give the exact same t at temperature=0.0).
 
-Built from PROTOCOL_GEMMA_DIR (see protocol_data.py).
+Built from PROTOCOL_GEMMA_DIR by default (see protocol_data.py); pass --results-dir to
+point at any other directory of per-firm Gemma CSVs instead (e.g. a hardware-validation
+run's results_gemma/).
+
+Only question=="sentiment" rows are used for the regression -- PROTOCOL_GEMMA_DIR also
+carries risk_topic/summary rows per firm/run (added after the original paper extraction),
+which must be filtered out before digitizing/regressing or firms get double/triple
+counted and the t-statistic is wrong. A hardware-validation run's results_gemma/ only
+ever has sentiment rows, so this filter is a no-op there.
 
 Usage:
     python scripts/reconstruct_gemma_plot.py
+    python scripts/reconstruct_gemma_plot.py --results-dir results_hardware/RUN/results_gemma --out-dir figures_new_palette/RUN
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -25,19 +35,32 @@ from plot_style import (BLUE, ORANGE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFAC
                          apply_font_scale, style_axis, pct_ticks)
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "figures_new_palette"
 RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
 BIN_WIDTH = 0.25
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--results-dir", default=str(PROTOCOL_GEMMA_DIR),
+                   help="directory of per-firm Gemma sentiment CSVs (default: PROTOCOL_GEMMA_DIR)")
+    p.add_argument("--out-dir", default=str(ROOT / "figures_new_palette"),
+                   help="where to write the reconstruction PDF/PNG (default: figures_new_palette/)")
+    return p.parse_args()
 
 
 def main():
     import matplotlib.pyplot as plt
     from scipy import stats as scipy_stats
 
+    args = parse_args()
+    results_dir = Path(args.results_dir)
+    out_dir = Path(args.out_dir)
+
     apply_font_scale(plt)
 
-    csv_files = sorted(p for p in PROTOCOL_GEMMA_DIR.glob("*.csv") if not p.name.endswith(".tmp.csv"))
+    csv_files = sorted(p for p in results_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
     df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = df[df["question"] == "sentiment"].copy()
     df["tone"] = df["output"].map(gm.digitize_sentiment)
 
     returns = pd.read_csv(RETURNS_CACHE, index_col=0)["return"]
@@ -98,14 +121,14 @@ def main():
 
     lines1, labels1 = ax1.get_legend_handles_labels()
     legend = ax1.legend(lines1 + [zero_legend_patch], labels1 + [zero_legend_patch.get_label()],
-                         loc="upper left", frameon=True, facecolor="white", edgecolor=GRIDLINE,
+                         loc="upper right", frameon=True, facecolor="white", edgecolor=GRIDLINE,
                          framealpha=1.0, fontsize=9 * FONT_SCALE)
     for text in legend.get_texts():
         text.set_color(TEXT_PRIMARY)
 
     plt.tight_layout()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fig_path = OUT_DIR / "Gemma_4_tstat_distribution_reconstruction.pdf"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig_path = out_dir / "Gemma_4_tstat_distribution_reconstruction.pdf"
     plt.savefig(fig_path, facecolor=fig.get_facecolor(), bbox_inches="tight", pad_inches=0.05)
     plt.savefig(fig_path.with_suffix(".png"), dpi=150, facecolor=fig.get_facecolor(),
                 bbox_inches="tight", pad_inches=0.05)

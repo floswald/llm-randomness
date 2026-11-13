@@ -14,7 +14,9 @@ the paper's numbers were pulled) and the rest of the output should not be truste
 
 Usage:
     python scripts/label_instability.py
+    python scripts/label_instability.py --gemma-dir results_hardware/RUN/results_gemma
 """
+import argparse
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -28,6 +30,13 @@ from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GP
 
 N_PAIR_SAMPLES = 2000
 RNG_SEED = 0
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--gemma-dir", default=str(PROTOCOL_GEMMA_DIR),
+                   help="directory of per-firm Gemma CSVs (default: PROTOCOL_GEMMA_DIR on Drive)")
+    return p.parse_args()
 
 
 def load_raw(protocol_dir: Path) -> pd.DataFrame:
@@ -87,6 +96,7 @@ def analyze(name: str, sub: pd.DataFrame, n_runs: int, rng: np.random.Generator)
 
 
 def main():
+    args = parse_args()
     rng = np.random.default_rng(RNG_SEED)
     rows = []
 
@@ -116,9 +126,12 @@ def main():
     rows.append(analyze("gpt-5.6-luna", df, n_runs, rng))
 
     # --- gemma: filter to the two real conditions, dedupe (firm, temperature, run) --
-    # raw folder has leftover 0.5/1.0 rows and triplicated ALB rows at 1.0 (see prior
-    # investigation) that must not leak into the count.
-    df = load_raw(PROTOCOL_GEMMA_DIR)
+    # raw folder has leftover 0.5/1.0 rows, non-sentiment questions (risk_topic/summary,
+    # also present at temperature 0.0 and 1.0 -- must be dropped before dedup or their
+    # free-text "output" can get kept over the real sentiment answer for that firm/run),
+    # and triplicated ALB rows at 1.0 (see prior investigation) that must not leak in.
+    df = load_raw(Path(args.gemma_dir))
+    df = df[df["question"] == "sentiment"]
     df = df[df["temperature"].isin([0.0, 1.5])]
     df = df.drop_duplicates(subset=["firm", "temperature", "run"])
     for cond in [0.0, 1.5]:
