@@ -246,7 +246,8 @@ Everything else in this package (`run_papers.py`, the DeepSeek/OpenAI/Anthropic 
 
 ```
 python3 -m venv .venv && source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
+python -m pip install --upgrade pip   # older pip can silently fail the next line and fall through to a mismatched PyPI torch
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver; installing them together avoids a torchvision pulled from PyPI for a different CUDA major version
 pip install -r requirements.txt -r requirements-cuda.txt
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python scripts/run_protocol_gemma.py --backend cuda
