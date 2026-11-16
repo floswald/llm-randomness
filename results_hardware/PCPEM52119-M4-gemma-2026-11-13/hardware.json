@@ -1,0 +1,20 @@
+{
+  "run_id": "PCPEM52119-M4-gemma-2026-11-13",
+  "hostname": "PCPEM52119.local",
+  "git_branch": "main",
+  "git_commit": "3ee413fcab0f2d04dea760a0c7196e9c88a3d632",
+  "os": "macOS 15.7.9",
+  "kernel": "macOS-15.7.9-arm64-arm-64bit",
+  "cpu": "Apple M4",
+  "apple_chip": {
+    "model_identifier": "Mac16,10",
+    "chip": "Apple M4",
+    "cpu_cores": "10 (4P+6E)",
+    "gpu_cores": "10",
+    "unified_memory_gb": 32
+  },
+  "ram_gb": 32,
+  "python": "3.12.16",
+  "mlx": "0.32.4",
+  "mlx_vlm": "0.7.12"
+}
