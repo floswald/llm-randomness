@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruction of MS_submission/figures/Gemma_4_tstat_distribution.pdf in the new
+"""Reconstruction of overleaf/figures/Gemma_4_tstat_distribution.pdf in the new
 palette/style (see plot_style.py). Published figure is dual-axis: temperature=1.5 as a
 percentage histogram (left axis), temperature=0.0 as a single vertical line (right axis,
 0-100%) since greedy decoding collapses to one deterministic t-statistic -- confirmed
@@ -17,7 +17,7 @@ ever has sentiment rows, so this filter is a no-op there.
 
 Usage:
     python scripts/reconstruct_gemma_plot.py
-    python scripts/reconstruct_gemma_plot.py --results-dir results_hardware/RUN/results_gemma --out-dir figures_new_palette/RUN
+    python scripts/reconstruct_gemma_plot.py --results-dir results_hardware/RUN/results_gemma --out-dir figures/RUN
 """
 import argparse
 import sys
@@ -43,8 +43,8 @@ def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results-dir", default=str(PROTOCOL_GEMMA_DIR),
                    help="directory of per-firm Gemma sentiment CSVs (default: PROTOCOL_GEMMA_DIR)")
-    p.add_argument("--out-dir", default=str(ROOT / "figures_new_palette"),
-                   help="where to write the reconstruction PDF/PNG (default: figures_new_palette/)")
+    p.add_argument("--out-dir", default=str(ROOT / "figures"),
+                   help="where to write the reconstruction PDF/PNG (default: figures/)")
     return p.parse_args()
 
 

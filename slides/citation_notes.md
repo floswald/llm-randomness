@@ -1,6 +1,6 @@
 # Citations for `slides.tex`
 
-`slides.tex` currently has **zero** `\cite`/`\citep`/`\citet` commands and no `natbib`/`\bibliography` setup, even though several slides state specific numbers or claims lifted straight from cited work in `MS_submission.tex`. This note has two parts: (1) an annotated list of the most relevant papers, with links; (2) concrete suggestions for where to add which citation in `slides.tex`, ranked by priority.
+`slides.tex` currently has **zero** `\cite`/`\citep`/`\citet` commands and no `natbib`/`\bibliography` setup, even though several slides state specific numbers or claims lifted straight from cited work in `overleaf/MS_submission/MS_revision.tex`. This note has two parts: (1) an annotated list of the most relevant papers, with links; (2) concrete suggestions for where to add which citation in `slides.tex`, ranked by priority.
 
 All bib keys refer to entries already in `bib.bib` — no new bib entries needed for the priority items.
 
