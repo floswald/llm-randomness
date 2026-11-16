@@ -16,16 +16,17 @@ data/llm_mentions_*.xlsx
 overleaf/.olcli.json
 overleaf/.olauth
 
-# LaTeX build artifacts (overleaf/ -- synced via olcli)
-overleaf/*.aux
-overleaf/*.bbl
-overleaf/*.blg
-overleaf/*.fdb_latexmk
-overleaf/*.fls
-overleaf/*.out
-overleaf/*.toc
-overleaf/*.synctex.gz
-overleaf/MS_submission.pdf
+# LaTeX build artifacts (overleaf/ -- synced via olcli; ** to also reach overleaf/MS_submission/)
+overleaf/**/*.aux
+overleaf/**/*.bbl
+overleaf/**/*.blg
+overleaf/**/*.fdb_latexmk
+overleaf/**/*.fls
+overleaf/**/*.out
+overleaf/**/*.toc
+overleaf/**/*.synctex.gz
+overleaf/**/MS_revision.pdf
+overleaf/**/Letters_revision.pdf
 
 slides/citation_notes.html
 slides/citation_notes_files/
