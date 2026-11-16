@@ -1,0 +1,147 @@
+backend: mlx
+100 firm excerpts found at /Users/floswald/git/llm-randomness/item1_and_item1a_excerpts
+Results will be written to /Users/floswald/git/llm-randomness/results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/results_gemma
+Combined CSV/regressions/figures will be written to /Users/floswald/git/llm-randomness/results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13
+[gemma] 0/100 firms already complete under the current scope, 100 remaining
+
+Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files:   8%|▊         | 1/13 [00:00<00:03,  3.67it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 41.72it/s]Fetching 13 files: 100%|██████████| 13/13 [00:00<00:00, 33.60it/s]
+/Users/floswald/git/llm-randomness/.venv-hwrun/lib/python3.13/site-packages/transformers/audio_utils.py:829: UserWarning: At least one mel filter has all zero values. The value for `num_mel_filters` (128) may be set too high. Or, the value for `num_frequency_bins` (257) may be set too low.
+  warnings.warn(
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+Gemma loaded (unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit @ 6b06e97d84a3)
+
+[gemma] CPT done in 71s
+[gemma] CSX done in 71s
+[gemma] XOM done in 69s
+[gemma] ROK done in 67s
+[gemma] JBHT done in 70s
+[gemma] ALB done in 70s
+[gemma] NVR done in 71s
+[gemma] AMGN done in 78s
+[gemma] IBM done in 70s
+[gemma] ETN done in 74s
+[gemma] MAS done in 71s
+[gemma] TXN done in 71s
+[gemma] PCAR done in 78s
+[gemma] LIN done in 73s
+[gemma] CTAS done in 73s
+[gemma] PG done in 72s
+[gemma] AOS done in 72s
+[gemma] PPG done in 75s
+[gemma] ITW done in 75s
+[gemma] SLB done in 80s
+[gemma] ERIE done in 76s
+[gemma] PKG done in 84s
+[gemma] OMC done in 76s
+[gemma] ATO done in 95s
+[gemma] VMC done in 83s
+[gemma] GL done in 81s
+[gemma] BALL done in 81s
+[gemma] AME done in 81s
+[gemma] HRL done in 82s
+[gemma] ROP done in 81s
+[gemma] PH done in 83s
+[gemma] COST done in 87s
+[gemma] ROST done in 84s
+[gemma] GIS done in 157s
+[gemma] KR done in 84s
+[gemma] ABT done in 84s
+[gemma] CASY done in 87s
+[gemma] TGT done in 86s
+[gemma] EA done in 84s
+[gemma] TPL done in 94s
+[gemma] PAYX done in 88s
+[gemma] LII done in 89s
+[gemma] TDG done in 87s
+[gemma] NSC done in 95s
+[gemma] MMM done in 93s
+[gemma] UPS done in 90s
+[gemma] T done in 89s
+[gemma] CMG done in 89s
+[gemma] BA done in 92s
+[gemma] VZ done in 91s
+[gemma] IEX done in 96s
+[gemma] IT done in 92s
+[gemma] KMB done in 93s
+[gemma] JNJ done in 94s
+[gemma] NDSN done in 91s
+[gemma] WST done in 91s
+[gemma] GPC done in 93s
+[gemma] FRT done in 95s
+[gemma] GWW done in 94s
+[gemma] ADM done in 95s
+[gemma] HWM done in 98s
+[gemma] CL done in 94s
+[gemma] BBY done in 95s
+[gemma] PSA done in 103s
+[gemma] GLW done in 97s
+[gemma] TMO done in 94s
+[gemma] DG done in 102s
+[gemma] AZO done in 101s
+[gemma] TSN done in 99s
+[gemma] SYK done in 112s
+[gemma] TXT done in 97s
+[gemma] SNA done in 99s
+[gemma] AAPL done in 97s
+[gemma] EL done in 102s
+[gemma] ODFL done in 99s
+[gemma] UNP done in 98s
+[gemma] DOV done in 97s
+[gemma] CRH done in 100s
+[gemma] TYL done in 99s
+[gemma] MTD done in 101s
+[gemma] SHW done in 101s
+[gemma] CDW done in 102s
+[gemma] PM done in 103s
+[gemma] MKC done in 100s
+[gemma] AVY done in 100s
+[gemma] NUE done in 113s
+[gemma] MO done in 104s
+[gemma] CAT done in 104s
+[gemma] TER done in 106s
+[gemma] TJX done in 107s
+[gemma] DD done in 107s
+[gemma] TEL done in 111s
+[gemma] VRSN done in 111s
+[gemma] ADP done in 107s
+[gemma] DLTR done in 128s
+[gemma] SBUX done in 163s
+[gemma] IRM done in 156s
+[gemma] TDY done in 161s
+[gemma] CHRW done in 159s
+[gemma] ORLY done in 195s
+
+Done this session in 157.7min
+40000 in-scope rows from 100 firm(s)
+Saved combined file to results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    38345
+-1     1655
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  fetched 25/100
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+
+99/100 firms have return data
+400/400 (temperature, run) pairs produced a valid regression (0 skipped: <3 firms or zero-variance tone)
+temperature
+0.0    200
+1.5    200
+dtype: int64
+
+Saved 400 regression results to results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/gemma_sentiment_regressions.csv
+
+              coef                               ...                        
+             count      mean      std       min  ...   25%   50%   75%   max
+temperature                                      ...                        
+0.0          200.0 -0.122439  0.00000 -0.122439  ...  99.0  99.0  99.0  99.0
+1.5          200.0 -0.124512  0.02608 -0.237720  ...  99.0  99.0  99.0  99.0
+
+[2 rows x 32 columns]
+Saved figure to results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/gemma_tstat_distribution_temp00.pdf
+Saved figure to results_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/gemma_tstat_distribution_temp15.pdf
