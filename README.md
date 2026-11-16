@@ -56,7 +56,6 @@ Exact environment on the reference machine (below), `pip freeze` from the venv t
 - Python 3.13.5
 - annotated-doc 0.0.6
 - annotated-types 0.8.0
-- anthropic 2.8.0
 - anyio 4.16.0
 - beautifulsoup4 4.15.0
 - certifi 2026.10.23
@@ -157,8 +156,8 @@ On Linux/CUDA, the Gemma backend additionally needs `torch`, `torchvision` (inst
 
 Reference system for the measurements below and throughout this README: **MacBook Pro, Apple M1 Pro chip (10-core: 8 performance + 2 efficiency), 32GB unified memory, macOS 15.7.7.**
 
-- **Part 1** (`run_papers.py`): negligible compute — a few hundred to ~10,000 sequential HTTP calls to OpenAlex, no local model inference. 1–45 minutes wall-clock depending on `--scope` (see the table above), single core.
-- **Part 2, API-based scripts** (DeepSeek, OpenAI GPT, Claude Opus): negligible local compute — inference happens on the provider's servers. Local requirements are just network + CPU to issue and record tens of thousands of sequential API calls; wall-clock time is dominated by API round-trips, not local hardware.
+- **Part 1** (`run_papers.py`): negligible compute — a few hundred to ~10,000 sequential HTTP calls to OpenAlex, no local model inference. 1–45 minutes wall-clock depending on `--scope` (see the `--scope` table under [List of Tables and Programs](#list-of-tables-and-programs) below).
+- **Part 2, API-based scripts** (DeepSeek, OpenAI GPT): negligible local compute — inference happens on the provider's servers. Local requirements are just network + CPU to issue and record tens of thousands of sequential API calls; wall-clock time is dominated by API round-trips, not local hardware.
 - **Part 2, Gemma (local)** — the only part of the package with significant hardware requirements:
   - **Disk:** ~15GB for the pinned MLX 4-bit weights (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`), downloaded once to `~/.cache/huggingface/hub` on first run.
   - **Memory:** must hold a 26B-parameter (3.8B active, MoE) model at 4-bit in (unified) memory, comfortably on 32GB.
@@ -167,11 +166,71 @@ Reference system for the measurements below and throughout this README: **MacBoo
 
 ## List of Tables and Programs
 
-| Part | Entry point | Figures in the paper |
-|---|---|---|
-| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 |
-| **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right |
+| Part | Entry point | Figures in the paper | Needs |
+|---|---|---|---|
+| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | none (OpenAlex, free) |
+| **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right | API key (DeepSeek/OpenAI GPT), or a working Gemma-4 install (local) |
 
+### Part 1 — LLM mentions in the academic literature
+
+Measures how often individual large language models, and the generic vocabulary around them ("LLM", "generative AI", …), are **named in published research**, by journal and by year, using the [OpenAlex](https://openalex.org) catalogue.
+
+```
+python scripts/run_papers.py --scope 4
+```
+
+Journal coverage is set by `--scope`, the Academic Journal Guide rating: `ft50`, or `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
+
+| `--scope` | journals | API calls | runtime |
+|---|---|---|---|
+| `ft50` | 50 | ~280 | ~1 min |
+| `4*` | 47 | ~250 | ~1 min |
+| `4` | 145 | ~800 | ~5 min |
+| `3` | 468 | ~2,650 | ~15 min |
+| `1` | 1,822 | ~10,000 | ~45 min |
+
+Counts verified against `data/journals.xlsx` as shipped (`tests/test_journals_scope.py`).
+
+### Part 2 — Sentiment protocol: output variability
+
+Measures how much a model's output varies across repeated, *identical* requests, and what that variation does to a downstream empirical result. Each model scores the sentiment of an annual-report excerpt for 100 firms, the call is repeated many times, one cross-sectional regression of 2025 stock returns on sentiment is run per repeat, and the distribution of the resulting t-statistics is plotted.
+
+Three scripts cover three access modes:
+
+| Script | Model | Conditions | Needs |
+|---|---|---|---|
+| `run_protocol_deepseek.py` | DeepSeek (API) | two — `temperature` omitted vs `0.0` | `DEEPSEEK_API_KEY`, paid |
+| `run_protocol_openai_gpt.py` | OpenAI GPT (API) | one — no `temperature` parameter exposed | `OPENAI_API_KEY`, paid |
+| `run_protocol_gemma.py` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
+
+```
+export DEEPSEEK_API_KEY=...
+python scripts/run_protocol_deepseek.py
+```
+
+Each script reads the filings shipped in `item1_and_item1a_excerpts/`. For full reproducibility, `scripts/build_10k_corpus.py` (see below) rebuilds that corpus from scratch via SEC EDGAR.
+
+**The two API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
+
+All three scripts are resumable: each firm is written as it completes, so an interrupted run picks up where it stopped, and `--skip-regression` stops after generation + combine if you just want the raw outputs.
+
+#### Model headline numbers
+
+Parameter counts and vocabulary size for the two Gemma checkpoints were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
+
+| Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
+|---|---|---|---|---|---|
+| Gemma-2-2B-it (4-bit, MLX) | illustrative figures (`next_token_figure.py`-style demos, slides) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
+| Gemma-4-26B-A4B-it (4-bit, MLX) | Part 2 protocol, local, Figure 3 (right) | **25.2B total / 3.8B active** — confirmed from local weights + Google's model card | **262,144** — confirmed from local `config.json` | not disclosed | not estimable (tokens undisclosed) |
+| DeepSeek-V4-Pro (API) | Part 2 protocol, Figure 3 (left) | 1.6T total / 49B active (DeepSeek technical report) | ~128K (129,280 incl. special tokens) | ~33T | ~1×10²⁵ (estimated) |
+| GPT-5.6-luna (API) | Part 2 protocol, Figure 2 | not disclosed | not disclosed | not disclosed | not disclosed |
+
+Notes:
+- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_nexttoken.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
+- DeepSeek and OpenAI do not ship local weights for these models, so their numbers come entirely from published technical reports (DeepSeek) or are simply unpublished (OpenAI) — treat any parameter-count figure you see for GPT-5.6 elsewhere online as unverified speculation, not vendor-confirmed.
+- The compute estimate uses *active* params for the MoE models (Gemma-4, DeepSeek-V4), since that's what's actually multiplied against each training token; total-param figures (25.2B, 1.6T) describe storage/capacity, not training FLOPs.
+
+---
 
 ## Instructions for Replicators
 
@@ -199,15 +258,12 @@ src/llm_randomness/                  installable package
     gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
     gemma_nexttoken.py               illustrative, not part of the paper: one forward pass,
                                      per-position next-token probability vectors
-    anthropic.py                     Claude Opus, single condition -- added separately,
-                                     not part of the paper's figures
 
 scripts/                             CLI entry points
   run_papers.py                      Part 1
   run_protocol_deepseek.py           Part 2, DeepSeek
   run_protocol_openai_gpt.py         Part 2, OpenAI GPT
   run_protocol_gemma.py              Part 2, Gemma (local)
-  run_protocol_anthropic.py          Part 2, Claude Opus (not in the paper)
   next_token_figure.py               illustrative next-token diagram / top-5 predictions
   build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
   protocol_data.py                   shared config: canonical path to the paper's own protocol
@@ -235,7 +291,7 @@ tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
 
-Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, `results_anthropic/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
+Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
 The value `<scope>` in the first file is user specified. In the baseline analysis in the paper, `SCOPE = "4"`.
 
 The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures_new_palette/` — also not distributed here.
@@ -257,7 +313,7 @@ pip install -r requirements.txt
 pytest tests/
 ```
 
-The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, journal-scope cumulativity, 10-K extraction heuristics, and all four providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
+The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, journal-scope cumulativity, 10-K extraction heuristics, and all three providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
 
 ### API keys
 
@@ -268,71 +324,12 @@ The suite is offline and free by default (network/paid-API/MLX-marked tests are 
 ```
 export DEEPSEEK_API_KEY=...
 export OPENAI_API_KEY=...
-export ANTHROPIC_API_KEY=...     # only if you run the 4th provider (not in the paper)
 ```
 
 - **DeepSeek** — [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)
 - **OpenAI** — [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
-- **Anthropic** — [console.anthropic.com](https://console.anthropic.com/settings/keys)
 
-You only need the key for the script you intend to run; providers are independent. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings (the same 20,000-call default applies to the optional Anthropic run). A key can also be passed directly with `--api-key` instead of the environment variable.
-
-### Running Gemma locally
-
-`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility. This section covers the **macOS/MLX backend** — the one actually used for the paper's Figure 3 (right). A second, **Linux/CUDA backend** also exists (`--backend cuda`, auto-selected off Apple Silicon, verified live on real hardware) — see [Reproducibility (macOS / Linux-CUDA)](#reproducibility-macos--linuxcuda) below.
-
-- **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only. Reference machine for perfect reproducibility: macOS 26, arm64.
-- **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
-- **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
-- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring).
-
-The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
-
-**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but `providers/gemma.py` will need to point to the right install path.**
-
-### Running time (M1 Pro / 32GB)
-
-Measured directly by timing `CachedGemmaSession.generate()` calls individually against the pinned weights, on an Apple M1 Pro with 32GB unified memory, using `gemma_cache.py`:
-
-| Call | Time |
-|---|---|
-| Session init (one-time prefill) | 41.9s |
-| Average of 10 subsequent `generate()` calls | 0.21s |
-
-Clean output throughout (`neutral`/`Neutral`), no leaked template tokens. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 400 generations/firm, one shared model instance, firms processed sequentially): **42s prefill + 400 × 0.21s ≈ 127s/firm × 100 firms ≈ 3.5 hours total**.
-
-
-### Local Gemma Reproducibility (macOS / Linux+CUDA)
-
-Gemma is the one exhibit that needs a specific accelerator, which is why it alone has two backends:
-
-| | macOS/MLX | Linux/CUDA |
-|---|---|---|
-| Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
-| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
-| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on 2x RTX 3060 (12GB each) — see [PR #18](../../pull/18)/[#22](../../pull/22) comments. Re-testing in progress on larger single-card hardware (A40/A6000 Ada, 48GB) and dual-P100 (16GB/32GB) nodes |
-
-**What a Linux box needs:**
-1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
-2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit), ~28GB (8-bit), 50GB+ (bf16, unquantized). A single 48GB card (A40, RTX 6000/A6000 Ada) should clear 4-bit and 8-bit alone; a 12GB-class consumer card or a 16GB P100 can't hold even the 4-bit model alone and needs `--device auto` (the default) to split across multiple GPUs. `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
-3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the checkpoint with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of checkpoint size (a 50GB mmap was refused outright on a smaller-RAM box).
-4. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` set in the environment — without it, 4bit/batch_size=1 ran out of memory on a long prompt even though it fits in principle.
-
-```
-python3 -m venv .venv && source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
-pip install -r requirements.txt -r requirements-cuda.txt
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-python scripts/run_protocol_gemma.py --backend cuda
-```
-
-**Running Gemma as a reported hardware test** (one machine, one run ID, START/END comments, a `results: <run-id>` PR into `results_hardware/`): follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md), which also lists the known platform issues.
-
-`manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
-
-A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). A config that doesn't fit in GPU memory (e.g. CUDA OOM) is recorded in `manifest.json`'s `failed_configs` instead of crashing the whole run, so a partial grid on a smaller box still produces a usable result. See issues #14 and #17.
-
-
+You only need the key for the script you intend to run; providers are independent. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings. A key can also be passed directly with `--api-key` instead of the environment variable.
 
 ---
 
@@ -363,13 +360,13 @@ python scripts/variance_diagnostics.py
 
 ### From scratch: regenerate the raw model outputs, then the exhibit
 
-These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter model locally (Gemma) — see [API keys](#api-keys) and [Running Gemma locally](#running-gemma-locally)/[Reproducibility](#reproducibility-macos--linuxcuda) below. Runtimes marked "measured" are from an actual timed run (see the relevant section); the API scripts' runtimes are **not yet measured end-to-end** — rough arithmetic from call count ÷ `MAX_WORKERS` concurrency at a typical ~1–2s/call API latency.
+These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter model locally (Gemma) — see [API keys](#api-keys) and [Running Gemma locally](#running-gemma-locally) below. Runtimes marked "measured" are from an actual timed run (see the relevant section); the API scripts' runtimes are **not yet measured end-to-end** — rough arithmetic from call count ÷ `MAX_WORKERS` concurrency at a typical ~1–2s/call API latency.
 
 | Exhibit | Script | Platform | Runtime (rough, unless noted) |
 |---|---|---|---|
 | Figure 2 (OpenAI GPT) | `scripts/run_protocol_openai_gpt.py` | any (API) | ~1.5–2.5h for the full 20,000-call run (`--n-runs 1` for a ~1min smoke test) |
 | Figure 3, left (DeepSeek) | `scripts/run_protocol_deepseek.py` | any (API) | ~3–4.5h for the full 40,000-call run (`--n-runs 1` for a smoke test) |
-| Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA, bare-metal venv (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-measured-m1-pro--32gb)). **Linux/CUDA**: verified live on real hardware — see [Reproducibility](#reproducibility-macos--linuxcuda) |
+| Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA, bare-metal venv (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-m1-pro--32gb)). **Linux/CUDA**: verified live on real hardware — see [Running Gemma locally](#running-gemma-locally) |
 
 The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data (`LLM_RANDOMNESS_PROTOCOL_DATA_ROOT`) — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
 
@@ -424,74 +421,103 @@ Step 5 is slow and billed against your API (~3–4.5h / ~1.5–2.5h total, rough
 
 ---
 
+## Running Gemma locally
+
+`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility. This section covers the **macOS/MLX backend** — the one actually used for the paper's Figure 3 (right). A second, **Linux/CUDA backend** also exists (`--backend cuda`, auto-selected off Apple Silicon, verified live on real hardware) — see [Local Gemma Reproducibility](#local-gemma-reproducibility-macos--linuxcuda) below.
+
+- **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only. Reference machine for perfect reproducibility: macOS 26, arm64.
+- **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
+- **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
+- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring).
+
+The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
+
+**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but `providers/gemma.py` will need to point to the right install path.**
+
+### Running time (M1 Pro / 32GB)
+
+Measured directly by timing `CachedGemmaSession.generate()` calls individually against the pinned weights, on an Apple M1 Pro with 32GB unified memory, using `gemma_cache.py`:
+
+| Call | Time |
+|---|---|
+| Session init (one-time prefill) | 41.9s |
+| Average of 10 subsequent `generate()` calls | 0.21s |
+
+Clean output throughout (`neutral`/`Neutral`), no leaked template tokens. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 400 generations/firm, one shared model instance, firms processed sequentially): **42s prefill + 400 × 0.21s ≈ 127s/firm × 100 firms ≈ 3.5 hours total**.
+
+
+### Local Gemma Reproducibility (macOS / Linux+CUDA)
+
+Gemma is the one exhibit that needs a specific accelerator, which is why it alone has two backends:
+
+| | macOS/MLX | Linux/CUDA |
+|---|---|---|
+| Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
+| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
+| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on 2x RTX 3060 (12GB each) — see [PR #18](../../pull/18)/[#22](../../pull/22) comments. Re-testing in progress on larger single-card hardware (A40/A6000 Ada, 48GB) and dual-P100 (16GB/32GB) nodes |
+
+**What a Linux box needs:**
+1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
+2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit), ~28GB (8-bit), 50GB+ (bf16, unquantized). A single 48GB card (A40, RTX 6000/A6000 Ada) should clear 4-bit and 8-bit alone; a 12GB-class consumer card or a 16GB P100 can't hold even the 4-bit model alone and needs `--device auto` (the default) to split across multiple GPUs. `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
+3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the checkpoint with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of checkpoint size (a 50GB mmap was refused outright on a smaller-RAM box).
+4. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` set in the environment — without it, 4bit/batch_size=1 ran out of memory on a long prompt even though it fits in principle.
+
+```
+python3 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
+pip install -r requirements.txt -r requirements-cuda.txt
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+python scripts/run_protocol_gemma.py --backend cuda
+```
+
+**Running Gemma as a reported hardware test** (one machine, one run ID, START/END comments, a `results: <run-id>` PR into `results_hardware/`): follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md), which also lists the known platform issues.
+
+`manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
+
+A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). A config that doesn't fit in GPU memory (e.g. CUDA OOM) is recorded in `manifest.json`'s `failed_configs` instead of crashing the whole run, so a partial grid on a smaller box still produces a usable result. See issues #14 and #17.
+
 ---
 
-## Part 1 — LLM mentions in the academic literature
+## Gemma Results on different Hardware
 
-Measures how often individual large language models, and the generic vocabulary around them ("LLM", "generative AI", …), are **named in published research**, by journal and by year, using the [OpenAlex](https://openalex.org) catalogue.
+**Reference machine: `PTL11077-M1Pro10c-gemma-2026-11-13`** (Florian's MacBook Pro, Apple M1 Pro, MLX backend). This is the run behind the paper's published Gemma results and figures (`figures_new_palette/Gemma_4_tstat_distribution_reconstruction.*`). Every other hardware run below is a reproducibility check against it, not a replacement for it.
 
-```
-python scripts/run_papers.py --scope 4
-```
+All machines with a Gemma hardware-reproducibility run so far (`results_hardware/`, campaign tracked in PR #25/#28/#33, HARDWARE-GEMMA-REPORTING.md):
 
-Journal coverage is set by `--scope`, the Academic Journal Guide rating: `ft50`, or `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
+| Run folder | Hardware | Backend |
+|---|---|---|
+| `PTL11077-M1Pro10c-gemma-2026-11-13` | Apple M1 Pro (10-core), MacBook Pro — **reference/paper** | MLX, 4-bit |
+| `PCPEM52119-M4-gemma-2026-11-13` | Apple M4 (base, 10-core), Mac mini | MLX, 4-bit |
+| `il-lv39-m1-m4max40c-gemma-2026-11-13T1511` | Apple M4 Max (40-core GPU), Mac Studio | MLX, 4-bit |
+| `cbsugpu06-A40-gemma-2026-11-13T1515` | NVIDIA A40, SLURM cluster | CUDA, bitsandbytes 4-bit |
+| `cv-ai-RTX3060x2-gemma-2026-11-13T1546` | NVIDIA RTX 3060 x2 | CUDA, bitsandbytes 4-bit |
 
-| `--scope` | journals | API calls | runtime |
+### The closest possible comparison: reference vs `PCPEM52119-M4`
+
+Of all pairs in this campaign, the reference machine and `PCPEM52119-M4` are the closest it gets to "identical computing setup" on genuinely different physical hardware: same backend (MLX), same quantized model revision (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit @ 6b06e97d84a3`), same `mlx` version (`0.32.4`), same `transformers` version (`5.22.2`), run against the same shared input filings and the same shared returns data. The only thing that differs is the chip (M1 Pro vs M4).
+
+Despite that, at T=0 the two runs disagree on exactly 2 of 100 firms — **NSC** and **VRSN** — each flipping to the opposite label on the other machine, consistently across all 200 repeated runs on each side. A full audit was run to rule out a mundane data error (missing row, mismatched Yahoo pull, different input text) before taking this as a genuine finding:
+
+| Check | Result |
+|---|---|
+| Input filings (NSC.txt, VRSN.txt, all 100) | identical, single shared file — not duplicated per run |
+| Yahoo returns data | identical, single shared file — not duplicated per run |
+| Model weights/revision | identical (`6b06e97d84a3`) |
+| Firm count, T=0 row count | identical: 100 firms, 20,000 rows each |
+| Internal consistency (200 runs/firm at T=0) | perfect — each firm's output is 100% stable across all 200 runs on a given machine |
+| Actual divergence | exactly 2 firms, NSC and VRSN — clean, deterministic, 100%-consistent flip in opposite directions on each machine |
+
+No data-pipeline error, no missing rows, no mismatched inputs. With the software stack held essentially fixed, two firms still land on opposite sides of a near-tied next-token logit purely because of the chip they ran on — the cleanest demonstration in this campaign that hardware alone, independent of software version or quantization scheme, can flip a result.
+
+### Headline results across all machines
+
+| Hardware | Backend | T=0 coefficient (SD) | T=1.5 mean coefficient (SD) |
 |---|---|---|---|
-| `ft50` | 50 | ~280 | ~1 min |
-| `4*` | 47 | ~250 | ~1 min |
-| `4` | 145 | ~800 | ~5 min |
-| `3` | 468 | ~2,650 | ~15 min |
-| `1` | 1,822 | ~10,000 | ~45 min |
-
-Counts verified against `data/journals.xlsx` as shipped (`tests/test_journals_scope.py`).
-
----
-
-## Part 2 — Sentiment protocol: output variability
-
-Measures how much a model's output varies across repeated, *identical* requests, and what that variation does to a downstream empirical result. Each model scores the sentiment of an annual-report excerpt for 100 firms, the call is repeated many times, one cross-sectional regression of 2025 stock returns on sentiment is run per repeat, and the distribution of the resulting t-statistics is plotted.
-
-Four scripts cover four access modes:
-
-| Script | Model | Conditions | Needs |
-|---|---|---|---|
-| `run_protocol_deepseek.py` | DeepSeek (API) | two — `temperature` omitted vs `0.0` | `DEEPSEEK_API_KEY`, paid |
-| `run_protocol_openai_gpt.py` | OpenAI GPT (API) | one — no `temperature` parameter exposed | `OPENAI_API_KEY`, paid |
-| `run_protocol_gemma.py` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
-| `run_protocol_anthropic.py` | Claude Opus (API) — *not in the paper* | one — no temperature axis | `ANTHROPIC_API_KEY`, paid |
-
-```
-export DEEPSEEK_API_KEY=...
-python scripts/run_protocol_deepseek.py
-```
-
-Each script reads the filings shipped in `item1_and_item1a_excerpts/`. For full reproducibility, `scripts/build_10k_corpus.py` (see below) rebuilds that corpus from scratch via SEC EDGAR.
-
-**The three API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT, Claude Opus), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
-
-All four scripts are resumable: each firm is written as it completes, so an interrupted run picks up where it stopped, and `--skip-regression` stops after generation + combine if you just want the raw outputs.
-
-### The Claude Opus run (`run_protocol_anthropic.py`)
-
-Added on request, alongside the paper's original three providers — its results are not part of the paper and reproduce no published figure. It mirrors `run_protocol_openai_gpt.py`'s design exactly (single condition, no temperature axis) so its output is directly comparable to that run if you want to extend the analysis yourself.
-
-### Model headline numbers
-
-Parameter counts and vocabulary size for the two Gemma checkpoints were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
-
-| Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
-|---|---|---|---|---|---|
-| Gemma-2-2B-it (4-bit, MLX) | illustrative figures (`next_token_figure.py`-style demos, slides) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
-| Gemma-4-26B-A4B-it (4-bit, MLX) | Part 2 protocol, local, Figure 3 (right) | **25.2B total / 3.8B active** — confirmed from local weights + Google's model card | **262,144** — confirmed from local `config.json` | not disclosed | not estimable (tokens undisclosed) |
-| DeepSeek-V4-Pro (API) | Part 2 protocol, Figure 3 (left) | 1.6T total / 49B active (DeepSeek technical report) | ~128K (129,280 incl. special tokens) | ~33T | ~1×10²⁵ (estimated) |
-| GPT-5.6-luna (API) | Part 2 protocol, Figure 2 | not disclosed | not disclosed | not disclosed | not disclosed |
-| Claude Opus 5 (API) | Part 2 protocol, not in the paper | not disclosed | not disclosed | not disclosed | not disclosed |
-
-Notes:
-- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_nexttoken.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
-- DeepSeek, OpenAI, and Anthropic do not ship local weights for these models, so their numbers come entirely from published technical reports (DeepSeek) or are simply unpublished (OpenAI, Anthropic) — treat any parameter-count figure you see for GPT-5.6 or Claude Opus 5 elsewhere online as unverified speculation, not vendor-confirmed.
-- The compute estimate uses *active* params for the MoE models (Gemma-4, DeepSeek-V4), since that's what's actually multiplied against each training token; total-param figures (25.2B, 1.6T) describe storage/capacity, not training FLOPs.
+| **PTL11077 (M1 Pro) — reference** | MLX | −0.1224 (0) | −0.1245 (0.0261) |
+| PCPEM52119 (M4) | MLX | −0.1386 (0) | −0.1335 (0.0351) |
+| il-lv39 (M4 Max) | MLX | −0.1386 (0) | −0.1361 (0.0315) |
+| cbsugpu06 (A40) | CUDA | −0.0718 (0) | −0.104 (0.113) |
+| cv-ai (RTX 3060 x2) | CUDA | **no estimate — all 20,000 T=0 outputs are `neutral`, zero variance in tone, regression not identified. Flagged for re-run.** | −0.0505 (0.129) |
 
 ---
 
@@ -600,10 +626,10 @@ Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → e
 
 ## Limitations
 
-- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-measured-m1-pro--32gb) above).
+- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-m1-pro--32gb) above).
 - **Stock returns are downloaded from Yahoo Finance at runtime** (via `yfinance`) rather than shipped, so Part 2's regression step depends on an external service.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
-- `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT and Claude Opus drop it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
+- `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT drops it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
 
 ## Notebooks (historical)
 
