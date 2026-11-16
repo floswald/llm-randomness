@@ -5,7 +5,7 @@
 - **Code:** `main` @ `b9a8d2b`, no local changes
 - **Machine:** `cv-ai`, AMD Ryzen 9 5900X (12C/24T), 30 GB RAM, 2x NVIDIA GeForce RTX 3060 12 GB (cc 8.6, model split across both with `--device auto`), driver 580.178.04, torch `2.11.0+cu128`, Ubuntu 26.04.1 LTS, Python 3.13.11. Details in `hardware.json`.
 - **Supersedes / superseded by:** n/a. Additional run on the same machine as `cv-ai-RTX3060x2-gemma-2026-11-13T1546` (PR #45, `f47eba0`) and `cv-ai-RTX3060x2-gemma-2026-11-11T1257` (PR #28, `37c1fa3`).
-- **Reporting thread:** PR #33 ([START](https://github.com/floswald/llm-randomness/pull/33#issuecomment-6920164296), END linked from the PR)
+- **Reporting thread:** PR #33 ([START](https://github.com/floswald/llm-randomness/pull/33#issuecomment-6920164296), [END](https://github.com/floswald/llm-randomness/pull/33#issuecomment-6928185185)); results PR #47
 - **Driver script:** `run_steps.sh`; prompt in `PROMPT.md`; timestamps in `timeline.txt`.
 
 ## Setup vs. the 11-13 run
