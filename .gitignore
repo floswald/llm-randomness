@@ -12,22 +12,37 @@ figures/*.png
 data/llm_mentions_*.xlsx
 *.log
 
-# LaTeX build artifacts (MS_submission/)
-MS_submission/*.aux
-MS_submission/*.bbl
-MS_submission/*.blg
-MS_submission/*.fdb_latexmk
-MS_submission/*.fls
-MS_submission/*.nav
-MS_submission/*.out
-MS_submission/*.snm
-MS_submission/*.toc
-MS_submission/*.vrb
-MS_submission/*.synctex.gz
-MS_submission/slides.pdf
-MS_submission/MS_submission.pdf
-MS_submission/citation_notes.html
-MS_submission/citation_notes_files/
+# olcli local state/credentials (overleaf/ -- synced via olcli)
+overleaf/.olcli.json
+overleaf/.olauth
+
+# LaTeX build artifacts (overleaf/ -- synced via olcli)
+overleaf/*.aux
+overleaf/*.bbl
+overleaf/*.blg
+overleaf/*.fdb_latexmk
+overleaf/*.fls
+overleaf/*.out
+overleaf/*.toc
+overleaf/*.synctex.gz
+overleaf/MS_submission.pdf
+
+slides/citation_notes.html
+slides/citation_notes_files/
+
+# LaTeX build artifacts (slides/)
+slides/*.aux
+slides/*.bbl
+slides/*.blg
+slides/*.fdb_latexmk
+slides/*.fls
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.vrb
+slides/*.synctex.gz
+slides/slides.pdf
 
 results_gemma_prompteng/
 data/prompteng/returns_2025.csv

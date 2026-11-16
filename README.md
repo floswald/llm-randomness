@@ -294,7 +294,7 @@ requirements.txt
 Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
 The value `<scope>` in the first file is user specified. In the baseline analysis in the paper, `SCOPE = "4"`.
 
-The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures_new_palette/` — also not distributed here.
+The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures/` — also not distributed here.
 
 ### Installation
 
@@ -343,9 +343,9 @@ Requires `LLM_RANDOMNESS_PROTOCOL_DATA_ROOT` set to wherever the three `protocol
 
 | Exhibit | Script | Output | Runtime on Macbook Pro M1 |
 |---|---|---|---|
-| Figure 2 (OpenAI GPT) | `scripts/reconstruct_gpt_plot.py` | `figures_new_palette/gpt_56_luna_tstat_distribution_reconstruction.pdf` | ~26s |
-| Figure 3, left (DeepSeek) | `scripts/reconstruct_original_deepseek_plot.py` | `figures_new_palette/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | ~7s |
-| Figure 3, right (Gemma) | `scripts/reconstruct_gemma_plot.py` | `figures_new_palette/Gemma_4_tstat_distribution_reconstruction.pdf` | ~5s |
+| Figure 2 (OpenAI GPT) | `scripts/reconstruct_gpt_plot.py` | `figures/gpt_56_luna_tstat_distribution_reconstruction.pdf` | ~26s |
+| Figure 3, left (DeepSeek) | `scripts/reconstruct_original_deepseek_plot.py` | `figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | ~7s |
+| Figure 3, right (Gemma) | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | ~5s |
 | Variance diagnostics table (referee #11/#13) | `scripts/variance_diagnostics.py` | `data/crosscheck/variance_diagnostics.csv`, `data/crosscheck/deepseek_temp0_distinct_values.csv` | ~20s |
 
 **How to obtain all exhibits:**
@@ -480,7 +480,7 @@ A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing F
 
 ## Gemma Results on different Hardware
 
-**Reference machine: `PTL11077-M1Pro10c-gemma-2026-11-13`** (Florian's MacBook Pro, Apple M1 Pro, MLX backend). This is the run behind the paper's published Gemma results and figures (`figures_new_palette/Gemma_4_tstat_distribution_reconstruction.*`). Every other hardware run below is a reproducibility check against it, not a replacement for it.
+**Reference machine: `PTL11077-M1Pro10c-gemma-2026-11-13`** (Florian's MacBook Pro, Apple M1 Pro, MLX backend). This is the run behind the paper's published Gemma results and figures (`figures/Gemma_4_tstat_distribution_reconstruction.*`). Every other hardware run below is a reproducibility check against it, not a replacement for it.
 
 All machines with a Gemma hardware-reproducibility run so far (`results_hardware/`, campaign tracked in PR #25/#28/#33, HARDWARE-GEMMA-REPORTING.md):
 
@@ -549,7 +549,7 @@ Only DeepSeek and Gemma are set up this way — there is no local `results_opena
 
 ### Regenerating the model-output figures in a new palette
 
-`MS_submission/figures/*.pdf` (the published figures) are never touched by any script in this repo — regeneration always writes to `figures_new_palette/` instead, so you can compare old and new side by side before deciding to swap anything into the paper or slides.
+`overleaf/figures/*.pdf` (the published figures) are never touched by any script in this repo — regeneration always writes to `figures/` instead, so you can compare old and new side by side before deciding to swap anything into the paper or slides.
 
 ```
 python scripts/reconstruct_original_deepseek_plot.py    # -> Figure 3 (left)
@@ -559,7 +559,7 @@ python scripts/reconstruct_gemma_plot.py                # -> Figure 3 (right)
 
 Each reads raw per-firm CSVs straight from `protocol_data.py`'s canonical paths (not from any locally cached regression output), regresses against the cached returns series, and plots in the shared style defined in `plot_style.py` (colors, font scale, tick formatting — one definition, so all three stay visually consistent).
 
-**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `MS_submission/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the notebooks/scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
+**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `overleaf/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the notebooks/scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
 
 The GPT protocol folder's name is a known historical misnomer: it was named `...gpt56sol...` (suggesting the Sol/flagship tier) but its contents are `gpt-5.6-luna`, the model actually cited in the paper text and behind `gpt_56_luna_tstat_distribution.pdf`. `protocol_data.py` points at the corrected folder name (`...gpt56luna...`) and sets `GPT_MODEL_ID` accordingly.
 
@@ -577,7 +577,7 @@ python scripts/label_instability.py
 
 `K` and `k` answer different questions on the same 100 firms: `k` is small (e.g. DeepSeek at default temperature: 2.8 firms per run, ~97% looks "stable") while `K` is large (69 firms disagree in *at least one* of the 200 runs) — a rotating minority draws from most of the sample, not a fixed unlucky few. There is no ground truth in this corpus, so this measures **label churn relative to the majority vote**, not accuracy — the script's docstring and printed output are explicit about that distinction.
 
-Includes a built-in check: the paper (`MS_submission.tex:357`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
+Includes a built-in check: the paper (`overleaf/MS_submission/MS_revision.tex:328`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
 
 Output: `data/crosscheck/label_instability.csv`.
 

@@ -7,7 +7,7 @@ what a single typical run would show you (the whole point: aggregate accuracy ca
 look stable while WHICH firms are mislabeled keeps changing).
 
 Built-in check: deepseek at temperature=0.0 must show exactly 2 firms with more than
-one distinct label -- MS_submission.tex:357 states this explicitly ("among the 100
+one distinct label -- overleaf/MS_submission/MS_revision.tex:328 states this explicitly ("among the 100
 firms, two receive different sentiment classifications across repeated requests").
 If this script doesn't reproduce that, something is wrong (bug, or data drifted since
 the paper's numbers were pulled) and the rest of the output should not be trusted.
@@ -114,7 +114,7 @@ def main():
     got = ds_zero_row["firms_ever_disagreeing_K"]
     status = "PASS" if got == expected else "FAIL"
     print(f"[{status}] deepseek temp=0.0 firms-ever-disagreeing: got {got}, "
-          f"paper (MS_submission.tex:357) says {expected}")
+          f"paper (overleaf/MS_submission/MS_revision.tex:328) says {expected}")
     if status == "FAIL":
         print("  -> mismatch: either a bug here, or the protocol data has drifted "
               "since the paper's numbers were pulled. Treat everything below with caution.")

@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[english]{babel}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage[a4paper,top=2.7cm,bottom=2.4cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage[sort]{natbib}
+\usepackage[most]{tcolorbox}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\definecolor{bleu}{cmyk}{0.1,0.0,0,0.0}
+\definecolor{bleufonce}{cmyk}{0.69,0.49,0.1,0.49}
+\definecolor{blue}{rgb}{0.1,0.4,0.7}
+\newtcbtheorem[auto counter]{cmt}{Comment}{
+  colbacktitle=bleufonce,
+  colframe=black!60!white,
+  colback=bleu!69,
+  fonttitle=\bfseries,
+  breakable
+}{t}
+\newcommand{\openitem}[1]{\par\smallskip\noindent{\color{red}\textbf{Open:} #1}\par}
+\begin{document}
+\large
+\begin{center}
+  \textit{Response Letter to the Editor, Associate Editor, and Reviewers}
+\end{center}
+\vspace{1cm}
+\noindent Dear Editor, Dear Associate Editor, Dear Reviewers:
+\medskip
+
+\openitem{Write the cover letter.}
+
+\newpage
+\section*{Response to the Editor-in-Chief}
+\addtocounter{section}{1}
+\setcounter{tcb@cnt@cmt}{0}
+
+\begin{cmt}{}{}
+the AE has invited 2 referees. One referee suggests a revision, while referee does not think the paper should go into Management Science. The AE recommends inviting a revision, which I herewith do.
+ 
+The comments by the reviewers are clear. The Ae summarizes the changes that should be undertaken. The AE states in a comment to me, “the contribution is not so much in explaining the technical sources of LLM randomness (which are known in the literature), but in developing practical guidance for how empirical researchers and journals should deal with the resulting uncertainty in LLM-generated measurements. (…) The authors should translate their conceptual arguments into clearer recommendations on what authors should report about the variability of their results, what editors and reviewers should assess, and what data editors can reasonably verify. This is the central requirement for a revision.”
+ 
+I concur. Please follow the suggestions of the AE (who incorporates both referees’ comments). 
+ 
+I hope to see your revision at a state in which we can publish it in the journal. Good luck.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for inviting a revision. We agree with the AE that the contribution lies in practical guidance rather than in explaining the technical sources of randomness, and the abstract, introduction, and conclusion now say so. Section 5.1 sets out what authors report about variability. Section 5.2 says what editors and reviewers assess and what data editors can verify.
+
+\openitem{Add details about how we apply the guidance to our illustration}
+
+\vspace{0.3cm}
+
+\newpage
+\section*{Response to the Associate Editor}
+\addtocounter{section}{1}
+\setcounter{tcb@cnt@cmt}{0}
+
+\begin{cmt}{}{}
+We received reports on this Discussion Paper submission from two reviewers who are well versed in empirical research using LLMs.
+
+Both reviewers consider the topic important and support the practical recommendations. R1 sees the proposed reporting and verification framework as a useful contribution, but asks for more direct engagement with current practices such as the Management Science reproducibility policy. The reviewers differ in their views of the empirical illustration: R1 considers the regression example well chosen, whereas R2 questions the choice of sentiment analysis and the relevance of the findings for larger applications. Both ask for a clearer assessment of the practical importance of the observed variation. R2 additionally emphasizes that exact replication is not always the main objective, and points out that human coding as an alternative benchmark is also noisy.
+
+Based on my own reading and the reviewer reports, I think that for those who are familiar with working with LLM, the main points (LLM outputs vary and temperature zero is insufficient for reproducibility, LLM deployment matters, prompts/outputs should be archived) are not news, and the paper acknowledges that they have been made before. But in their combination these points may be helpful for empirical researchers who are (yet) unfamiliar with working with LLMs. For them, an explanation of why familiar reproducibility/replicability practices can fail, and guidance on how to deal with them in reporting, is very useful. I consider this the primary contribution for this Discussion Paper submission. An important secondary audience are editors, reviewers, data editor, and possibly other “reproducibility checkers” at journals or in the community, who will also benefit from guidance to deal with intrinsic LLM randomness.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this summary. We agree on the two audiences: empirical researchers new to LLMs, and the editors, reviewers, data editors, and others who care about reproducibility and replicability. We organize the revision around guidance for them.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Following R1, Section 5 should explain what the proposed framework adds to the current policies such as the Management Science reproducibility policy and policies at other INFORMS journals. That is the “discussion” this “discussion paper” is contributing to. Importantly, the authors should translate their conceptual arguments into concrete guidance on what researchers should report about the variability of LLM-generated measurements and its effect on their empirical conclusions, what editors and reviewers should assess, and what data editors should verify. (Ideally, the empirical illustration should demonstrate how these recommendations would be implemented in practice.) This would be the main contribution of the paper.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We agree that this is the central requirement, and Section 5 now addresses it in four ways.
+
+First, Section 5 now cites and dates the current \textit{Management Science} Code and Data Disclosure Policy, its new requirement to disclose on AsCollected.org when and how data were collected, and its replication package checklist. A new paragraph after Table 2 shows that much of our reporting standard already fits this policy. Prompts and generation parameters are part of the code that produces the raw data, which the checklist requires. Model identifiers and query dates are software and data versions, archived weights resemble licensed code, and the cost statement extends the run time the checklist already asks for. Human validation and the training data cutoff are for reviewers to assess rather than for the checklist.
+
+Second, the same paragraph proposes three extensions with minimal burden: record each model as a data source in the provenance disclosure; make raw model outputs compulsory in the checklist, because unlike other raw data they cannot be regenerated (the checklist currently only strongly encourages raw data); and require the variability report where LLM-generated measurements are central.
+
+Third, the guidance is now organized by actor. Section 5.1 sets out what authors report, including the variability of their measurements and its effect on their conclusions. Section 5.2, now titled ``What editors, reviewers, and data editors check'', says who carries out each of the three assessments (reproduction, replication, robustness).
+
+Fourth, the abstract, the list of contributions in the introduction, and the conclusion now present this practical guidance as the main contribution. The conclusion also notes that most requirements fit existing policies.
+
+\openitem{Check the data and code policies of other INFORMS journals (Marketing Science, Information Systems Research, Operations Research, M\&SOM).}
+\openitem{Show the guidance applied to our own illustration (variability report and agreement table, together with the open items on the size of variation and the replication package).}
+\openitem{Run the diagnostics listed under R1's comments on the illustration (standard deviation relative to standard error, agreement rates, DeepSeek values, identifiers) where the code and raw outputs live.}
+\openitem{Present these diagnostics as the worked example of the variability report in Table 2 (with the AE comment on Table 2 and the requirement that the illustration show the guidance in practice).}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+I think the interpretation of Figure 2 is not fully correct. That 5\% of draws are below a critical value of a two-sided 10\% test does not establish false positives or an inflated Type I error: the true coefficient is unknown, and the repeated draws hold the company sample fixed. So the result rather represents some sensitivity to annotation randomness. More generally, I think you should conceptually better distinguish between replication and sensitivity assessments. In particular, the proposed second verification approach in Section 5.2 should distinguish between checking whether regenerated estimates are consistent with the original distribution (replication) and assessing whether the substantive conclusions are robust to variability in LLM outputs (robustness). These are not the same.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this correction. We agree that the dispersion in Figure 2 does not establish false positives or an inflated Type I error, and that replication and robustness are distinct assessments. We made three changes.
+
+First, Section 4.2 now reads Figure 2 as the sensitivity of the estimate to annotation randomness. Around 5\% of the $t$-statistics fall below the lower critical value of a two-sided test at the 10\% level, and the sign of the coefficient changes across runs. The text states explicitly that this does not establish false positives or an inflated Type I error, because the true coefficient is unknown and the repeated draws hold the firm sample fixed. The notes to Figures 2 and 3 now refer to the critical values of a two-sided test at the 10\% level rather than to ``90\% significance levels''.
+
+Second, Section 5.2 now defines three assessments and discusses each in its own paragraph. \textit{Reproduction} asks whether the deposited outputs yield the published results. \textit{Replication} asks whether newly generated outputs for the same sample yield estimates consistent with the original distribution. \textit{Robustness} asks whether the substantive conclusions survive variability in model outputs. Each paragraph says who carries out the assessment and what follows if it fails. A failed reproduction points to a problem in the package, which the authors must fix. A failed replication does not by itself invalidate the published result, because the model may have changed. A final paragraph uses Figure 2 to show that the two can disagree: a new draw would likely fall within the documented distribution, so replication succeeds, yet the sign and significance of the coefficient change across draws, so the conclusion is not robust. Conversely, a model update can move estimates outside a narrow distribution even when the conclusion is robust.
+
+Third, to keep ``reproduction'' to one meaning, we now call identical outputs across repeated requests ``exact regeneration'' throughout (abstract, Sections 3.2 and 3.5, and the conclusion). The conclusion now recommends that replication packages support both reproduction and replication, and that authors report whether their conclusions are robust to variability in model outputs.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+The empirical illustration should make the size/extent of variation clearer, e.g., using R1’s suggested diagnostics (coefficient variation relative to within-run standard errors, agreement across repeated classifications).
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+\openitem{Add discussion of new results (the diagnostics listed under R1's comment on the coefficient standard deviation, agreement rates, and DeepSeek values).}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+As R2 points out, also conventional measurements such as using human coders are noisy. The distinction between reproducibility and valid measurement should be incorporated. This requires a discussion of validation against human judgments and of tasks where variation is deliberately sought, not necessarily a new validation study.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. Section 5 now opens its guidance with a paragraph that separates reproducibility from validity. A measure can be perfectly reproducible and wrong: Gemma at $T=0$ returns the same labels in every run of Figure 3, but that says nothing about whether the labels capture tone. A measure can also be valid and noisy, as human coding often is. The paragraph compares LLM variation with disagreement among human coders, which researchers handle by reporting intercoder agreement. It notes that repeated runs only measure a model's agreement with itself, and that agreement with human judgments or across different models can be informative depending on the application. Whether such a check is needed is best judged in the review process, so we do not prescribe it. Section 5.1 now also covers tasks where variation is the goal, such as simulated survey respondents, where reporting the temperature and number of draws and depositing all draws matter more than exact regeneration. Table 2 has a new row for human validation, classified as ``good to have''.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+In Table 2, the variability report is marked as “good to have”, but the second verification approach in Section 5.2 depends on that information. Shouldn't it then be a requirement, at least for studies where LLM-generated measurements are central to the empirical findings?
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree. Table 2 now classifies the variability report as a must have where LLM-generated measurements are central to the findings, and as good to have otherwise. To make this rule usable by authors and editors, Section 5.1 defines a measurement as central if it serves as the outcome, a main explanatory variable, or a sample filter in a result on which the paper's conclusions rest. Because the replication and robustness checks in Section 5.2 need the underlying draws, the replication package column no longer reads ``n/a''. Where the report is required, the package must include the code that computes it from the deposited draws, which the raw-output row already requires. Section 5.1 no longer implies that every must have is free: it names the variability report as the exception, because it requires repeated runs. Where cost is a concern, the existing advice applies: repeated calls on a documented random subsample provide an affordable assessment, with the subsample size justified by the observed instability and the importance of the affected result. Section 5.2 now treats the variability report as the acceptance criterion for replication, and the conclusion lists the report among the requirements for studies where these measurements are central.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+I think the current level of the paper is broadly accessible, as it should be. However, the attention to details is a bit uneven. There are careful explanations of tokens and temperature, while API access, open weights, system messages, and the server environment are not well-defined or introduced. On the other hand, the extended discussion of floating-points could be substantially shortened.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We evened out the level of detail in both directions. At the end of Section 2, a new paragraph defines API access, open weights, closed-weight models, system messages, and the serving environment before Section 3 relies on them. We shortened Section 3.3 on floating-point rounding. It now states the core idea with a one-line R example, the three reasons the order of operations can change between runs, and why only near-ties between candidate tokens matter. We removed the discussion of the unevenly spaced number grid and the verbatim code block.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+I think there are two other papers which are not yet cited but should be discussed:
+-- Joe Higton, Joshua A. Tucker, Christopher Barrie , “Request routing services undermine the reproducibility of open weight LLMs”. That paper provides a nice discussion of hosted open-weight models and within- and between-provider variability and its consequences.
+-- Feuerriegel et al., “A reporting checklist for large language models in behavioural science”, Nature Human Behaviour 10, 2026, 1182–1186. That paper also discusses documentation of model identifiers, access routes, parameters, and prompts/code.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for pointing us to both papers. We now discuss each of them.
+
+Higton et al.\ (2026) qualify our argument for open weights, and Section 3.5 now says so. Through a routing service, the same open-weight models produce substantially different labels across repeated requests, with much of the variation within providers, whereas the task is perfectly reproducible on the authors' own hardware. What matters is therefore control of the serving environment, not open weights alone. Accordingly, the access route in Table 2 now includes any routing service and host.
+
+Section 5 now positions our guidance relative to GUIDE-LLM (Feuerriegel et al.\ 2026), which is the closest existing standard. Its 14 core items cover the model version, access route, configuration, number of runs, prompts, human validation, and code. They do not ask authors to deposit raw outputs or to report how much results vary across runs, and they do not say what journals should verify. These are the gaps that our reporting standard and the checks in Section 5.2 address.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+I assume that in a replication package, the authors will apply their own reporting standard to their study, including exact configurations, local software/hardware, request ordering, costs and handling of failed responses.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Our replication package meets every row of Table 2. It contains all model inputs and raw outputs from every run before processing, the verbatim prompts in machine-readable form, and the complete generation parameters, separating values we set from provider defaults. It records the model identifier and query time returned by every call, and the provider fingerprint where available. For Gemma, it documents the inference library, numerical precision, processor, drivers, batching, and any deterministic options. It also describes the order of requests, the handling of failed responses, and the token counts, cost, and runtime of each model. The README follows the three checks in Section 5.2, and we tested reproduction from the deposited outputs. The paper points to the package rather than repeating these details.
+
+\openitem{Walk through every row of Table 2 and confirm that the package meets it.}
+\openitem{Deposit all inputs and raw outputs from every run, the prompts, and the complete generation parameters (explicit values versus defaults).}
+\openitem{Record model identifiers, query dates and times, and fingerprints where available.}
+\openitem{Document the Gemma setup: inference library, precision, processor, drivers, batching, deterministic options.}
+\openitem{Document request ordering and the handling of failed responses.}
+\openitem{Add the cost statement (token counts, monetary cost, runtime).}
+\openitem{Rest reproduction from the deposited outputs on another machine.}
+\openitem{Align README with our template.}
+\openitem{Add link to repository in acknowledgment at the end of MS\_revision.tex.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+R1 proposes a comparison across local configurations. R2 suggests additional applications, larger samples, and a survey of reporting practices. In general I think such additions could strengthen a paper, but not necessarily a “Management Science Discussion Paper” with its limited focus and purpose. So I would not make these additional analyses a requirement. (You should though acknowledge the limitations which these suggestions address, without substantially expanding the length of the paper.)
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We do not add new analyses. Instead, Section 4.2 now ends with a short paragraph that states the limits of the illustration. It covers one task on 100 firms selected by excerpt length rather than at random, and one local configuration. The paragraph explains why sentiment classification serves the purpose: it is familiar from finance, its three labels make every disagreement between runs visible, and it notes that judgment-based tasks that need more context may vary more. It notes that larger samples may dampen but not remove the effect of single disagreements. It states that we did not test other local configurations, and that Section 3 gives reasons to expect they may disagree. Finally, it states that we do not validate the labels against human judgments. The survey of reporting practices is addressed in Section 2, next to our count of articles that mention LLMs: two new sentences state that the count shows how often articles mention LLMs, not how they report their use, and that a full-text survey could show how often authors omit the model version, query date, or temperature.
+
+\vspace{0.3cm}
+
+\newpage
+\section*{Response to Reviewer 1}
+\addtocounter{section}{1}
+\setcounter{tcb@cnt@cmt}{0}
+
+\begin{cmt}{}{}
+I enjoyed reading the paper. It takes a technical problem that is important for empirical research and explains it in a way that is accessible to a broad Management Science audience and useful for helping improve code and data policies of journals including MS.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this assessment. We follow your suggestions on the illustration, the current policy, and the exposition, as detailed below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Make the empirical illustration more informative. Current results show that variability exists, but the paper could do more to help readers understand its practical importance and what exactly drives it.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+\openitem{Add discussion of new variation results}
+
+\openitem{Interpret practical importance relative to the weak baseline estimate, with a sentence on how it should scale with sample size (also answers R2's point on large samples).}
+\openitem{State what the data can and cannot show about what drives the variation.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+It would be useful to test whether outputs remain the same across different local configurations.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree that this would be useful. Following the AE's guidance, we do not add this comparison, but we now state the limitation. Section 4.2 now says that the Gemma result holds for one local configuration, and that we did not test whether other batch sizes, inference libraries, numerical precisions, or devices yield the same labels. It adds that Section 3 gives reasons to expect that they may not. See also our response to your detailed comment on the Gemma result below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Engage more directly with the current MS reproducibility policy. The paper could distinguish more clearly between what existing rules already cover and what is genuinely missing for LLM-generated data. This would make the policy contribution sharper and more useful to the journal and community in general.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. Section 5 now engages directly with the current policy. A new paragraph after Table 2 shows which items the \textit{Management Science} policy and checklist already cover and proposes three extensions with minimal burden for the rest. Please see our detailed response to your comment on the current policy below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Please provide a short summary of what you see as the key argument in the paper.: The paper argues that data produced by large language models should be treated as draws from a distribution rather than as fixed measurements. It lists four sources of run-to-run variation (deliberate sampling, silent model updates behind unchanged model names, non-deterministic ordering of floating-point operations under server-side batching and heterogeneous hardware, and mixture-of-experts routing that depends on co-batched requests) and argues that only the first is removed by setting temperature to zero. It follows that exact reproduction is generally unattainable through proprietary APIs, while local execution of open-weight models can achieve it only if the entire stack is documented and preserved. An illustration classifies the tone of 10-K excerpts for 100 S\&P 500 firms, repeats the classification 200 times, and traces the resulting variation into the t-statistic of a returns-on-sentiment regression. The paper closes with a two-part reporting standard separating what belongs in the article from what belongs in the replication package, plus guidance for journal data editors built around two checks, namely, reproduction from archived raw outputs and regeneration from archived prompts.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this accurate summary. One element has changed: the two checks in Section 5.2 are now three assessments, namely reproduction, replication, and robustness.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Research question and contribution: Is the question clear? Is it important (why/why not)? What contribution does answering the question represent? Is it significant or incremental?: The question is well posed and timely. Many existing standards (including Management Science code and data policy) were developed before widespread use of LLM-generated data. The paper clarifies "mechanical" sources of non-determinism, which could be useful for researchers interested in the journal and editors.
+
+The contribution is more consolidative than original. The individual mechanisms are known in ML literature (e.g., Ouyang et al., He, Hayes et al., all cited), and the reproducibility implications have been raised by de Kok (2025), Wang and Wang (2025), and Kim (2026), all cited. The synthesis the paper provides, the taxonomy of controllable and uncontrollable sources in Table 1, and Table 2 together with the two-check framework in Section 5.2 are meaningful contributions. The suggested framework, with reproduction from deposited outputs as the primary check and regeneration from prompts as a secondary check, is a useful idea that is potentially implementable by a data editor.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree that the contribution is consolidative. Following the AE, the revision makes the reporting and verification framework the main contribution. We keep reproduction from deposited outputs as the primary check, because it still works after a model changes or disappears.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Method: Is the method used well justified for the question? Is the method applied convincingly (if not, why not)? Does it produce convincing/robust results that answer the question?: The returns-on-sentiment regression is well chosen for the illustration. Two additions to this analysis could be useful:
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We respond to your two suggestions below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Reporting the standard deviation of the coeficient estimate across the 200 runs relative to the mean within-run standard error, together with firm-level agreement rates across runs, and saying how far apart the four distinct DeepSeek values at T=0 actually are. This would help readers assess the practical importance of the 5\% finding given the relatively weak underlying estimate.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+\openitem{Per model and temperature, compute the standard deviation of the coefficient across runs relative to the mean within-run standard error.}
+\openitem{Compute firm-level agreement rates across runs and the number of firms that ever change label.}
+\openitem{Report how far apart the four DeepSeek values at $T=0$ are, for the coefficient and the $t$-statistic.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+The Gemma result establishes only that one configuration is internally deterministic, on (probably) a single-stream, single-device setup, while the paper's own argument implies that determinism should break when the batch size, inference library, precision, quantization, or device changes. Running the same model under a few such configurations, and showing that each is internally deterministic while the configurations disagree with one another, would help substantiate the central claim of Section 3.5 and also avoide leading the readers to conclude that open weights solve the problem.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree that the Gemma result establishes only that one configuration is internally deterministic. Section 4.2 no longer speaks of ``fully deterministic outputs'' and instead says that ``this one local configuration is internally deterministic''. The new limitations paragraph states that we did not test other batch sizes, inference libraries, numerical precisions, or devices, and that Section 3 gives reasons to expect that they may disagree. Together with the discussion of Higton et al.\ (2026) in Section 3.5, which shows that open weights served through a routing service vary substantially, even within providers, this makes clear that open weights alone do not solve the problem. Following the AE, we do not run the comparison across configurations.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Also, since the authors rightfully recommend logging model identifiers and provider fingerprints on every call, was the identifier constant across the runs reported? In general, some more diagnostics for the data they present could help demonstrate the issues discussed.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+\openitem{Check whether model identifiers and provider fingerprints stayed constant across runs, if they were logged, and report the result.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Potential impact: Do the results have relevant managerial or policy implications that are potentially important (not necessarily directly, but possibly through a translation), or does the method itself represent a significant innovation? What are the implications? Are they novel and/or significant?: Potential impact is through its capacity to improve editorial policy, which is substantial. For instance, Table 2 and Section 5.2 can be useful to create checklists, and journals could adopt the "must have" suggestions such as model identifier plus query date, verbatim machine-readable prompts, complete generation parameters, and all raw outputs before post-processing.  Archived raw outputs are most valuable. One caveat is that the recommendations of the paper sound like they are relevant for a certain select models of today or current models in offer for general public. Some guidance about how to avoid writing up guidelines that potentially become obsolete soon due to tech developments or market dynamics, or not relevant for tools some researchers use (e.g., many NLP tools are not necessarily related to LLMs) could be useful.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. Section 5 now defines the scope by a property rather than by products: the guidance applies to any model whose output enters the data and can differ across runs or over time. Tools with stable output, such as dictionaries or a versioned classifier run locally, need only conventional version reporting. We date the provider statements in Section 3.1 to November 2026, and the items in Table 2 do not depend on them.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Writing: Is the paper written at a level of clarity, articulation, logic, and exposition that is appropriate for a major journal?: The exposition is clear, well organized, and suits the readership of the journal. Some specific comments:
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We address each comment below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+The opening of Section 3 calls pre-softmax quantity a score, which is fine, then “logits” are equated with scores, and then "logit score" is used.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. The opening of Section 3 now introduces the score once as ``a score, called a logit''. Section 3 and Table 1 then use ‘logit’ throughout, and ‘logit score’ and ‘logits (scores)’ are gone.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+V is not clear. How are candidates determined?
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Section 3.1 now defines $V$ as the model's vocabulary, the fixed list of tokens set by its tokenizer. Every token in $V$ is a candidate at each step, and Equation (1) assigns each one a probability.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Ouyang et al. (2024) document that greedy decoding fails to reproduce identical outputs, and they state explicitly that the cause remains unsettled, listing floating-point behavior, unreliable GPU computation, and sparse mixture-of-experts routing as competing hypotheses without adjudicating. Placing the citation at the close of Section 3.3 implies that they attribute the effect to arithmetic ordering.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this correction. The paragraph now opens with ``Empirical evidence shows that outputs vary at zero temperature, but the causes remain debated.'' It states that Ouyang et al.\ (2024) evaluate 829 code generation tasks, find that repeated requests frequently produce different outputs at zero temperature, and list floating-point behavior, unreliable GPU calculations, and mixture-of-experts routing as competing hypotheses. Only He (2025) is now cited for identifying batch non-invariance as the primary reason.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Section 3.1 describes greedy decoding as always taking the highest-scoring token, so the residual randomness at zero temperature in Section 3.3 reads contradicting.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree that the two passages read as contradictory. Section 3.1 now states in the paragraph after Equation (1) that greedy decoding removes the random draw but not all variation, because the logits themselves can differ between runs, and points to the following subsections for the reasons.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+p. 9, line 19, "this issue". It’s not clear which.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+The sentence now reads ``Local execution of open-weight models avoids this loss of control'', which refers to the preceding sentence on hardware, batching, and silent updates.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+p. 8, lines 22-23, “.., but it …" —> “which” is less ambiguous.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Changed as suggested: ``The effect depends on how the model is implemented, which is generally not visible to the user.''
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Subsection 3.5: Stating early on that the section sorts the sources by whether the researcher can act on them, and that Table 1 records that sorting, would make reading easier.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Section 3.5 now opens with this signpost: ``Table 1 sorts the sources of variation by whether researchers can act on them.''
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+p. 12, line 29 "These systems" Rather something like: "These standards" or "These policies and templates"
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Changed to ``These policies and templates''.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+p. 12, line 18: Not clear why we focus on Econ here.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+The paragraph now opens with economics and management together, and we removed the sentence that treated management separately.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+It would help to note that providers differ in whether T=0 triggers true argmax decoding or merely a very small temperature, which is materially different.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We added this distinction to Section 3.1. It is documented for serving software. vLLM and MLX-VLM switch to the highest-scoring token at $T=0$, while Text Generation Inference rejects zero, and a small positive value in its place still samples. The API references of OpenAI and DeepSeek accept zero without saying which applies. We therefore conclude that a reported temperature of zero does not by itself establish greedy decoding.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Section 3.1 says OpenAI has disabled the temperature setting for that model, and Section 4.1 refers to a nonzero default temperature, which implies that a default exists but is not settable. Is it known, or what is known about this? A clarification could help.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for pointing out this inconsistency. Section 3.1 no longer says that OpenAI disabled temperature for GPT-5.6, because we could not confirm this from OpenAI's documentation. Section 4.1 now states the settings we used: for OpenAI, reasoning effort ``none'' with temperature left at the API default. Section 4.2 reports what is documented about that default: OpenAI's API reference lists a default of 1 without saying whether it applies to reasoning models. For DeepSeek, Section 4.1 now states that we disabled thinking mode, because temperature otherwise has no effect, and that the nonzero setting is the API default of 1.
+
+\openitem{Section 3.1 says that OpenAI allows temperature for GPT-6 when reasoning effort is none, and we ran GPT-5.6 with reasoning effort none. Readers will ask why we did not set $T=0$ for GPT-5.6. Explain this in Section 4.1 (or run it). Also use ``reasoning effort'' in Section 4.1, which now says ``reasoning level''.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Provider-specific info should be dated with reference to documentation. Also, why talk about Opus 4.8 when Opus 5 is the current model in that line? Also, it makes sense for the claim that Fable’s underlying weights or safety guardrails were silently changed in result of the event pointed is substantiated with a reference.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree. Section 3.1 now dates the provider statements to November 2026 and cites the documentation for each: Anthropic for Opus 5.5, OpenAI for GPT-6, Google for Gemini 4 and 3.6+, and DeepSeek for its thinking mode. We replaced Opus 4.8 with the current Opus 5.5. We will recheck these statements at resubmission.
+
+We also revised and referenced the Fable example in Section 3.2. Anthropic's documentation does not state that the model weights changed. It does document that Anthropic redeployed Claude Fable 5 on July 1, 2026, under the same name, with a new safety classifier that flags benign requests more often, and that flagged requests are answered by Claude Opus 4.8 instead. The example now states exactly this and cites Anthropic's announcement. It illustrates how the behavior behind an unchanged model name can change.
+
+\openitem{Recheck the provider statements in Section 3.1 and their access dates before resubmission.}
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Ollion et al. (2024) and Palmer et al. (2024) appear in the reference list but not cited in the paper.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. Both are now cited in Section 3.5, alongside Spirling (2023), for the argument that open weights remove the dependence on the continued availability and policies of a private provider. 
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+He (2025) is a laboratory blog post. They give information on how to cite it at the source.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We now cite He (2025) in the form its source requests: Horace He and Thinking Machines Lab, ``Defeating nondeterminism in LLM inference'', \textit{Thinking Machines Lab: Connectionism}, 2025, with its DOI (10.64434/tml.20250910).
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Do you have any other important comments about the paper?: - Section 5 could engage more directly with the current Management Science policy. Fišar et al. (2024) is highly relevant, but the policy itself, revised in April 2026, should also be cited and dated. The paper acknowledges that existing standards address provenance generally, but it could explain more clearly what remains missing specifically for LLM-generated data. In particular, the current policy already requires information on how data were collected through AsCollected, and some items in Table 2, such as prompts and raw outputs, may already fall under existing rules on code, configuration files, and raw data. The paper could therefore clarify what the current policy already covers, how it might be extended with minimal burden, and what is genuinely new for LLMs.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you, we followed this suggestion closely. Section 5 now cites the policy, together with the replication package checklist. It mentions the new requirement, introduced in April 2026, to disclose on AsCollected.org when and how data were collected. A new paragraph after Table 2 shows how each item relates to the policy. As you anticipated, prompts and generation parameters fall under the existing requirement to deposit all code used to obtain the raw data, and raw outputs fall under raw data, which the checklist only strongly encourages. Model identifiers and query dates are software and data versions, archived weights resemble licensed code, and the cost statement extends the required run time. Human validation and the training data cutoff are for reviewers to assess rather than for the checklist. We propose three extensions with minimal burden: record each model as a data source in this provenance disclosure, make raw model outputs compulsory, and require a variability report where LLM-generated measurements are central.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+As mentioned above, why not exemplifying how reporting could be done concretely via the illustration by reporting what is suggested to report? This could help readers visualize how a best practice would look like and how helpful it would be.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+\openitem{Add discussion about variability analysis: report our own illustration along Table 2 (exact model identifiers and snapshots, query dates for all runs, Gemma hardware and serving stack, complete generation parameters, variability report, cost statement). The paper currently gives only the prompt date (July 20, 2026) and ``24 GB of RAM'' for Gemma.}
+\openitem{Section 5.1 says the cost of the good-to-have items is made concrete by the experiment in Section 4, but the footnote with the costs is commented out. Restore it or move it to main text.}
+
+\vspace{0.3cm}
+
+\newpage
+\section*{Response to Reviewer 2}
+\addtocounter{section}{1}
+\setcounter{tcb@cnt@cmt}{0}
+
+\begin{cmt}{}{}
+Short summary: This paper discusses why the outputs of large language models (LLMs) are not perfectly deterministic even in cases when you set the temperature to zero. Furthermore, as they comment in the paper, some models from the frontier labs do not even allow the researcher to specify the temperature in the API calls. They then do an experiment with a sentiment analysis of 10-K filing excerpts from 100 firms. Then they regress returns on the sentiment score derived by the LLM and calculate the distribution of t statistics from 200 different LLM calls. They also do this separately for three different models. For the OpenAI model without temperature control, the distribution of t-statistics is quite wide, reflecting the randomness in output due to the non-zero temperature. For DeepSeek and Gemma-4 models, the distributions are either very narrow (DeepSeek) or deterministic (Gemma-4) when the temperature is set to zero. They then document practical guidance and what to include in the paper and in the replication package in terms of documentation.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you for this summary. One clarification: we could not confirm that OpenAI disables temperature for GPT-5.6, so Section 4 now states that we left it at the API default.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Assessment and comments:I think this was a good paper on an important topic. I agree with all of the recommendations by the authors. That said, I have a few comments on potential limitations.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. We address each limitation below.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+First,I think the sentiment analysis example was a bit of a strange one. This is not a typical task for an LLM as sentiment analysis is a task where a machine learning classifier could be used equally well. LLMs are a better choice for tasks where better contextual understanding is needed. It would have been nice to include more applications that exploited LLMs for more judgement-based tasks at which they really excel. I was also curious how much of a problem it would be with larger sample sizes, as LLMs typically are employed to leverage large-scale applications (not to do a sentiment analysis of 100 company reports). It seems reasonable to expect small deviations due to randomness (in cases where the temperature is set to zero) to be not very important in large samples.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+Thank you. Following the AE, we keep the single illustration and state its limits in a new paragraph at the end of Section 4.2. We chose sentiment classification because it is familiar from the finance literature and its three labels make every disagreement between runs visible. The paragraph now notes that judgment-based tasks that need more context may vary more. On sample size, it notes that larger samples may dampen the effect of single disagreements on estimates, but do not remove them. The sample of 100 firms selected by excerpt length is also stated as a limitation.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Second, it is also not necessarily the case that the researcher should want or seek perfect replication of the results. For many tasks for which LLMs are employed (e.g. annotation of qualitative data), the alternative in the past was human classification of the data, typically done by human research assistants (RAs). This was also not perfectly replicable, but the solution in these cases was usually to have two independent coders and show that the judgements were reasonably well correlated. This is also the case with LLMs, where best practice generally is to only scale the LLM pipeline after it has been vetted through a high agreement rate with human judgement. This perspective is completely missing from the paper.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree, and thank you for this important point. The revised Section 5 now discusses it directly. Human coding is not perfectly replicable either, and the accepted solution is to have independent coders label the same material and report their agreement. We make clear that reproducibility and validity are distinct: repeated runs show whether a model agrees with itself, not whether it measures the intended construct. Depending on the application, agreement with human judgments or across different models can therefore be informative, and we leave it to the review process to judge whether such a check is needed. Table 2 now lists human validation of outputs used as measurements as ``good to have''.
+
+\vspace{0.3cm}
+
+\begin{cmt}{}{}
+Third, regarding non-zero temperature, this also very much depends on the task. In a simulation exercise, some temperature might be needed to generate more fluid responses, e.g. if simulating human responses in surveys. The point is really not to create a perfectly replicable pipeline, but to generate meaningful variation. Replicability is a plus to be sure, but it is not the only (or sole) objective. That said, all else equal, I fully agree with all the comments the authors make, but I think it is fairly standard practice to only use the models with a zero temperature when the LLM output is e.g. used in a regression as in the example included in the paper. It would be nice to actually survey previous applications and document how often authors fail to disclose the model and give sufficient context for replication and also where they sometimes deviate from a zero temperature benchmark.
+\end{cmt}
+
+\noindent
+\underline{\textbf{Response:}}
+\vspace{0.15cm}
+
+We agree that replicability is not the only objective. Section 5 now discusses tasks where variation is the goal, such as simulated survey respondents, which may need a nonzero temperature. For these tasks, we recommend reporting the temperature and number of draws and depositing all draws, rather than aiming for exact regeneration. The conclusion now qualifies our advice accordingly: temperature zero is recommended where outputs serve as measurements, while tasks that seek variation may need a nonzero temperature.
+
+Following the AE, we do not add a survey of reporting practices. Section 2 now notes that our count of articles shows how often they mention LLMs, not how they report their use, and that a full-text survey could show how often authors omit the model version, query date, or temperature. We leave this to future work.
+
+\vspace{0.3cm}
+
+\end{document}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reverse-engineered reconstruction of MS_submission/figures/deepseek_v4_pro_tstat_distribution.pdf,
+"""Reverse-engineered reconstruction of overleaf/figures/deepseek_v4_pro_tstat_distribution.pdf,
 in the NEW color palette. The current deepseek.py / run_protocol_deepseek.ipynb plotting code
 (single-axis density + KDE overlay) does NOT reproduce that figure -- this script attempts to
 match the published figure's actual style instead:
@@ -31,12 +31,12 @@ from plot_style import (BLUE, ORANGE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFAC
                          apply_font_scale, style_axis, pct_ticks)
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "figures_new_palette"
+OUT_DIR = ROOT / "figures"
 RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
 
 COND_COLORS = {"default": BLUE, "0.0": ORANGE}
 BIN_WIDTH = 0.25
-DEFAULT_TEMPERATURE = 1.0   # paper text, MS_submission.tex:341 -- "one for DeepSeek" (API default
+DEFAULT_TEMPERATURE = 1.0   # paper text, overleaf/MS_submission/MS_revision.tex:312 -- "one for DeepSeek" (API default
                              # when temperature is omitted from the request)
 
 

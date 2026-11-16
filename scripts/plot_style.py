@@ -1,8 +1,8 @@
 """Shared style for the reconstructed model-output t-stat plots (dual-axis /
 single-axis percentage histograms, no KDE) -- one definition so all of them stay
-visually consistent. Reference: figures_new_palette/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.png
+visually consistent. Reference: figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.png
 """
-BLUE = "#005493"     # matches MS_submission/slides.tex sciblue
+BLUE = "#005493"     # matches slides/slides.tex sciblue
 ORANGE = "#d9730d"   # separated from BLUE by lightness, not just hue -- grayscale/colorblind safe
 GRIDLINE = "#e1e0d9"
 TEXT_MUTED = "#898781"

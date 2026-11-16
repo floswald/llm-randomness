@@ -2,7 +2,7 @@
 """Regenerate the deepseek + gpt t-stat figures with the new color palette, from the
 canonical protocol data (see protocol_data.py -- shared Google Drive folder, not the
 local protocol_* dirs, which are just ad-hoc local copies). Writes into
-figures_new_palette/ only -- never touches MS_submission/figures/ or reruns paid
+figures/ only -- never touches overleaf/figures/ or reruns paid
 API calls / refetches returns (returns come from the crosscheck cache).
 
 Usage:
@@ -20,7 +20,7 @@ from llm_randomness.providers import openai_gpt as gpt
 from protocol_data import GPT_MODEL_ID, PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GPT_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "figures_new_palette"
+OUT_DIR = ROOT / "figures"
 RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
 
 
@@ -74,7 +74,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     replot_deepseek()
     replot_gpt()
-    print(f"\nNew-palette figures written to {OUT_DIR} -- MS_submission/figures/ untouched.")
+    print(f"\nNew-palette figures written to {OUT_DIR} -- overleaf/figures/ untouched.")
 
 
 if __name__ == "__main__":

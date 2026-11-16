@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruction of MS_submission/figures/gpt_56_luna_tstat_distribution.pdf in the new
+"""Reconstruction of overleaf/figures/gpt_56_luna_tstat_distribution.pdf in the new
 palette/style (see plot_style.py). Published figure is single-axis (only one condition --
 gpt has no temperature sweep), plain percentage-of-runs bars, no KDE. Built from
 PROTOCOL_GPT_DIR (see protocol_data.py -- folder name says "sol" but the data is
@@ -23,7 +23,7 @@ from plot_style import (BLUE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFACE,
                          apply_font_scale, style_axis, pct_ticks)
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "figures_new_palette"
+OUT_DIR = ROOT / "figures"
 RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
 BIN_WIDTH = 0.25
 

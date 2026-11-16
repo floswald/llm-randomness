@@ -66,7 +66,7 @@ SENTIMENT_ALIASES = {"neither": "neutral"}  # semantic near-misses ("neither pos
 RETURN_PERIOD = ("2025-01-01", "2026-01-01")  # calendar-2025 "synchronous" return
 
 SIGNIFICANCE_LEVEL = 0.10  # two-sided. 0.10 -> 90% confidence. Change this one number.
-COND_COLORS = {"default": "#005493", "0.0": "#d9730d"}   # dark blue (matches MS_submission/slides.tex
+COND_COLORS = {"default": "#005493", "0.0": "#d9730d"}   # dark blue (matches slides/slides.tex
                                                           # sciblue) / orange -- separated by
                                                           # lightness, not just hue, so the pair
                                                           # survives grayscale and is colorblind-safe
