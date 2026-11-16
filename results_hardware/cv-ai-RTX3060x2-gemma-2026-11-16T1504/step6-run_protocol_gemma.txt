@@ -1,0 +1,170 @@
++ /usr/bin/time -v python scripts/run_protocol_gemma.py --backend cuda --results-dir results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/results_gemma --output-dir results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504
+backend: cuda
+100 firm excerpts found at /home/vilhuber/Workspace/Github/llm-randomness/item1_and_item1a_excerpts
+Results will be written to /home/vilhuber/Workspace/Github/llm-randomness/results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/results_gemma
+Combined CSV/regressions/figures will be written to /home/vilhuber/Workspace/Github/llm-randomness/results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504
+[gemma/cuda] 0/100 firms already complete under the current scope, 100 remaining
+
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 3528.58it/s]
+Gemma loaded (unsloth/gemma-4-26B-A4B-it @ 60941ad6341d, precision=4bit, device=auto)
+
+[gemma] CPT done in 167s
+[gemma] CSX done in 168s
+[gemma] XOM done in 169s
+[gemma] ROK done in 172s
+[gemma] JBHT done in 174s
+[gemma] ALB done in 173s
+[gemma] NVR done in 176s
+[gemma] AMGN done in 179s
+[gemma] IBM done in 171s
+[gemma] ETN done in 173s
+[gemma] MAS done in 173s
+[gemma] TXN done in 172s
+[gemma] PCAR done in 175s
+[gemma] LIN done in 177s
+[gemma] CTAS done in 174s
+[gemma] PG done in 174s
+[gemma] AOS done in 174s
+[gemma] PPG done in 175s
+[gemma] ITW done in 178s
+[gemma] SLB done in 178s
+[gemma] ERIE done in 175s
+[gemma] PKG done in 184s
+[gemma] OMC done in 177s
+[gemma] ATO done in 189s
+[gemma] VMC done in 180s
+[gemma] GL done in 180s
+[gemma] BALL done in 180s
+[gemma] AME done in 179s
+[gemma] HRL done in 180s
+[gemma] ROP done in 179s
+[gemma] PH done in 182s
+[gemma] COST done in 181s
+[gemma] ROST done in 182s
+[gemma] GIS done in 226s
+[gemma] KR done in 184s
+[gemma] ABT done in 181s
+[gemma] CASY done in 185s
+[gemma] TGT done in 184s
+[gemma] EA done in 184s
+[gemma] TPL done in 188s
+[gemma] PAYX done in 184s
+[gemma] LII done in 184s
+[gemma] TDG done in 183s
+[gemma] NSC done in 190s
+[gemma] MMM done in 186s
+[gemma] UPS done in 184s
+[gemma] T done in 187s
+[gemma] CMG done in 187s
+[gemma] BA done in 189s
+[gemma] VZ done in 185s
+[gemma] IEX done in 189s
+[gemma] IT done in 188s
+[gemma] KMB done in 189s
+[gemma] JNJ done in 190s
+[gemma] NDSN done in 185s
+[gemma] WST done in 187s
+[gemma] GPC done in 187s
+[gemma] FRT done in 189s
+[gemma] GWW done in 189s
+[gemma] ADM done in 191s
+[gemma] HWM done in 191s
+[gemma] CL done in 189s
+[gemma] BBY done in 189s
+[gemma] PSA done in 189s
+[gemma] GLW done in 190s
+[gemma] TMO done in 190s
+[gemma] DG done in 190s
+[gemma] AZO done in 194s
+[gemma] TSN done in 191s
+[gemma] SYK done in 201s
+[gemma] TXT done in 191s
+[gemma] SNA done in 191s
+[gemma] AAPL done in 190s
+[gemma] EL done in 194s
+[gemma] ODFL done in 193s
+[gemma] UNP done in 192s
+[gemma] DOV done in 191s
+[gemma] CRH done in 192s
+[gemma] TYL done in 191s
+[gemma] MTD done in 193s
+[gemma] SHW done in 193s
+[gemma] CDW done in 199s
+[gemma] PM done in 195s
+[gemma] MKC done in 191s
+[gemma] AVY done in 193s
+[gemma] NUE done in 199s
+[gemma] MO done in 199s
+[gemma] CAT done in 197s
+[gemma] TER done in 196s
+[gemma] TJX done in 196s
+[gemma] DD done in 198s
+[gemma] TEL done in 198s
+[gemma] VRSN done in 210s
+[gemma] ADP done in 196s
+[gemma] DLTR done in 196s
+[gemma] SBUX done in 205s
+[gemma] IRM done in 197s
+[gemma] TDY done in 198s
+[gemma] CHRW done in 199s
+[gemma] ORLY done in 211s
+
+Done this session in 311.6min
+40000 in-scope rows from 100 firm(s)
+Saved combined file to results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/gemma_200runs_2temps_combined.csv
+40000 rows, all assigned a numeric tone (no N/A by design)
+tone
+ 0    39775
+-1      224
+ 1        1
+Name: count, dtype: int64
+
+Fetching 2025-01-01 to 2026-01-01 returns for 100 firms...
+  fetched 25/100
+$EA: Data doesn't exist for startDate = 1735707600, endDate = 1767243600
+  EA: insufficient price data, skipping
+  fetched 50/100
+  fetched 75/100
+  fetched 100/100
+  saved Yahoo Finance prices and returns to results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/results_gemma
+
+99/100 firms have return data
+141/400 (temperature, run) pairs produced a valid regression (259 skipped: <3 firms or zero-variance tone)
+temperature
+1.5    141
+dtype: int64
+
+Saved 141 regression results to results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/gemma_sentiment_regressions.csv
+
+              coef                                ...                        
+             count      mean       std       min  ...   25%   50%   75%   max
+temperature                                       ...                        
+1.5          141.0 -0.050499  0.128825 -0.702033  ...  99.0  99.0  99.0  99.0
+
+[1 rows x 32 columns]
+Saved figure to results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/gemma_tstat_distribution_temp00.pdf
+Saved figure to results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/gemma_tstat_distribution_temp15.pdf
+	Command being timed: "python scripts/run_protocol_gemma.py --backend cuda --results-dir results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504/results_gemma --output-dir results_hardware/cv-ai-RTX3060x2-gemma-2026-11-16T1504"
+	User time (seconds): 18705.76
+	System time (seconds): 60.29
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:13:13
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4487240
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3467
+	Minor (reclaiming a frame) page faults: 12724325
+	Voluntary context switches: 709344
+	Involuntary context switches: 132880
+	Swaps: 0
+	File system inputs: 101357320
+	File system outputs: 131432
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit=0
