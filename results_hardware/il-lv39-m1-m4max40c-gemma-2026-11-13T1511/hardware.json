@@ -1,0 +1,45 @@
+{
+  "run_id": "il-lv39-m1-m4max40c-gemma-2026-11-13T1511",
+  "hostname": "il-lv39-m1",
+  "hostname_note": "il-lv39-m1 is just a label; the machine is an M4 Max",
+  "git_branch": "main",
+  "git_commit": "f47eba0e5f2e07241f70237f8117bb309647ef80",
+  "run_branch": "run/il-lv39-m1-m4max40c-gemma-2026-11-13T1511",
+  "os": "macOS 27.2 (26B123)",
+  "kernel": "Darwin 27.2.0 arm64",
+  "machine_model": "Mac Studio (Mac16,9)",
+  "cpu": "Apple M4 Max",
+  "cpu_cores": {
+    "total": 16,
+    "performance": 12,
+    "efficiency": 4
+  },
+  "gpu": {
+    "chip": "Apple M4 Max",
+    "gpu_cores": 40,
+    "metal": "Metal 4"
+  },
+  "ram_gb": 64,
+  "unified_memory": true,
+  "python": "3.12.13",
+  "python_source": "pyenv",
+  "mlx": "0.32.4",
+  "mlx_vlm": "0.7.12",
+  "backend": "mlx",
+  "scheduler": null,
+  "manifest_substitute": {
+    "note": "MLX path writes no manifest.json on f47eba0 (reported on PR #33); recorded by hand",
+    "backend": "mlx",
+    "model_repo": "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit",
+    "model_revision": "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6",
+    "seed": 0,
+    "weights_source": "local HF cache (pre-existing snapshot at pinned revision)"
+  },
+  "step6": {
+    "wall_clock_s": 2999.51,
+    "peak_memory_footprint_bytes": 20584248160,
+    "max_rss_bytes": 17234395136,
+    "exit_code": 0,
+    "wrapper": "/usr/bin/time -l"
+  }
+}
