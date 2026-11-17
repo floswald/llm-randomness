@@ -1,0 +1,21 @@
++ pytest tests/
+============================= test session starts ==============================
+platform linux -- Python 3.13.11, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/vilhuber/Workspace/Github/llm-randomness
+configfile: pyproject.toml
+plugins: platformdirs-4.14.5, anyio-4.16.0
+collected 124 items / 2 skipped
+
+tests/test_cli.py ......                                                 [  4%]
+tests/test_corpus_resumability.py ................                       [ 17%]
+tests/test_filing_extraction.py ............                             [ 27%]
+tests/test_journals_scope.py ....                                        [ 30%]
+tests/test_papers_matching.py ............                               [ 40%]
+tests/test_prompteng.py ....................                             [ 56%]
+tests/test_providers.py ....................                             [ 72%]
+tests/test_regression.py ..........                                      [ 80%]
+tests/test_returns.py ......                                             [ 85%]
+tests/test_sentiment.py ..................                               [100%]
+
+======================== 124 passed, 2 skipped in 3.24s ========================
+exit=0
