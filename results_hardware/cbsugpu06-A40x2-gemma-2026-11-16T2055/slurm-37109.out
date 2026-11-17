@@ -1,0 +1,16 @@
+procsched: Cannot resolve user ACL - skipping cleanup
+=========== running tmux on this machine =============
+error connecting to /tmp/tmux-5300/default (No such file or directory)
+2026-11-16T20:50:59Z job=37109 START host=cbsugpu06.biohpc.cornell.edu steps='2 3 6' head=b9a8d2b CUDA_VISIBLE_DEVICES=0,1
+2026-11-16T20:50:59Z job=37109 step2 begin
+2026-11-16T21:02:58Z job=37109 step2 install rc=0
+2026-11-16T21:02:58Z job=37109 step2 torch index-install=2.11.0+cu128 after-requirements=2.11.0+cu128
+2026-11-16T21:03:04Z job=37109 step2 torchvision import OK
+2026-11-16T21:03:17Z job=37109 hardware.json written rc=0
+2026-11-16T21:03:17Z job=37109 step3 begin (pytest tests/ verbatim)
+2026-11-16T21:03:30Z job=37109 step3 pytest rc=0
+2026-11-16T21:03:30Z job=37109 step6 begin
+2026-11-17T03:15:48Z job=37109 step6 rc=0
+2026-11-17T03:15:48Z job=37109 step6 git status data/: ''
+2026-11-17T03:15:48Z job=37109 step6 manifest.json copied
+2026-11-17T03:15:48Z job=37109 END
