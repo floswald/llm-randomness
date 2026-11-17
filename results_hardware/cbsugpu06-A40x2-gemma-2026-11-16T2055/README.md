@@ -49,7 +49,7 @@ Outputs are compared on (firm, temperature, run), 20,000 outputs per temperature
 
 ### T=1.5 differences against `cv-ai-RTX3060x2-gemma-2026-11-16T1504`
 
-503 of 20,000 rows differ (84 firms; ignoring case, 462 rows in 76 firms). The firms with the most differing rows are MO (108), VRSN (77), NSC (50), WST (25), UNP (17), BA (15), EA (12) and DG (11); the median differing firm has 2 rows. These are the same firms where the other CUDA runs and the MLX runs disagree at T=1.5, so the split does not appear to move the T=1.5 outputs in a different way from the other changes of hardware.
+503 of 20,000 rows differ (84 firms; ignoring case, 462 rows in 76 firms). The firms with the most differing rows are MO (108), VRSN (77), NSC (50), WST (25), UNP (17), BA (15), EA (12) and DG (11); the median differing firm has 2 rows.
 
 ## Findings
 
