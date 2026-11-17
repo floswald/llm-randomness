@@ -491,6 +491,9 @@ All machines with a Gemma hardware-reproducibility run so far (`results_hardware
 | `il-lv39-m1-m4max40c-gemma-2026-11-13T1511` | Apple M4 Max (40-core GPU), Mac Studio | MLX, 4-bit |
 | `cbsugpu06-A40-gemma-2026-11-13T1515` | NVIDIA A40, SLURM cluster | CUDA, bitsandbytes 4-bit |
 | `cv-ai-RTX3060x2-gemma-2026-11-13T1546` | NVIDIA RTX 3060 x2 | CUDA, bitsandbytes 4-bit |
+| `cbsugpu06-A40x2-gemma-2026-11-16T2055` | NVIDIA A40 x2, model split across cards | CUDA, bitsandbytes 4-bit |
+| `cbsugpu10-A6000-gemma-2026-11-13T1515` | NVIDIA RTX 6000 Ada (49 GB), SLURM cluster | CUDA, bitsandbytes 4-bit |
+| `cv-ai-RTX3060x2-gemma-2026-11-16T1504` | NVIDIA RTX 3060 x2 (re-run) | CUDA, bitsandbytes 4-bit |
 
 ### The closest possible comparison: reference vs `PCPEM52119-M4`
 
@@ -517,7 +520,10 @@ No data-pipeline error, no missing rows, no mismatched inputs. With the software
 | PCPEM52119 (M4) | MLX | −0.1386 (0) | −0.1335 (0.0351) |
 | il-lv39 (M4 Max) | MLX | −0.1386 (0) | −0.1361 (0.0315) |
 | cbsugpu06 (A40) | CUDA | −0.0718 (0) | −0.104 (0.113) |
-| cv-ai (RTX 3060 x2) | CUDA | **no estimate — all 20,000 T=0 outputs are `neutral`, zero variance in tone, regression not identified. Flagged for re-run.** | −0.0505 (0.129) |
+| cv-ai (RTX 3060 x2) | CUDA | **no estimate — all 20,000 T=0 outputs are `neutral`, zero variance in tone, regression not identified. Reproduced on re-run (PR #47), byte-identical; not a fluke.** | −0.0505 (0.129) |
+| cbsugpu06 (A40 x2, model split) | CUDA | −0.0718 (0) — byte-identical to 1x A40 run; splitting the model across 2 cards is not the cause of the RTX 3060's zero variance | −0.104 (0.113) |
+| cbsugpu10 (RTX 6000 Ada, 49GB) | CUDA | −0.0718 (0, t=−0.264) — T=0 identical to A40 | −0.088 (0.100) |
+| cv-ai (RTX 3060 x2, re-run) | CUDA | **no estimate — all 20,000 T=0 outputs `neutral` again, byte-identical to two prior runs on this machine. Confirms zero variance is a stable property of this card/driver, not noise.** | −0.051 (0.129) |
 
 ---
 
