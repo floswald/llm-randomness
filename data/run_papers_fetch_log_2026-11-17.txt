@@ -1,0 +1,65 @@
+OpenAlex Premium key: set (limit tied to key, not IP)
+scope '4': 145 journals | 212 models + 6 concepts | years 2020-2026
+workbook -> /Users/floswald/git/llm-randomness/data/llm_mentions_4.xlsx
+scope '4': 145 journals | 128 sources to fetch (17 done)
+  3/128  Econometrica: 690 papers
+  6/128  The Review of Economic Studies: 680 papers
+  9/128  Biometrika: 552 papers
+  12/128  International Economic Review: 492 papers
+  15/128  Journal of Economic Literature: 450 papers
+  18/128  Journal of International Economics: 727 papers
+  21/128  Journal of the American Statistical Association: 1560 papers
+  24/128  Quantitative Economics: 311 papers
+  27/128  Theoretical Economics: 360 papers
+  30/128  Strategic Entrepreneurship Journal: 304 papers
+  33/128  Administrative Science Quarterly: 369 papers
+  36/128  British Journal of Management: 694 papers
+  39/128  Journal of Financial Economics: 878 papers
+  42/128  Journal of Financial and Quantitative Analysis: 665 papers
+  45/128  Human Resource Management Journal: 422 papers
+  48/128  Industrial Relations A Journal of Economy and Society: 236 papers
+  51/128  Journal of World Business: 367 papers
+  54/128  MIS Quarterly: 526 papers
+  57/128  Journal of Management Information Systems: 309 papers
+  60/128  Journal of Product Innovation Management: 397 papers
+  63/128  Journal of Consumer Research: 465 papers
+  66/128  Journal of the Academy of Marketing Science: 510 papers
+  69/128  Journal of Retailing: 383 papers
+  72/128  Journal of Supply Chain Management: 207 papers
+  75/128  Operations Research: 1111 papers
+  78/128  Mathematical Programming: 961 papers
+  81/128  The Leadership Quarterly: 299 papers
+  84/128  Behavioral and Brain Sciences: 1999 papers
+  87/128  Journal of Experimental Psychology Applied: 448 papers
+  90/128  Journal of Personality and Social Psychology: 1426 papers
+  93/128  Psychological Bulletin: 470 papers
+  96/128  Personnel Psychology: 389 papers
+  99/128  Journal of Organizational Behavior: 676 papers
+  102/128  Public Administration Review: 1086 papers
+  105/128  Public Administration: 560 papers
+  108/128  Regional Studies: 1176 papers
+  111/128  Journal of Travel Research: 818 papers
+  114/128  American Journal of Political Science: 617 papers
+  117/128  American Sociological Review: 287 papers
+  120/128  International Studies Quarterly: 725 papers
+  123/128  Social Science & Medicine: 5837 papers
+  126/128  Strategic Management Journal: 836 papers
+  128/128  Long Range Planning: 377 papers
+workbook -> /Users/floswald/git/llm-randomness/data/llm_mentions_4.xlsx
+684 papers matched | false-positive filter dropped 5 of 1145 rows
+
+papers per year (the denominator):
+year
+2020    15545
+2021    15615
+2022    14573
+2023    13700
+2024    14185
+2025    14664
+2026    13610
+/Users/floswald/git/llm-randomness/scripts/run_papers.py:127: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  share = 100 * py.div(py.sum(0), axis=1)
+/Users/floswald/git/llm-randomness/scripts/run_papers.py:130: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  top = list(share.reindex(columns=recent).fillna(0).sum(1).sort_values(ascending=False).index[:TOP_N])
+/Users/floswald/git/llm-randomness/scripts/run_papers.py:133: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  mind.loc["Other"] = share.drop(index=top).sum(0)

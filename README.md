@@ -168,7 +168,7 @@ Reference system for the measurements below and throughout this README: **MacBoo
 
 | Part | Entry point | Figures in the paper | Needs |
 |---|---|---|---|
-| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | none (OpenAlex, free) |
+| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | free OpenAlex API key (see [API keys](#api-keys)) |
 | **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right | API key (DeepSeek/OpenAI GPT), or a working Gemma-4 install (local) |
 
 ### Part 1 — LLM mentions in the academic literature
@@ -317,7 +317,11 @@ The suite is offline and free by default (network/paid-API/MLX-marked tests are 
 
 ### API keys
 
-**Part 1 needs no key.** OpenAlex is free and open, and its daily API limits are sufficient for one full run (but maybe not more).
+**Part 1 needs a free OpenAlex API key.** OpenAlex is free and open, but as of late 2026 it requires a key to page past the first 200 results of any query (`cursor=` paging returns `401 Unauthorized` without one) — and most journals in scope have far more than 200 matching works over 2020-2026, so Part 1 silently truncates per-journal totals without a key. Get one in under a minute at [openalex.org/settings/api](https://openalex.org/settings/api) (no cost, no approval wait), then:
+
+```
+export OPENALEX_API_KEY=...
+```
 
 **Part 2 requires you to supply your own key, one per provider you run.** Set it as an environment variable — never paste a key into a script or notebook:
 
@@ -387,7 +391,8 @@ pip install -r requirements.txt   # mlx/mlx-vlm/huggingface_hub install automati
 # 3. sanity check -- offline, free, no GPU/API needed
 pytest tests/
 
-# 4. Part 1 -- LLM mentions (free, OpenAlex, no key)
+# 4. Part 1 -- LLM mentions (OpenAlex, free key required for paging -- see API keys)
+export OPENALEX_API_KEY=...
 python scripts/run_papers.py --scope 4
 
 # 5. Part 2 -- API providers (need your own keys, these bill your account --

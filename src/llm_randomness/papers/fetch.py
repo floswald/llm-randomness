@@ -275,13 +275,14 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
     try:
         for si, sid in enumerate(todo, 1):
             jname, tier, ft50, issn = sources[sid]
-            ytot = {}; cursor = "*"; npapers = 0
+            ytot = {}; cursor = "*"; npapers = 0; complete = True
             while cursor:
                 d = _get(WORKS_API + "?" + urllib.parse.urlencode(
                     {"filter": f"primary_location.source.id:{sid},from_publication_date:{start_date},to_publication_date:{end_date}",
                      "per-page": 200, "cursor": cursor,
                      "select": "id,title,abstract_inverted_index,publication_date", "mailto": MAILTO}))
                 if d is None:
+                    complete = False
                     break
                 for wk in d.get("results", []):
                     date = wk.get("publication_date") or ""
@@ -301,9 +302,12 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                 if not d.get("results"):
                     break
                 time.sleep(sleep)
-            for y, n in sorted(ytot.items()):
-                totals.append([sid, jname, tier, y, n])
-            done.add(sid)
+            if complete:
+                for y, n in sorted(ytot.items()):
+                    totals.append([sid, jname, tier, y, n])
+                done.add(sid)
+            else:
+                print(f"  WARN: {jname} fetch incomplete (repeated request failure), will retry next run")
             if si % 3 == 0 or si == len(todo):
                 save(); print(f"  {si}/{len(todo)}  {jname}: {npapers} papers")
     except QuotaBlocked as e:
