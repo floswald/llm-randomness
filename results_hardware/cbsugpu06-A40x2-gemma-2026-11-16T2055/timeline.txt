@@ -1,0 +1,16 @@
+2026-11-16T20:50:39Z submitted (held) jobid=37109 cluster=bioslurm (code: main @ b9a8d2b)
+2026-11-16T20:50:52Z START comment posted on PR #33 (https://github.com/floswald/llm-randomness/pull/33#issuecomment-6928947143); job released
+2026-11-16T20:50:59Z job=37109 START host=cbsugpu06.biohpc.cornell.edu steps='2 3 6' head=b9a8d2b CUDA_VISIBLE_DEVICES=0,1
+2026-11-16T20:50:59Z job=37109 step2 begin
+2026-11-16T21:02:58Z job=37109 step2 install rc=0
+2026-11-16T21:02:58Z job=37109 step2 torch index-install=2.11.0+cu128 after-requirements=2.11.0+cu128
+2026-11-16T21:03:04Z job=37109 step2 torchvision import OK
+2026-11-16T21:03:17Z job=37109 hardware.json written rc=0
+2026-11-16T21:03:17Z job=37109 step3 begin (pytest tests/ verbatim)
+2026-11-16T21:03:30Z job=37109 step3 pytest rc=0
+2026-11-16T21:03:30Z job=37109 step6 begin
+2026-11-17T03:15:48Z job=37109 step6 rc=0
+2026-11-17T03:15:48Z job=37109 step6 git status data/: ''
+2026-11-17T03:15:48Z job=37109 step6 manifest.json copied
+2026-11-17T03:15:48Z job=37109 END
+2026-11-17T03:17:30Z close-out: README written, committing run branch
