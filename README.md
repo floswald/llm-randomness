@@ -530,6 +530,44 @@ No data-pipeline error, no missing rows, no mismatched inputs. With the software
 | cbsugpu10 (RTX 6000 Ada, 49GB) | CUDA | −0.0718 (0, t=−0.264) — T=0 identical to A40 | −0.088 (0.100) |
 | cv-ai (RTX 3060 x2, re-run) | CUDA | **no estimate — all 20,000 T=0 outputs `neutral` again, byte-identical to two prior runs on this machine. Confirms zero variance is a stable property of this card/driver, not noise.** | −0.051 (0.129) |
 
+### Variance diagnostics and label instability across machines (`hardware_summary_tables.py`)
+
+Same three diagnostics as the R1 referee table (`overleaf/MS_submission/R1-comment8.tex`: SD(coef) across runs relative to mean within-run SE, firms-ever-flip-label, pairwise run agreement), computed per hardware machine instead of per model, plus the full `label_instability.py` breakdown (K, k, agreement) for each. Regenerate with:
+
+```
+python scripts/hardware_summary_tables.py
+```
+
+**SD(coef) across runs / mean within-run SE** — how big the across-run spread of the tone coefficient is relative to the precision a single run already reports. Interpretation: ratio $\ll 1$ means rerunning adds negligible uncertainty beyond standard sampling noise; ratio $\approx 1$ means LLM-output variation across runs is of the same order as the within-run SE a single run reports, so quoting just that one run's SE understates true uncertainty; ratio $\gg 1$ means the reported within-run SE is not a reliable guide to how much the coefficient actually moves on rerun, and quoting it alone would be misleading:
+
+| Machine | SD(coef)/mean SE, T=0 | SD(coef)/mean SE, T=1.5 |
+|---|---|---|
+| PTL11077 (M1 Pro) — reference | $<0.001$ | 0.183 |
+| PCPEM52119 (M4) | $<0.001$ | 0.247 |
+| il-lv39 (M4 Max) | $<0.001$ | 0.222 |
+| cbsugpu06 (A40) | $<0.001$ | 0.486 |
+| cv-ai (RTX 3060 x2) | — (no tone variance at T=0, see above) | 0.550 |
+| cbsugpu06 (A40 x2) | $<0.001$ | 0.486 |
+| cbsugpu10 (RTX 6000 Ada) | $<0.001$ | 0.424 |
+| cv-ai (RTX 3060 x2, re-run) | — (no tone variance at T=0, see above) | 0.550 |
+
+**Label instability** — K = firms that ever take more than one distinct label across the 200 runs (/100); k = mean per-run disagreement with that firm's own majority-vote label; agreement = mean pairwise run agreement, same metrics as [the label-instability counting exercise](#counting-exercise-label-instability-across-runs-label_instabilitypy) below, run per machine instead of per API model:
+
+| Machine | K (T=0) | k (T=0) | Agreement % (T=0) | K (T=1.5) | k (T=1.5) | Agreement % (T=1.5) |
+|---|---|---|---|---|---|---|
+| PTL11077 (M1 Pro) — reference | 0 | 0.0 | 100.0 | 25 | 1.69 | 97.8 |
+| PCPEM52119 (M4) | 0 | 0.0 | 100.0 | 31 | 0.99 | 98.3 |
+| il-lv39 (M4 Max) | 0 | 0.0 | 100.0 | 31 | 0.96 | 98.3 |
+| cbsugpu06 (A40) | 0 | 0.0 | 100.0 | 54 | 1.31 | 97.8 |
+| cv-ai (RTX 3060 x2) | 0 | 0.0 | 100.0 | 52 | 1.48 | 97.6 |
+| cbsugpu06 (A40 x2) | 0 | 0.0 | 100.0 | 54 | 1.31 | 97.8 |
+| cbsugpu10 (RTX 6000 Ada) | 0 | 0.0 | 100.0 | 58 | 1.47 | 97.7 |
+| cv-ai (RTX 3060 x2, re-run) | 0 | 0.0 | 100.0 | 52 | 1.48 | 97.7 |
+
+At T=0 every machine is internally perfectly stable (K=0, 100% agreement) — the point of this pair of tables is T=1.5: label churn scales with the SD(coef)/SE ratio across machines (CUDA cards both flip more labels and show a bigger coefficient spread than the MLX machines), consistent with the backend-level disagreement already shown in [the closest-comparison section](#the-closest-possible-comparison-reference-vs-pcpem52119-m4) above.
+
+Underlying CSVs: `data/crosscheck/hardware_variance_diagnostics.csv`, `data/crosscheck/hardware_label_instability.csv`.
+
 ---
 
 ## Cross-checking against the paper's data, and regenerating figures in a new palette
