@@ -8,19 +8,33 @@
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-% \documentclass[mnsc,dblanonrev]{informs4}
-\documentclass[mnsc,sglanonrev]{informs4}
-\usepackage{eqndefns-left} % For checking the display equation width and equation environment definitions %
+% Version toggle: flip this one line and recompile to switch between the
+% two submission versions from the same source, no duplication of text.
+%   \arxivfalse -> Management Science version (informs4 class, no appendix)
+%   \arxivtrue  -> arXiv version (plain article class, appendix included)
+\newif\ifarxiv
+\arxivfalse
+
+\ifarxiv
+  \documentclass[11pt]{article}
+\else
+  % \documentclass[mnsc,dblanonrev]{informs4}
+  \documentclass[mnsc,sglanonrev]{informs4}
+  \usepackage{eqndefns-left} % For checking the display equation width and equation environment definitions %
+\fi
+
 \RequirePackage{tgtermes}
 \RequirePackage{newtxtext}
 \RequirePackage{newtxmath}
 \RequirePackage{bm}
 \RequirePackage{endnotes}
 
-%\OneAndAHalfSpacedXI
-\OneAndAHalfSpacedXII % Current default line spacing
-%%\DoubleSpacedXI
-%%\DoubleSpacedXII
+\ifarxiv\else
+  %\OneAndAHalfSpacedXI
+  \OneAndAHalfSpacedXII % Current default line spacing
+  %%\DoubleSpacedXI
+  %%\DoubleSpacedXII
+\fi
 
 % Optional LaTeX Packages
 \usepackage{amsmath}
@@ -38,14 +52,6 @@
 
 \usepackage{etoolbox}
 \usepackage{setspace}
-\usepackage{enumitem}
-
-% Appendix toggle: flip this one line and recompile to switch between the
-% two submission versions from the same source, no duplication of text.
-%   \arxivfalse -> Management Science version (no appendix)
-%   \arxivtrue  -> arXiv version (appendix included)
-\newif\ifarxiv
-\arxivfalse
 
 % Private macros here (check that there is no clash with the style)
 \definecolor{sciblue}{RGB}{0,84,147}
@@ -58,8 +64,6 @@ citecolor=blue,
 linkcolor=blue,
 urlcolor=blue}
 
-
-
 % Natbib setup for author-number style
 \usepackage{natbib}
  \bibpunct[, ]{(}{)}{,}{a}{}{,}%
@@ -69,19 +73,48 @@ urlcolor=blue}
  \def\newblock{\ }%
  \def\BIBand{and}%
 
-%% Setup of the equation numbering system. Outcomment only one.
-%% Preferred default is the first option.
-\EquationsNumberedThrough    % Default: (1), (2), ...
-%\EquationsNumberedBySection % (1.1), (1.2), ...
+\ifarxiv
+  % ---- Plain-article stand-ins for the INFORMS macros used in the body,
+  % so the paper itself does not need two versions of its text. ----
+  \usepackage[margin=1in]{geometry}
+  \newcommand{\RUNAUTHOR}[1]{}
+  \newcommand{\RUNTITLE}[1]{}
+  \newcommand{\TITLE}[1]{\title{#1}}
+  \newcommand{\savedabstract}{}
+  \newcommand{\ABSTRACT}[1]{\renewcommand{\savedabstract}{#1}}
+  \newcommand{\savedkeywords}{}
+  \newcommand{\KEYWORDS}[1]{\renewcommand{\savedkeywords}{#1}}
+  \newcommand{\ARTICLEAUTHORS}[1]{\author{#1}}
+  \newcommand{\AUTHOR}[1]{#1}
+  \newcommand{\AFF}[1]{\\[1pt]{\small #1}\\[10pt]}
+  \newcommand{\EMAIL}[1]{\href{mailto:#1}{\texttt{#1}}}
+  \let\informsmaketitle\maketitle
+  \renewcommand{\maketitle}{%
+    \informsmaketitle
+    \begin{abstract}
+    \savedabstract
+    \end{abstract}
+    \noindent\textbf{Keywords:} \savedkeywords\par\bigskip
+  }
+  \newcommand{\TABLE}[3]{\caption{#1}#2\par\smallskip\noindent{\footnotesize #3}}
+  \newcommand{\FIGURE}[3]{\centering#1\caption{#2}\par\smallskip\noindent{\footnotesize #3}}
+  \newenvironment{APPENDICES}{\appendix}{}
+  \newcommand{\ACKNOWLEDGMENT}[1]{\par\bigskip\noindent\textbf{Acknowledgments.} #1}
+\else
+  %% Setup of the equation numbering system. Outcomment only one.
+  %% Preferred default is the first option.
+  \EquationsNumberedThrough    % Default: (1), (2), ...
+  %\EquationsNumberedBySection % (1.1), (1.2), ...
 
-%% Setup of theorem styles. Outcomment only one.
-%% Preferred default is the first option.
-\TheoremsNumberedThrough     % Preferred (Theorem 1, Lemma 1, Theorem 2)
-%\TheoremsNumberedByChapter  % (Theorem 1.1, Lema 1.1, Theorem 1.2)
-\ECRepeatTheorems  %
-\MANUSCRIPTNO{}
+  %% Setup of theorem styles. Outcomment only one.
+  %% Preferred default is the first option.
+  \TheoremsNumberedThrough     % Preferred (Theorem 1, Lemma 1, Theorem 2)
+  %\TheoremsNumberedByChapter  % (Theorem 1.1, Lema 1.1, Theorem 1.2)
+  \ECRepeatTheorems  %
+  \MANUSCRIPTNO{}
 
-\def\ABSfont{\fontsize{10.8}{16}\selectfont}
+  \def\ABSfont{\fontsize{10.8}{16}\selectfont}
+\fi
 %%%%%%%%%%%%%%%%
 \begin{document}
 %%%%%%%%%%%%%%%%
@@ -100,25 +133,24 @@ urlcolor=blue}
 % NOTE: Authors with same affiliation, if the order of authors allows,
 %   should be entered in ONE field, separated by a comma.
 %   \EMAIL field can be repeated if more than one author
-% \ARTICLEAUTHORS{%
-% \AUTHOR{Guillaume Coqueret}
-% \AFF{EMLYON Business School, France, \EMAIL{coqueret@em-lyon.com}. Coqueret is affiliated with \href{https://cascad.tech/}{Cascad}, a nonprofit certification agency that verifies the reproducibility of research articles in economics and management.}
-
-% \AUTHOR{Joan Llull}
-% \AFF{Institute for Economic Analysis (IAE-CSIC), and Barcelona School of Economics, Spain, \EMAIL{joan.llull@iae.csic.es}. Llull is the \href{https://www.econometricsociety.org/publications/es-data-editor-website}{Data Editor of the Econometric Society}.}
-
-% \AUTHOR{Florian Oswald}
-% \AFF{University of Turin and Collegio Carlo Alberto, Italy, \EMAIL{florian.oswald@unito.it}. Oswald is the \href{https://jpedataeditor.github.io/policy}{Data Editor of the Journal of Political Economy}.}
-
-% \AUTHOR{Christophe P\'erignon}
-% \AFF{HEC Paris, France, \EMAIL{perignon@hec.fr}. P\'erignon is co-founder and Director of \href{https://cascad.tech/}{Cascad}.}
-
-% \AUTHOR{Christoph Scheuch}
-% \AFF{Humboldt University of Berlin, Germany, \EMAIL{christoph.scheuch@hu-berlin.de}. Scheuch is the \href{https://sfs.org/rfs-data-editors/}{Data Editor of the Review of Financial Studies} and is affiliated with \href{https://cascad.tech/}{Cascad}.}
-
-% \AUTHOR{Lars Vilhuber}
-% \AFF{Cornell University, United States, \EMAIL{lars.vilhuber@cornell.edu}. Vilhuber is the \href{https://aeadataeditor.github.io/}{Data Editor of the American Economic Association}.}
-% }
+% Shown only in the arXiv version -- the Management Science submission
+% stays anonymized (sglanonrev), so this block is skipped when \arxivfalse.
+\ifarxiv
+\ARTICLEAUTHORS{%
+\AUTHOR{Guillaume Coqueret}%
+\AFF{EMLYON Business School, France, \EMAIL{coqueret@em-lyon.com}. Coqueret is affiliated with \href{https://cascad.tech/}{Cascad}, a nonprofit certification agency that verifies the reproducibility of research articles in economics and management.}%
+\AUTHOR{Joan Llull}%
+\AFF{Institute for Economic Analysis (IAE-CSIC), and Barcelona School of Economics, Spain, \EMAIL{joan.llull@iae.csic.es}. Llull is the \href{https://www.econometricsociety.org/publications/es-data-editor-website}{Data Editor of the Econometric Society}.}%
+\AUTHOR{Florian Oswald}%
+\AFF{University of Turin and Collegio Carlo Alberto, Italy, \EMAIL{florian.oswald@unito.it}. Oswald is the \href{https://jpedataeditor.github.io/policy}{Data Editor of the Journal of Political Economy}.}%
+\AUTHOR{Christophe P\'erignon}%
+\AFF{HEC Paris, France, \EMAIL{perignon@hec.fr}. P\'erignon is co-founder and Director of \href{https://cascad.tech/}{Cascad}.}%
+\AUTHOR{Christoph Scheuch}%
+\AFF{Humboldt University of Berlin, Germany, \EMAIL{christoph.scheuch@hu-berlin.de}. Scheuch is the \href{https://sfs.org/rfs-data-editors/}{Data Editor of the Review of Financial Studies} and is affiliated with \href{https://cascad.tech/}{Cascad}.}%
+\AUTHOR{Lars Vilhuber}%
+\AFF{Cornell University, United States, \EMAIL{lars.vilhuber@cornell.edu}. Vilhuber is the \href{https://aeadataeditor.github.io/}{Data Editor of the American Economic Association}.}
+}
+\fi
 % end of the block
 
 
@@ -637,7 +669,11 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 % CASE 1: BiBTeX used to constantly update the references
 %   (while the paper is being written).
 
+\ifarxiv
+\bibliographystyle{plainnat}
+\else
 \bibliographystyle{informs2014}
+\fi
 \bibliography{bib}
 
 % CASE 2: BiBTeX used to generate mypaper.bbl (to be further fine tuned)
