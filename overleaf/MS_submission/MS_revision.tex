@@ -29,6 +29,11 @@
 \RequirePackage{bm}
 \RequirePackage{endnotes}
 
+% newtxtext resets the sans default (version-dependent); informs4 wants
+% Helvetica/Nimbus Sans (phv) for headings -- re-assert it so rendering is
+% identical regardless of which newtx version compiles this.
+\ifarxiv\else\renewcommand{\sfdefault}{phv}\fi
+
 \ifarxiv\else
   %\OneAndAHalfSpacedXI
   \OneAndAHalfSpacedXII % Current default line spacing
@@ -77,6 +82,7 @@ urlcolor=blue}
   % ---- Plain-article stand-ins for the INFORMS macros used in the body,
   % so the paper itself does not need two versions of its text. ----
   \usepackage[margin=1in]{geometry}
+  \usepackage[misc]{ifsym} % for \Letter
   \newcommand{\RUNAUTHOR}[1]{}
   \newcommand{\RUNTITLE}[1]{}
   \newcommand{\TITLE}[1]{\title{#1}}
@@ -86,8 +92,8 @@ urlcolor=blue}
   \newcommand{\KEYWORDS}[1]{\renewcommand{\savedkeywords}{#1}}
   \newcommand{\ARTICLEAUTHORS}[1]{\author{#1}}
   \newcommand{\AUTHOR}[1]{#1}
-  \newcommand{\AFF}[1]{\\[1pt]{\small #1}\\[10pt]}
-  \newcommand{\EMAIL}[1]{\href{mailto:#1}{\texttt{#1}}}
+  \newcommand{\AFF}[1]{\thanks{#1}}
+  \newcommand{\EMAIL}[1]{\Letter\ #1}
   \let\informsmaketitle\maketitle
   \renewcommand{\maketitle}{%
     \informsmaketitle
@@ -138,15 +144,20 @@ urlcolor=blue}
 \ifarxiv
 \ARTICLEAUTHORS{%
 \AUTHOR{Guillaume Coqueret}%
-\AFF{EMLYON Business School, France, \EMAIL{coqueret@em-lyon.com}. Coqueret is affiliated with \href{https://cascad.tech/}{Cascad}, a nonprofit certification agency that verifies the reproducibility of research articles in economics and management.}%
+\AFF{EMLYON Business School, France, \EMAIL{coqueret@em-lyon.com}. Coqueret is affiliated with \href{https://cascad.tech/}{Cascad}, a nonprofit certification agency that verifies the reproducibility of research articles in economics and management.}
+\and
 \AUTHOR{Joan Llull}%
-\AFF{Institute for Economic Analysis (IAE-CSIC), and Barcelona School of Economics, Spain, \EMAIL{joan.llull@iae.csic.es}. Llull is the \href{https://www.econometricsociety.org/publications/es-data-editor-website}{Data Editor of the Econometric Society}.}%
+\AFF{Institute for Economic Analysis (IAE-CSIC), and Barcelona School of Economics, Spain, \EMAIL{joan.llull@iae.csic.es}. Llull is the \href{https://www.econometricsociety.org/publications/es-data-editor-website}{Data Editor of the Econometric Society}.}
+\and
 \AUTHOR{Florian Oswald}%
-\AFF{University of Turin and Collegio Carlo Alberto, Italy, \EMAIL{florian.oswald@unito.it}. Oswald is the \href{https://jpedataeditor.github.io/policy}{Data Editor of the Journal of Political Economy}.}%
+\AFF{University of Turin and Collegio Carlo Alberto, Italy, \EMAIL{florian.oswald@unito.it}. Oswald is the \href{https://jpedataeditor.github.io}{Data Editor of the Journal of Political Economy}.}
+\and
 \AUTHOR{Christophe P\'erignon}%
-\AFF{HEC Paris, France, \EMAIL{perignon@hec.fr}. P\'erignon is co-founder and Director of \href{https://cascad.tech/}{Cascad}.}%
+\AFF{HEC Paris, France, \EMAIL{perignon@hec.fr}. P\'erignon is co-founder and Director of \href{https://cascad.tech/}{Cascad}.}
+\and
 \AUTHOR{Christoph Scheuch}%
-\AFF{Humboldt University of Berlin, Germany, \EMAIL{christoph.scheuch@hu-berlin.de}. Scheuch is the \href{https://sfs.org/rfs-data-editors/}{Data Editor of the Review of Financial Studies} and is affiliated with \href{https://cascad.tech/}{Cascad}.}%
+\AFF{Humboldt University of Berlin, Germany, \EMAIL{christoph.scheuch@hu-berlin.de}. Scheuch is the \href{https://sfs.org/rfs-data-editors/}{Data Editor of the Review of Financial Studies} and is affiliated with \href{https://cascad.tech/}{Cascad}.}
+\and
 \AUTHOR{Lars Vilhuber}%
 \AFF{Cornell University, United States, \EMAIL{lars.vilhuber@cornell.edu}. Vilhuber is the \href{https://aeadataeditor.github.io/}{Data Editor of the American Economic Association}.}
 }
@@ -674,6 +685,9 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 \else
 \bibliographystyle{informs2014}
 \fi
+
+\newpage
+
 \bibliography{bib}
 
 % CASE 2: BiBTeX used to generate mypaper.bbl (to be further fine tuned)
