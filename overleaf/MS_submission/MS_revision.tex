@@ -40,12 +40,12 @@
 \usepackage{setspace}
 \usepackage{enumitem}
 
-% Appendix toggle: default is MS (no appendix). The arXiv driver file
-% (arxiv_version.tex) sets \arxivtrue before \input-ing this file, so the
-% appendix is included there without duplicating any source text.
-\makeatletter
-\@ifundefined{ifarxiv}{\newif\ifarxiv\arxivfalse}{}
-\makeatother
+% Appendix toggle: flip this one line and recompile to switch between the
+% two submission versions from the same source, no duplication of text.
+%   \arxivfalse -> Management Science version (no appendix)
+%   \arxivtrue  -> arXiv version (appendix included)
+\newif\ifarxiv
+\arxivfalse
 
 % Private macros here (check that there is no clash with the style)
 \definecolor{sciblue}{RGB}{0,84,147}
