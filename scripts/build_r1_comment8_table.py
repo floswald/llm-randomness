@@ -119,6 +119,8 @@ def build_table(var: pd.DataFrame, lab: pd.DataFrame, distinct: pd.DataFrame) ->
 % Referee comment #8 (R1), gh issue #10 (subs #11-#13).
 \begin{{table}}[h]
 \centering
+\caption{{Variance and label-instability diagnostics across repeated runs, by model.}}
+\label{{tab:r1comment8}}
 \small
 \begin{{tabular}}{{lcccccc}}
 \toprule

@@ -1,0 +1,5 @@
+% arXiv driver: compiles MS_revision.tex with the appendix included.
+% Does not duplicate any body text -- it only flips the \ifarxiv toggle
+% defined in MS_revision.tex before \input-ing it.
+\newif\ifarxiv\arxivtrue
+\input{MS_revision.tex}

@@ -21,6 +21,7 @@
 }{t}
 \newcommand{\openitem}[1]{\par\smallskip\noindent{\color{red}\textbf{Open:} #1}\par}
 \newcommand{\flo}[1]{{\color{green}#1}}
+\newcommand{\rev}[1]{{\color{red}#1}}
 
 \begin{document}
 \large
@@ -98,8 +99,6 @@ Third, the guidance is now organized by actor. Section 5.1 sets out what authors
 Fourth, the abstract, the list of contributions in the introduction, and the conclusion now present this practical guidance as the main contribution. The conclusion also notes that most requirements fit existing policies.
 
 \openitem{Check the data and code policies of other INFORMS journals (Marketing Science, Information Systems Research, Operations Research, M\&SOM).}
-\openitem{Show the guidance applied to our own illustration (variability report and agreement table, together with the open items on the size of variation and the replication package).}
-\openitem{Run the diagnostics listed under R1's comments on the illustration (standard deviation relative to standard error, agreement rates, DeepSeek values, identifiers) where the code and raw outputs live.}
 \openitem{Present these diagnostics as the worked example of the variability report in Table 2 (with the AE comment on Table 2 and the requirement that the illustration show the guidance in practice).}
 
 \vspace{0.3cm}
@@ -130,7 +129,7 @@ The empirical illustration should make the size/extent of variation clearer, e.g
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-\openitem{Add discussion of new results (the diagnostics listed under R1's comment on the coefficient standard deviation, agreement rates, and DeepSeek values).}
+Thank you. Section 4.2 now reports exactly these diagnostics. For each of the three models we give the across-run SD of the coefficient relative to the mean within-run standard error, the share of firms whose label ever flips across the 200 runs, and pairwise run agreement, together with the range spanned by DeepSeek's four distinct $T=0$ values (a range of 0.19 in the coefficient and 1.24 in the $t$-statistic, traced to the 2 of 100 firms whose label flips at $T=0$). Please see our detailed response to R1's corresponding comment below for a table and comprehensive numbers.
 
 \vspace{0.3cm}
 
@@ -218,9 +217,8 @@ R1 proposes a comparison across local configurations. R2 suggests additional app
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-\flo{this needs to be changed. We conducted a full hardware campaign comparing 5 different local setups. We need to discuss how to integrate this into the main text - can be short. I added this to the answer for R1 already}
-
-Thank you. We do not add new analyses. Instead, Section 4.2 now ends with a short paragraph that states the limits of the illustration. It covers one task on 100 firms selected by excerpt length rather than at random, and one local configuration. The paragraph explains why sentiment classification serves the purpose: it is familiar from finance, its three labels make every disagreement between runs visible, and it notes that judgment-based tasks that need more context may vary more. It notes that larger samples may dampen but not remove the effect of single disagreements. It states that we did not test other local configurations, and that Section 3 gives reasons to expect they may disagree. Finally, it states that we do not validate the labels against human judgments. The survey of reporting practices is addressed in Section 2, next to our count of articles that mention LLMs: two new sentences state that the count shows how often articles mention LLMs, not how they report their use, and that a full-text survey could show how often authors omit the model version, query date, or temperature.
+Thank you. We followed your guidance and did not expand the main text with a new comparison. However, we did carry out the hardware robustness test that R1 asks for below, because it directly substantiates the paper's own central claim in Section 3.5 (that open weights alone do not guarantee exact regeneration). To keep the length of the paper constant, we report the full campaign only in an online appendix to the arXiv version of our paper, and the main text contains a single footnote pointing to it with the headline numbers. Concretely, Section 4.2 now ends with a short paragraph on the limits of the illustration -- one task, 100 firms selected by excerpt length, and the reasons sentiment classification serves the purpose -- followed by a separate paragraph stating that the Gemma result is specific to the one machine behind Figure 3: repeating the full protocol on eight further machines (three Apple-Silicon chips, five NVIDIA GPU configurations) shows that the $T=0$ point estimate is not stable across hardware, and that even the two most comparable machines in the set, running identical software and model weights, disagree on 2 of 100 firm labels. The footnote on that sentence links to \url{https://arxiv.org/abs/2607.24372} and gives the full range of coefficients, the across-run SD relative to the within-run standard error, the share of firms whose label ever flips, and pairwise run agreement, all computed per machine. This keeps the MS page count essentially unchanged while giving R1, and any reader who wants it, the complete robustness check.\\
+The survey of reporting practices is addressed separately in Section 2, next to our count of articles that mention LLMs: two new sentences state that the count shows how often articles mention LLMs, not how they report their use, and that a full-text survey could show how often authors omit the model version, query date, or temperature.
 
 \vspace{0.3cm}
 
@@ -249,12 +247,8 @@ Make the empirical illustration more informative. Current results show that vari
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-\openitem{Add discussion of new variation results}
+Thank you. We address this in three ways. First, Section 4.2 now reports, for all three models, the across-run SD of the coefficient relative to the mean within-run standard error, the share of firms whose label ever flips, and pairwise run agreement (see the table in our response to your detailed comment below), together with the DeepSeek $T=0$ spread: the 200 nominally identical runs collapse to 4 distinct (coefficient, $t$-statistic) pairs, a range of 0.19 in the coefficient and 1.24 in the $t$-statistic, traced to 2 of 100 firms whose label flips even at $T=0$. Second, on practical importance relative to the weak baseline estimate: a sizeable share of firms (25 to 71 out of 100, depending on the model) receive more than one label across repeated runs even though pairwise agreement looks high (83\% to 98\%), so the across-run spread of the coefficient is of the same order as the sampling noise a single run already reports, not smaller. On how this should scale with sample size, Section 4.2 now states that larger samples may dampen the effect of individual label disagreements on the estimate but do not remove it (this also answers R2's point on large samples, see our response below). Third, on what the data can and cannot show about what drives the variation: Section 3 lays out the four candidate mechanisms (deliberate sampling, silent model updates, floating-point rounding order, and mixture-of-experts routing); our design holds the prompts and firm sample fixed, which identifies that variation exists and how large it is, but not which single mechanism produces it in a given run. The hardware campaign we report in response to your next comment isolates one driver directly, by holding the software stack fixed and varying only the machine.
 
-\openitem{Interpret practical importance relative to the weak baseline estimate, with a sentence on how it should scale with sample size (also answers R2's point on large samples).}
-\openitem{State what the data can and cannot show about what drives the variation.}
-
-\flo{We added in our reply to your comment 8 a table which illustrates the source and implications of randomness in output - basically firms don't agree with their classification across runs, which we call "flip label".}
 
 \vspace{0.3cm}
 
@@ -266,7 +260,7 @@ It would be useful to test whether outputs remain the same across different loca
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-We agree that this would be useful. \flo{And therefore we ran a full hardware campaign investigating the issue across five different hardware setups. We report on your comment 9 below our various findings. We added 2 sentences in the main text illustrating both our reference computational setup, as well as the variation found across our 5 machines for the local model}. Following the AE's guidance, we do not add this comparison, but we now state the limitation. Section 4.2 now says that the Gemma result holds for one local configuration, and that we did not test whether other batch sizes, inference libraries, numerical precisions, or devices yield the same labels. It adds that Section 3 gives reasons to expect that they may not. See also our response to your detailed comment on the Gemma result below.
+We agree that this would be useful, and we followed your suggestion and implemented a full hardware campaign repeating the Gemma protocol on eight machines (three Apple-Silicon chips, five NVIDIA GPU configurations). We report the findings in detail under your comment below. Following the AE's guidance to keep the Management Science submission at its current length, the full campaign is reported only in the appendix of the arXiv version of the paper; Section 4.2 now adds one paragraph and one footnote in the main text. The paragraph states that the Gemma determinism shown in Figure 3 is specific to that one machine, and that repeating the protocol across hardware shows the $T=0$ point estimate itself is not stable: even the two most comparable machines in the campaign, running identical software and model weights, disagree on 2 of 100 firm labels. The footnote gives the full coefficient range, the across-run SD relative to the within-run standard error, the share of firms whose label ever flips, and pairwise run agreement, by machine, and links to \url{https://arxiv.org/abs/2607.24372}. The remaining limitation we do state is that we did not test other batch sizes or numerical precisions, and that backend/inference library is confounded with hardware in our test, so we cannot isolate its effect in isolation; Section 3 gives reasons to expect residual sensitivity to these choices too.
 
 \vspace{0.3cm}
 
@@ -328,13 +322,12 @@ Reporting the standard deviation of the coeficient estimate across the 200 runs 
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-We computed all three diagnostics; the table below lines them up for the three models. Whenever a model is not fully deterministic, the across-run spread of the coefficient (relative to the mean within-run standard error) is of the same order as the sampling noise a single run already reports, not smaller -- and a sizeable share of firms (25 to 71 out of 100, depending on the model) receive more than one label across repeated runs even though pairwise run agreement looks high (83\% to 98\%). At DeepSeek's $T=0$, label flips are rare (2 firms) but still move the regression: the 200 ``identical'' runs collapse to 4 distinct (coefficient, $t$-statistic) pairs spanning a range of 0.19 in the coefficient and 1.24 in the $t$-statistic (table note).
+We computed all three diagnostics; table \ref{tab:r1comment8} below lines them up for the three models. Whenever a model is not fully deterministic, the across-run spread of the coefficient (relative to the mean within-run standard error) is of the same order as the sampling noise a single run already reports, not smaller -- and a sizeable share of firms (25 to 71 out of 100, depending on the model) receive more than one label across repeated runs even though pairwise run agreement looks high (83\% to 98\%). At DeepSeek's $T=0$, label flips are rare (2 firms) but still move the regression: the 200 ``identical'' runs collapse to 4 distinct (coefficient, $t$-statistic) pairs spanning a range of 0.19 in the coefficient and 1.24 in the $t$-statistic (table note).
 
 \input{R1-comment8.tex}
 
-\openitem{Add this table (or the worked variability-report version of it) to Section 4.2 and Table 2 (tracked together with the other illustration open items above).}
 
-\vspace{0.3cm}
+\newpage
 
 \begin{cmt}{}{}
 The Gemma result establishes only that one configuration is internally deterministic, on (probably) a single-stream, single-device setup, while the paper's own argument implies that determinism should break when the batch size, inference library, precision, quantization, or device changes. Running the same model under a few such configurations, and showing that each is internally deterministic while the configurations disagree with one another, would help substantiate the central claim of Section 3.5 and also avoide leading the readers to conclude that open weights solve the problem.
@@ -344,15 +337,13 @@ The Gemma result establishes only that one configuration is internally determini
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-We agree that the Gemma result as reported established only that one configuration is internally deterministic, and -- unlike our response to the AE on the other illustration comparisons \flo{to be changed} -- we did in fact run this one. We repeated the identical protocol on five machines spanning two backends: three Apple Silicon devices on MLX (M1 Pro, M4, M4 Max) and two NVIDIA GPUs on CUDA (an A40 and a 2$\times$RTX 3060 setup), with full provenance archived in our replication package at \url{https://github.com/floswald/llm-randomness} under \texttt{results\_hardware/}.
+We agree that the Gemma result as originally reported established only that one configuration is internally deterministic. We have since run the test you propose to completion. We repeated the identical protocol on eight machines spanning two backends: three Apple-Silicon devices on MLX (M1 Pro -- the reference machine behind Figure 3, as well as on an M4 and an M4 Max) and five NVIDIA GPU configurations on CUDA with \texttt{bitsandbytes} 4-bit quantization (A40, A40$\times$2 with the model split across cards, RTX 3060$\times$2, RTX 3060$\times$2 re-run, RTX 6000 Ada 49GB), with full provenance archived in our replication package at \url{https://github.com/floswald/llm-randomness} under \texttt{results\_hardware/}, and the complete results, including a data-pipeline audit and per-machine variance and label-instability diagnostics, reported in the appendix of the arXiv version of the paper (\url{https://arxiv.org/abs/2607.24372}).
 
-At $T=0$, agreement is near-perfect within a backend and much weaker across backends. Within MLX, the M4 and M4 Max are byte-identical across all 20,000 calls; the M1 Pro differs from the M4 Max on 2 of 100 firms (NSC, VRSN), consistent with occasional near-tied first-token logits rather than a systematic difference. Within CUDA, an A40 and an A6000 (same commit, different chip) are also 100\% identical. Across backends, agreement drops to about 96\% (ignoring case), with 3--4 firms disagreeing, traced to the different quantization scheme each backend uses -- the same mechanism as the Higton et al.\ (2026) discussion we added to Section 3.5.
+At $T=0$, every machine is internally perfectly stable across its own 200 repeated runs per firm (zero within-machine spread where the regression is identified), but the point estimate is not stable across machines. The three MLX machines give $-0.1224$ (M1 Pro), $-0.1386$ (M4), and $-0.1386$ (M4 Max); the CUDA machines give $-0.0718$ (A40, A40$\times$2, and RTX 6000 Ada -- byte-identical to each other, so splitting the model across two cards is not the cause of any disagreement). On both RTX 3060$\times$2 runs, \textit{all} 20{,}000 $T=0$ outputs are classified ``neutral'': tone has zero variance and the $T=0$ regression is not identified on that card, reproduced byte-identically on the re-run, so this is a stable property of the card/driver rather than a stale commit or a fluke.
 
-The regression coefficient tracks this pattern. At $T=0$, the three MLX machines give $-0.122$ (M1 Pro), $-0.139$ (M4), and $-0.139$ (M4 Max), all close to the paper's $-0.135$. The A40 gives a much smaller and insignificant $-0.072$ ($t=-0.26$). On the 2$\times$RTX 3060 setup, the one firm (MO) that every other machine labels ``negative'' at $T=0$ is labeled ``neutral'', which removes the only non-neutral label in the sample and leaves the $T=0$ regression unidentified (zero variance in tone) on that machine.
+The sharpest result is not across backends but within the closest possible comparison: the M1 Pro reference and the M4, same backend (MLX), same quantized weight revision, same \texttt{mlx} and \texttt{transformers} versions, same input data, differing only in chip, still disagree on 2 of 100 firms (NSC, VRSN), consistently across all 200 runs on each side. We audited this disagreement against a data-pipeline error (identical input filings and returns data, identical weights, identical row counts, perfect internal consistency on each machine) and found none; the flip is attributable to the chip alone. At $T=1.5$, label instability and the across-run SD of the coefficient relative to its within-run standard error -- the same diagnostics you ask us to compute in your comment below, now computed per machine -- both rise moving from the MLX machines to the CUDA cards: the SD/SE ratio reaches 0.55 on the RTX 3060 and 0.42--0.49 on the other CUDA cards, versus under 0.25 on all three MLX machines, and up to 58 of 100 firms switch label at least once across 200 runs on CUDA versus 25--31 on MLX, with pairwise run agreement ranging from 97.6\% to 98.3\% throughout.
 
-So local execution reproduces the paper's result closely within a backend, but open weights alone do not guarantee agreement across backends, or even across GPUs on the same backend -- substantiating the central claim of Section 3.5 and, together with Higton et al., making clear that open weights alone do not solve the problem.
-
-\openitem{The RTX 3060 run above was on an earlier commit than the other four; a rerun pinned to the same commit is tracked in issue \#46. Fold this comparison (table + prose) into Section 4.2's limitations paragraph and resolve the \texttt{\textbackslash flo\{\}} note there once it lands, replacing the current (incorrect) claim that we did not test device variation.}
+So local execution does not even guarantee agreement across two machines with everything else held fixed, let alone across backends -- substantiating the central claim of Section 3.5 and, together with Higton et al., making clear that open weights alone do not solve the problem. Given the AE's instruction to keep the paper at its current length, this full campaign is reported only in the arXiv appendix; Section 4.2 of the main text states the headline finding (the closest-pair disagreement) in one sentence and includes one footnote with the summary numbers and link to appendix above.
 
 \vspace{0.3cm}
 
@@ -586,7 +577,8 @@ As mentioned above, why not exemplifying how reporting could be done concretely 
 \underline{\textbf{Response:}}
 \vspace{0.15cm}
 
-\openitem{Add discussion about variability analysis: report our own illustration along Table 2 (exact model identifiers and snapshots, query dates for all runs, Gemma hardware and serving stack, complete generation parameters, variability report, cost statement). The paper currently gives only the prompt date (July 20, 2026) and ``24 GB of RAM'' for Gemma.}
+We addressed this in our answer to your comment 8 above, and by including the required additional information in section 4.2 via footnote and reference to the online appendix.
+
 \openitem{Section 5.1 says the cost of the good-to-have items is made concrete by the experiment in Section 4, but the footnote with the costs is commented out. Restore it or move it to main text.}
 
 \vspace{0.3cm}

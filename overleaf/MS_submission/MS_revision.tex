@@ -40,6 +40,13 @@
 \usepackage{setspace}
 \usepackage{enumitem}
 
+% Appendix toggle: default is MS (no appendix). The arXiv driver file
+% (arxiv_version.tex) sets \arxivtrue before \input-ing this file, so the
+% appendix is included there without duplicating any source text.
+\makeatletter
+\@ifundefined{ifarxiv}{\newif\ifarxiv\arxivfalse}{}
+\makeatother
+
 % Private macros here (check that there is no clash with the style)
 \definecolor{sciblue}{RGB}{0,84,147}
 
@@ -171,27 +178,27 @@ The third category is research assistance. Researchers use generative systems fo
 
 We focus on the first category because it has the most direct implications for research reproducibility. The central case is one in which model output becomes data. If a model determines a sentiment variable, identifies observations for inclusion, or measures an outcome, variation in its output can change the published result. Reproducibility therefore depends on the model and its serving environment as well as on the conventional data and code package.
 
-\rev{Researchers use an LLM in two ways. Through an \textit{application programming interface} (API), a program sends a request over the internet and a provider runs the model on its own servers. \textit{Open weights} are a model's published numerical parameters, which let anyone with sufficient hardware run the model locally. Closed-weight models are available only through their provider. Requests often include a \textit{system message}, a set of standing instructions sent alongside the prompt. The \textit{serving environment} is everything that executes the model: hardware, drivers, inference software, numerical precision, and the batching of requests.}
+\rev{Researchers use an LLM in two ways. Through an \textit{application programming interface} (API), a program sends a request over the internet and a provider runs the model on its own servers. \textit{Open weights} are a model's published numerical parameters, which let anyone with suitable hardware run the model locally. Closed-weight models are available only through their provider. Requests often include a \textit{system message}, a set of standing instructions sent alongside the user's prompt. The \textit{serving environment} is everything that executes the model: hardware, drivers, inference software, numerical precision, and the batching of requests.}
 
 %We believe the issue is urgent because the adoption of LLMs in empirical research has been rapid. Many papers that rely on model-generated variables are already at advanced stages of the publication process, and many have already been published. Reporting norms are easier to establish before ad hoc reporting practices become entrenched.
 
 \section{Where the randomness comes from}\label{sec:randomness}
 
-A language model produces text one token at a time. A token can be a word, part of a word, a number, or another unit used by the model. At each step, the model assigns a score\rev{, called a logit,} to every candidate token. These \rev{logits} are transformed into probabilities or used directly to select the next token. \flo{Given a certain \emph{context} (a set of preceding tokens), the model produces a probability distribution over potential next tokens -- in practice, a vector of length $|V|$, which stands for the size of the model's vocabulary $V$, i.e. all tokens known to the model.}
+A language model produces text one token at a time. A token can be a word, part of a word, a number, or another unit used by the model. At each step, the model assigns a \rev{so-called logit score} to every candidate token. These \rev{logits} are transformed into probabilities or used directly to select the next token. \rev{Given a certain \emph{context} (a set of preceding tokens), the model produces a probability distribution over potential next tokens -- in practice, a vector of length $|V|$, which stands for the size of the model's vocabulary $V$, i.e. all tokens known to the model.}
 
-Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined. LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{logit}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
+Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to token "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined. LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{probability}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
 
 This sequential structure matters. A small difference at one step can alter every later step because later \rev{logits} are conditional on the text already produced. Minor numerical variation can therefore lead to substantively different final answers.
 
 \subsection{Deliberate sampling}
 
-The most visible source of variation is deliberate sampling. Under sampling, the model draws the next token from \flo{the generated distribution over} \rev{$V$} rather than always choosing the token with the highest \rev{logit score}. This design makes conversational output more varied and natural. Randomness is enforced as follows. The logits of all tokens are converted into probabilities for the next token $x_i$ through the following expression:
+The most visible source of variation is deliberate sampling. Under sampling, the model draws the next token from \rev{the generated distribution over} \rev{$V$} rather than \rev{greedily} choosing the token with the highest \rev{logit score}. This design makes conversational output more varied and natural. \rev{The distribution over next tokens $x$ is generated} as follows\rev{, whereby where $z_i$ is the logit of token $i$, $|V|$ is the total number of possible tokens a model can choose from, and $T$ is the temperature:}
 \begin{equation}
 \label{eq:softmax}
 P(x_i \mid \text{context}) \;=\; \frac{\exp(z_i/T)}{\sum_{j=1}^{|V|} \exp(z_j/T)},
-\qquad T > 0,
+\qquad T > 0.
 \end{equation}
-where $z_i$ is the logit of token $i$, $|V|$ is the total number of possible tokens a model can choose from, and $T$ is the temperature. A high temperature flattens the distribution toward uniform, so that all tokens have similar probabilities of being chosen. A low temperature narrows it around the largest logit. In the limit, when the temperature is equal to zero (\textit{greedy decoding}), Equation \eqref{eq:softmax} is not defined and the model chooses the highest-scoring token at each step. In the case of a tie, the token with the smallest token index $j$ is usually chosen.%\endnote{In practice, temperature is rarely the only sampling parameter. It is typically combined with truncation rules that restrict the support of Equation \eqref{eq:softmax} before renormalizing: top-$k$ sampling retains only the $k$ highest-scoring tokens, while nucleus (top-$p$) sampling retains the smallest set of tokens whose cumulative probability exceeds $p$. Both discard the long tail of low-probability candidates, which is what keeps output coherent at higher temperatures; without them, the mass that a high $T$ shifts toward the uniform distribution is spread over a vocabulary of order $10^5$ tokens.}
+A high temperature flattens the distribution toward uniform, so that all tokens have similar probabilities of being chosen. A low temperature narrows it around the largest logit. In the limit, when the temperature is equal to zero (\textit{greedy decoding}), Equation \eqref{eq:softmax} is not defined and the model chooses the highest-scoring token at each step. In the case of a tie, the token with the smallest token index $j$ is usually chosen.%\endnote{In practice, temperature is rarely the only sampling parameter. It is typically combined with truncation rules that restrict the support of Equation \eqref{eq:softmax} before renormalizing: top-$k$ sampling retains only the $k$ highest-scoring tokens, while nucleus (top-$p$) sampling retains the smallest set of tokens whose cumulative probability exceeds $p$. Both discard the long tail of low-probability candidates, which is what keeps output coherent at higher temperatures; without them, the mass that a high $T$ shifts toward the uniform distribution is spread over a vocabulary of order $10^5$ tokens.}
 
 \rev{Greedy decoding removes the random draw, but not all variation, because the \rev{logits} themselves can differ between runs, as the next subsections explain. Moreover, $T=0$ does not always mean greedy decoding. Some inference software switches to the highest-scoring token \citep{vllm2026,mlxvlm2026}, other software rejects zero, so users substitute a small positive value that still samples \citep{tgi2026}, and provider APIs accept zero without saying which applies \citep{openai2026responses,deepseek2026api}.}
 
@@ -310,7 +317,7 @@ This first experiment shows that repeated classifications can produce very diffe
 {The figure displays the distribution of test statistics from the regressions defined in Equation \eqref{eq:sentiment} over the 200 runs. The two dashed vertical lines mark the \rev{critical values of a two-sided test at the 10\% level}.}
 \end{figure}
 
-Figure \ref{fig:deepseek} repeats exactly the same exercise but in four different settings. First, we consider two alternative models: DeepSeek V4-Pro and Gemma 4-26B-A4B. The first is open-weight, but so large it can only be accessed from the provider's API. The second is also open-weight and its reasonable size makes it possible to run locally on a computer with 24 GB of RAM. Moreover, we carried out our tests with several temperature values: zero (to assess randomness under deterministic sampling) and \rev{the API default of one} for DeepSeek (and 1.5 for Gemma).%\endnote{These temperature values are mostly arbitrary and the value for Gemma-4 has been found by users on \href{https://www.reddit.com/r/LocalLLaMA/comments/1sg8r4l/gemma_4_seems_to_work_best_with_high_temperature/}{Reddit} to increase performance, compared to unit temperature.}
+Figure \ref{fig:deepseek} repeats exactly the same exercise but in four different settings. First, we consider two alternative models: DeepSeek V4-Pro and Gemma 4-26B-A4B. The former is open-weight, but so large it can only be \rev{used via} the provider's API. The latter is also open-weight and its smaller size makes it possible to run locally on a computer with at least 24 GB of RAM. Moreover, we carried out our tests with several temperature values: zero (to assess randomness under deterministic sampling) and \rev{the API default of one} for DeepSeek (and 1.5 for Gemma).%\endnote{These temperature values are mostly arbitrary and the value for Gemma-4 has been found by users on \href{https://www.reddit.com/r/LocalLLaMA/comments/1sg8r4l/gemma_4_seems_to_work_best_with_high_temperature/}{Reddit} to increase performance, compared to unit temperature.}
 
 \begin{figure}
 \FIGURE
@@ -328,7 +335,9 @@ Figure \ref{fig:deepseek} repeats exactly the same exercise but in four differen
 
 The results exhibit markedly different degrees of dispersion. With unit temperature, the distribution of statistics based on DeepSeek-generated sentiment (left panel) is comparable to that obtained from OpenAI classifications in Figure \ref{fig:openai}. Under zero temperature, however, the distribution becomes much more concentrated but does not collapse to a single value. Instead, the estimates take only four distinct values (with one occurring only rarely). This residual variability arises because, among the 100 firms, two receive different sentiment classifications across repeated requests, yielding four possible combinations of outcomes. The result shows that setting $T=0$ removes deliberate sampling but, as explained in Section \ref{sec:randomness}, does not eliminate all sources of randomness in frontier models served through online APIs. By contrast, the distribution of statistics based on Gemma-4 deployed locally (right panel) is entirely concentrated at a single value under $T=0$. The residual variability disappears, indicating \rev{that this one local configuration is internally deterministic}.
 
-\rev{The illustration has limits. It covers one task on 100 firms selected by excerpt length rather than at random, and one local configuration. Sentiment classification serves the purpose because it is familiar from finance and has three labels that make every disagreement between runs visible. Judgment-based tasks that need more context may vary more. Larger samples may dampen the effect of single disagreements on estimates, but they do not remove them. We did not test whether other batch sizes, inference libraries, numerical precisions, or devices yield the same Gemma labels, and Section~\ref{sec:randomness} gives reasons to expect that they may not. Nor do we validate the labels against human judgments.}\flo{this needs updating. we did test devices, keeping batch and inference libs fixed. See package README.}
+\rev{This determinism is specific to the machine behind Figure \ref{fig:deepseek}. Repeating the full Gemma-4 protocol on eight further machines --- three Apple-Silicon chips and four NVIDIA GPU configurations --- shows that the $T{=}0$ point estimate itself is not stable across hardware: even the two most comparable machines in the set, running identical software and model weights, disagree on 2 of 100 firm labels.\footnote{Full results are reported in the appendix of the arXiv version of this paper (\url{https://arxiv.org/abs/2607.24372}). Across eight machines, the $T{=}0$ coefficient ranges from $-0.072$ to $-0.139$, and even the closest possible comparison --- two Apple-Silicon chips running identical software and model weights --- disagrees on 2 of 100 firm labels. At $T{=}1.5$, the across-run SD of the coefficient reaches up to 55\% of the within-run standard error on some machines (vs.\ under 25\% on others), up to 58 of 100 firms switch label at least once across 200 runs, and pairwise run agreement ranges from 97.6\% to 98.3\%.}}
+
+\rev{Our illustration has limits. It covers one task on 100 firms selected by excerpt length rather than at random, and one local configuration. Sentiment classification serves the purpose because it is familiar from finance and has three labels that make every disagreement between runs visible. Judgment-based tasks that need more context may vary more. Larger samples may dampen the effect of single disagreements on estimates, but they do not remove them. We did not test whether other batch sizes or numerical precisions yield the same Gemma labels, but Section~\ref{sec:randomness} gives reasons to expect that they may not; inference library is confounded with hardware in the test above, so we cannot isolate its effect either. We did not validate the labels against human judgments.}
 
 \section{Practical guidance for reproducible science}\label{sec:guidance}
 
@@ -435,7 +444,105 @@ We share the profession's excitement about the promise of LLMs for research and 
 \begin{APPENDICES}
 
 
-\begin{comment}
+\ifarxiv
+
+\section{Hardware Experiment}\label{sec:hardware}
+
+The Gemma results in Section \ref{sec:illustration} use pinned, open model weights executed locally, which removes provider-side updates and routing as sources of variation. This leaves one remaining channel that a proprietary API cannot isolate: the hardware and numerical backend performing the computation. We re-ran the full Gemma-4 protocol (same 100 firms, same filings, same prompts, same returns data, $T=0$ and $T=1.5$, 200 runs per firm per temperature) on eight machines spanning three Apple Silicon chips (M1 Pro, M4, M4 Max, all MLX backend) and four NVIDIA GPU configurations (A40, A40 $\times$2 with the model split across cards, RTX 3060 $\times$2, RTX 6000 Ada 49GB, all CUDA backend with \texttt{bitsandbytes} 4-bit quantization). The software environment is pinned to identical package versions across machines, documented in the replication package README and archived at \url{https://github.com/floswald/llm-randomness}; the only difference across machines is the chip and the corresponding backend. MLX is Apple's array framework for Apple Silicon's unified memory architecture; CUDA is NVIDIA's general-purpose GPU computing platform, here combined with \texttt{bitsandbytes} for 4-bit quantized inference. The two backends implement the same mathematical operations with different kernel code, rounding order, and quantization routines.
+
+Our metrics of interest are the ones from Section \ref{sec:illustration}: the sentiment-tone coefficient estimated at $T=0$ and the mean and standard deviation of that coefficient across 200 repeated runs at $T=1.5$. At $T=0$ the coefficient should be identical across runs on a given machine (Gemma's $T=0$ decoding is internally deterministic); any spread would indicate a failure of that determinism, while any disagreement \textit{across} machines isolates the effect of hardware alone.
+
+\begin{table}[h]
+\TABLE
+{Gemma-4 results on different hardware.\label{tab:hardware}}
+{\small
+\begin{tabular}{llcc}
+\toprule
+Hardware & Backend & $T{=}0$ coefficient (SD) & $T{=}1.5$ mean coefficient (SD) \\
+\midrule
+PTL11077 (M1 Pro) --- reference & MLX & $-0.1224$ (0) & $-0.1245$ (0.0261) \\
+PCPEM52119 (M4) & MLX & $-0.1386$ (0) & $-0.1335$ (0.0351) \\
+il-lv39 (M4 Max) & MLX & $-0.1386$ (0) & $-0.1361$ (0.0315) \\
+cbsugpu06 (A40) & CUDA & $-0.0718$ (0) & $-0.104$ (0.113) \\
+cv-ai (RTX 3060 $\times$2) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.0505$ (0.129) \\
+cbsugpu06 (A40 $\times$2, split) & CUDA & $-0.0718$ (0)$^{b}$ & $-0.104$ (0.113) \\
+cbsugpu10 (RTX 6000 Ada) & CUDA & $-0.0718$ (0) & $-0.088$ (0.100) \\
+cv-ai (RTX 3060 $\times$2, re-run) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.051$ (0.129) \\
+\bottomrule
+\end{tabular}}
+{\footnotesize $^{a}$No estimate: all 20,000 $T{=}0$ outputs on this card are classified \textit{neutral}, so tone has zero variance and the regression is not identified. Reproduced byte-identically on a re-run, so this is a stable property of the card/driver, and not a fluke. $^{b}$Byte-identical to the single-A40 run; splitting the model across two cards is not the cause of the RTX 3060's zero variance.}
+\end{table}
+
+Two findings stand out. First, at $T=0$ every machine returns a point estimate with zero within-machine spread (where identified), confirming that Gemma's deterministic decoding path is deterministic \textit{on a given machine}; the RTX 3060 is the exception, and it fails for a reason unrelated to randomness: its $T=0$ outputs collapse to a single label for every firm. Second, the $T=0$ point estimate itself is not stable \textit{across} machines: it ranges from $-0.0718$ (all CUDA cards) to $-0.1386$ (Apple M4 and M4 Max), with the reference M1 Pro in between at $-0.1224$. Backend (MLX versus CUDA/\texttt{bitsandbytes}) explains most of this split, but not all of it: the three MLX machines do not agree with each other either, and the closest possible comparison in the campaign -- the M1 Pro reference against the M4, same backend, same quantized weight revision, same \texttt{mlx} and \texttt{transformers} versions, same input data -- still disagrees on 2 of the 100 firms (NSC and VRSN), each flipping to the opposite label on the other machine, consistently across all 200 runs on each side. With software held fixed, two firms land on opposite sides of a near-tied next-token decision purely as a function of the chip. Before attributing the NSC/VRSN disagreement to hardware, we ruled out the mundane explanations: a missing row, a duplicated or mismatched input file, or a stale Yahoo returns pull. Table \ref{tab:audit} summarizes this check.
+
+\begin{table}[h]
+\TABLE
+{Audit of the reference (M1 Pro) vs.\ M4 disagreement.\label{tab:audit}}
+{\small
+\begin{tabular}{@{}L{0.32\textwidth}L{0.58\textwidth}@{}}
+\toprule
+Check & Result \\
+\midrule
+Input filings (NSC.txt, VRSN.txt) & Identical, single shared file --- not duplicated per run \\
+Yahoo returns data & Identical, single shared file --- not duplicated per run \\
+Model weights/revision & Identical (\texttt{6b06e97d84a3}) \\
+Firm count, $T{=}0$ row count & Identical: 100 firms, 20{,}000 rows each \\
+Internal consistency (200 runs/firm at $T{=}0$) & Perfect: each firm's output is 100\% stable across all 200 runs on a given machine \\
+Actual divergence & Exactly 2 firms, NSC and VRSN --- deterministic 100\%-consistent flip in opposite directions on each machine \\
+\bottomrule
+\end{tabular}}
+{}
+\end{table}
+
+Given that we can rule out data-pipeline errors, like missing data or other mismatched inputs, we conclude that with the software stack held essentially fixed, two firms still land on opposite sides of a near-tied next-token logit purely as a function of the chip they ran on.
+
+We then extended the same two diagnostics used for the main-text models in Section \ref{sec:illustration} --- the ratio of across-run SD of the coefficient to the mean within-run SE, and the label-instability counts $K$ (firms ever taking more than one label across the 200 runs), $k$ (mean per-run disagreement with each firm's own majority-vote label), and pairwise run agreement --- to all eight machines in the hardware campaign. Table \ref{tab:hardware-variance} reports the SD/SE ratio, and Table \ref{tab:hardware-label} reports label instability, both split by temperature.
+
+\begin{table}[h]
+\TABLE
+{SD(coef) across runs relative to mean within-run SE, by machine.\label{tab:hardware-variance}}
+{\small
+\begin{tabular}{lcc}
+\toprule
+Machine & SD(coef)/mean SE, $T{=}0$ & SD(coef)/mean SE, $T{=}1.5$ \\
+\midrule
+PTL11077 (M1 Pro) --- reference & $<0.001$ & 0.183 \\
+PCPEM52119 (M4) & $<0.001$ & 0.247 \\
+il-lv39 (M4 Max) & $<0.001$ & 0.222 \\
+cbsugpu06 (A40) & $<0.001$ & 0.486 \\
+cv-ai (RTX 3060 $\times$2) & ---$^{a}$ & 0.550 \\
+cbsugpu06 (A40 $\times$2) & $<0.001$ & 0.486 \\
+cbsugpu10 (RTX 6000 Ada) & $<0.001$ & 0.424 \\
+cv-ai (RTX 3060 $\times$2, re-run) & ---$^{a}$ & 0.550 \\
+\bottomrule
+\end{tabular}}
+{\footnotesize $^{a}$No tone variance at $T{=}0$ on this card (all outputs \textit{neutral}), so the ratio is undefined.}
+\end{table}
+
+\begin{table}[h]
+\TABLE
+{Label instability by machine: $K$ = firms ever taking more than one label across 200 runs (/100); $k$ = mean per-run disagreement with each firm's own majority-vote label; agreement = mean pairwise run agreement.\label{tab:hardware-label}}
+{\small
+\begin{tabular}{lcccccc}
+\toprule
+Machine & $K$ ($T{=}0$) & $k$ ($T{=}0$) & Agreement \% ($T{=}0$) & $K$ ($T{=}1.5$) & $k$ ($T{=}1.5$) & Agreement \% ($T{=}1.5$) \\
+\midrule
+PTL11077 (M1 Pro) --- reference & 0 & 0.0 & 100.0 & 25 & 1.69 & 97.8 \\
+PCPEM52119 (M4) & 0 & 0.0 & 100.0 & 31 & 0.99 & 98.3 \\
+il-lv39 (M4 Max) & 0 & 0.0 & 100.0 & 31 & 0.96 & 98.3 \\
+cbsugpu06 (A40) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
+cv-ai (RTX 3060 $\times$2) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.6 \\
+cbsugpu06 (A40 $\times$2) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
+cbsugpu10 (RTX 6000 Ada) & 0 & 0.0 & 100.0 & 58 & 1.47 & 97.7 \\
+cv-ai (RTX 3060 $\times$2, re-run) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.7 \\
+\bottomrule
+\end{tabular}}
+{}
+\end{table}
+
+At $T=0$ every machine is internally perfectly stable ($K=0$, 100\% agreement on every card, including the RTX 3060 once its degenerate all-\textit{neutral} output is taken as its own stable label). The informative column is $T=1.5$: label churn scales with the SD/SE ratio across machines, and both rise together moving from the three MLX (Apple Silicon) machines to the four CUDA cards. The two RTX 3060 runs, taken three days apart (PR \#47), are essentially identical to each other on every diagnostic, which rules out a one-off fluke and confirms that each card/driver combination produces a stable, reproducible --- but hardware-specific --- degree of output variability. Backend (MLX vs.\ CUDA/\texttt{bitsandbytes}) is therefore associated with how much a rerun moves the result, not only with the point estimate: the same software stack run on different chips does not just occasionally disagree, it disagrees at a rate that is itself a persistent property of the hardware.
+
+
     
 \section{List of models}\label{sec:model_list}
 
@@ -486,11 +593,11 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
   \item \textbf{Zhipu AI}: GLM-130B, ChatGLM, ChatGLM2, ChatGLM3, GLM-4, GLM-4.5, GLM-5, GLM-5.2, CogVLM.
 \end{itemize}
 \end{multicols}
-\end{comment}
+\fi
 
 \clearpage
 
-\begin{comment}
+\ifarxiv
     
 \section{Open versus closed models}\label{sec:open_closed}
 
@@ -518,7 +625,7 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 {LLM temperature timeline (mid-2024 to mid-2026).\label{fig:temperature}}
 {We chronologically represent the release of models from Anthropic, DeepSeek, Google and OpenAI. Each model is associated with a policy regarding temperature: whether it can be user-specified (green), or whether it is simply ignored (orange), or prohibited (red). When temperature can be set, the range columns provide the range of possible values. The information was gathered from the providers' websites directly (for 75\% of points), and, when not available, from API calls, or from Wikipedia.}
 \end{figure}
-\end{comment}
+\fi
 
 \end{APPENDICES}
 
