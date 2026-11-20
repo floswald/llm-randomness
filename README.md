@@ -1,49 +1,115 @@
 # Randomness in LLMs Replication Package
 
-
 This repository contains code and data for the paper [**Randomness in large language models: what researchers need to know (and report)**](https://arxiv.org/abs/2607.24372) by Guillaume Coqueret, Joan Llull, Florian Oswald, Christophe Pérignon, Christoph Scheuch and Lars Vilhuber.
 
-## Contents
-
-toc
+- [ ] Fill in an overview paragraph. 
 
 ## Data Availability Statement
 
-### Data Availability Summary
-
-All data used in this project are publicly available. We provide part of the required data in this repo, while other parts need to be downloaded from a dedicated Zenodo repository: https://zenodo.org/deposit/24198290 (DOI reserved: `10.5281/zenodo.24198290`; **draft, not yet published** — the deposit archives the exact Gemma MLX weights, a Yahoo Finance returns snapshot, and the full pre-extraction SEC EDGAR 10-K filings for the 100 firms used in this replication package, each otherwise only available by live download from a third party at replication time).
-
-
-### List of Data Sets
-
-1. Chartered ABS Academic Journal Guide 2024
-2. SEC 2025 annual filings of **S&P 500 firms**
-3. Yahoo Finance Returns 2025-01-01 to 2026-01-01
-4. Gemma LLM weights
-
-### Details for each data source
-
-#### Chartered ABS Academic Journal Guide 2024
-
-`data/journals.xlsx` combines the AJG (titles and ratings) with ISSNs resolved through OpenAlex and Financial Times 50 flags. The AJG is the copyright of the Chartered Association of Business Schools; consult its terms before redistributing the ratings. Bibliographic data are from OpenAlex, released under CC0.
-
-#### SEC 2025 annual filings of S&P 500 firms
-
-`item1_and_item1a_excerpts/` contains excerpts of Item 1 (Business) and Item 1A (Risk Factors) from the 2025 annual filings of **S&P 500 firms**, one plain-text file per firm, named by ticker symbol. To limit cost, the sample selects the firms with the **shortest excerpts by character count** — 100 firms here. The retrieval and extraction pipeline is `scripts/build_10k_corpus.py` (SEC EDGAR fetch, structured-metadata filing selection, then the Item 1A / Item 1 boundary-detection logic in `src/llm_randomness/filings/`) — see [10-K corpus reproduction](#10-k-corpus-reproduction-optional) below for the full pipeline and its determinism caveat. The exact filing set and retrieval date for the shipped 100-firm sample specifically were not separately archived; re-running the pipeline reproduces the method, not necessarily byte-identical filings, per that same caveat. The full pre-extraction 10-K filings for these 100 firms (from which the excerpts were derived) are archived on Zenodo (see [Data Availability Summary](#data-availability-summary)) — SEC EDGAR filings are US public domain.
-
-#### Yahoo Finance Returns 2025-01-01 to 2026-01-01
-
-`RETURN_PERIOD` in `src/llm_randomness/providers/*.py` is fetched live via `yfinance` on every run of the sentiment protocol, including every machine in the [hardware-reproducibility campaign](HARDWARE-GEMMA-REPORTING.md) — this data is **not shipped or frozen in this repo's own `data/` snapshot**, only the resulting regression summary is. This is a real archival gap, but **not a live-drift correctness problem**: `RETURN_PERIOD` is a closed calendar window that ended well before any run to date, not a trailing window that moves with the market, so a fetch today and a fetch next year should return the same historical prices for it, barring Yahoo retroactively revising adjusted-close data (rare, and small over the timescales here). The actual risk is **availability**, not correctness — Yahoo Finance's API has no permanence guarantee (endpoints and schemas change, access can be revoked), so a replicator years from now may not be able to fetch this window at all. As of #29/#40, `fetch_returns()` writes `yahoo_prices_raw.csv` and `yahoo_returns_annual.csv` into each run's results directory, so a future canonical run can capture the exact return series used; a snapshot from this reference machine's run is archived on Zenodo (see [Data Availability Summary](#data-availability-summary)).
-
-#### Gemma LLM weights
-
-`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit` at pinned revision `6b06e97d84a334c3ec934d61d4f5c80fb2b889d6` — the MLX 4-bit build used for Figure 3 (right), ~15GB, downloaded automatically via `huggingface_hub` on first run of `scripts/run_protocol_gemma.py` (see [Running Gemma locally](#running-gemma-locally)). Pinning the revision means every replicator who downloads it fresh from Hugging Face gets byte-identical weights, but it does not protect against the upstream repository itself (a third-party Unsloth upload, not Google's own) being renamed, gated, or taken down. The exact pinned snapshot is therefore also archived on Zenodo (see [Data Availability Summary](#data-availability-summary)) as a fallback. **Licensing:** these weights are distributed under Google's [Gemma Terms of Use](https://ai.google.dev/gemma/terms), not this package's own license — consult that license, not the Zenodo deposit's blanket metadata, before reuse.
+All data used in this project are publicly available. We provide part of the required data in this repo, while other parts need to be downloaded from a dedicated Zenodo repository: https://zenodo.org/deposit/24198290 (DOI reserved: `10.5281/zenodo.24198290`; **draft, not yet published**). We provide details below where each data set can be found. 
 
 ### Statement about Rights
 
-- [x] I certify that the author(s) of the manuscript have legitimate access to and permission to use the data used in this manuscript.
-- [x] I certify that the author(s) of the manuscript have documented permission to redistribute/publish the data contained within this replication package. 
+- We certify that the authors of the manuscript have legitimate access to and permission to use the data used in this manuscript.
+- We certify that the authors of the manuscript have documented permission to redistribute/publish the data contained within this replication package. 
 
+### Data license
+
+The data are distributed under a Creative Commons Attribution 4.0 (CC-BY 4.0) license. See LICENSE.txt for details.
+
+- [ ] Clarify whether we can actually use such a permissive license.
+
+### Details for each data source
+
+#### Academic Journal Guide
+
+The Chartered Association of Business Schools maintains a list of academic journals in business and management, the Academic Journal Guide (AJG). The 2024 edition covers 1,822 journals across 22 fields and grades each on a scale of 1, 2, 3, 4 and 4*, with 4* for journals of distinction. We use the AJG to select the journals for our analysis of LLM mentions in published articles (Part 1).
+
+- Data source: Chartered Association of Business Schools
+- URL: https://charteredabs.org/academic-journal-guide/academic-journal-guide-2024
+- Access: free, registration required
+- License: proprietary, all rights reserved
+- Download method: manual
+- Original data included: yes, as the columns `journal` and `ajg_rank` of `data/journals.xlsx`
+
+- [ ] Clarify whether we are allowed to redistribute this data because it says "all rights reserved".
+- [ ] Remove the `ft50` column and the scope option from the replication package because we don't use it anywhere. 
+
+#### OpenAlex
+
+OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. Each work record lists its authors, their affiliations, the publishing source, the publication date and the work's citation links. We use OpenAlex to resolve the ISSNs of the AJG journals and to fetch the titles and abstracts of the articles they published from 2020 to 2026.
+
+OpenAlex is a live database: records are added and corrected over time, so a new run will not return exactly the same set of articles. The log of the run behind the paper is `data/run_papers_fetch_log_2026-11-17.txt`.
+
+- Data source: OpenAlex API
+- URL: https://help.openalex.org/api/
+- Access: free; an API key (free registration) is required to page beyond 200 results per query
+- License: CC0
+- Download method: automatic
+- Original data included: yes. The ISSNs are the column `issn` of `data/journals.xlsx`; the matched articles are in `data/llm_mentions_4.xlsx`.
+
+#### S&P 500 Constituents
+
+The S&P 500 index comprises roughly 500 large US companies listed on US exchanges. We take the list of constituents from the Wikipedia article "List of S&P 500 companies", which reports each firm's ticker, name, GICS sector and sub-industry, headquarters, date added to the index, SEC Central Index Key (CIK) and founding year. The list defines the firm universe for the SEC filings below; the CIK links each firm to its filings on EDGAR.
+
+- Data source: Wikipedia
+- URL: https://en.wikipedia.org/wiki/List_of_S%26P_500_companies
+- Access: public
+- License: CC BY-SA 4.0
+- Download method: manual
+- Original data included: yes, `data/replication_10k_corpus/data/sp500_constituents.csv`
+
+#### SEC Annual Filings
+
+US public companies file an annual report on Form 10-K with the Securities and Exchange Commission (SEC), which publishes it on its EDGAR system. Item 1 (Business) describes the firm's operations; Item 1A (Risk Factors) lists the risks management considers material. We use the combined Item 1 and Item 1A text of 100 S&P 500 firms as the input documents for the sentiment protocol.
+
+- Data source: U.S. Securities and Exchange Commission, EDGAR
+- URL: https://www.sec.gov/edgar/search/ (filings); https://data.sec.gov/submissions/ (filing metadata)
+- Access: public, no registration
+- License: public domain
+- Download method: automatic
+- Original data included: partly. The package ships the excerpts used in the analysis; the full filings are on Zenodo.
+
+#### Yahoo Finance
+
+Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 return (1 January 2025 to 31 December 2025) from dividend- and split-adjusted closing prices and regress it on the LLM's sentiment scores.
+
+- Data source: Yahoo Finance, accessed through the Python package `yfinance`
+- URL: https://finance.yahoo.com/
+- Access: public, no registration
+- License: Yahoo terms of service; personal, non-commercial use
+- Download method: automatic
+- Original data included: yes. `data/crosscheck/returns_2025.csv` holds the returns used by the cross-check and figure scripts; the daily prices from the reference run are on Zenodo.
+
+- [ ] Just download the data once and put it into this repo. It makes no sense that the returns are fetched every time. 
+
+#### Gemma LLM Weights
+
+Gemma 4 is an open-weight LLM family released by Google. We run the 26B mixture-of-experts instruction-tuned model locally, in the 4-bit MLX conversion published by Unsloth on Hugging Face. 
+
+Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against the third-party repository being renamed, gated or removed, so we archived the pinned snapshot is also on Zenodo. 
+
+- Data source: Unsloth, via Hugging Face (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, revision `6b06e97d84a334c3ec934d61d4f5c80fb2b889d6`)
+- URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit
+- Access: public, no registration or cost
+- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
+- Download method: automatic
+- Original data included: yes
+
+- [ ] Just use the deposited model from Zenodo in the code instead of downloading it from HF. 
+
+### Dataset list
+
+| Data source | File | Content | Format | Location |
+|---|---|---|---|---|
+| AJG, FT50, OpenAlex | `data/journals.xlsx` | 1,822 journals with AJG 2024 rating, ISSN and FT50 flag | Excel | Repository |
+| OpenAlex | `data/llm_mentions_4.xlsx` | Articles in the 145 journals of scope `4` (AJG 4 and 4*), 2020-2026, matched to LLM mentions | Excel | Zenodo |
+| S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
+| SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
+| SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
+| Yahoo Finance | `data/crosscheck/returns_2025.csv` | Calendar-2025 return per firm | CSV | Repository |
+| Yahoo Finance | `yahoo_prices_raw.csv` | Daily adjusted prices per firm | CSV | Zenodo |
+| Gemma weights | `gemma-4-26b-a4b-it-UD-MLX-4bit/` | Model weights | safetensors | Zenodo |
 
 ## Computational Requirements
 
@@ -575,10 +641,12 @@ Underlying CSVs: `data/crosscheck/hardware_variance_diagnostics.csv`, `data/cros
 The `run_protocol_*.py` scripts above write to local `results_*/` folders — your own rerun. The **data actually behind the published figures** lives in a separate canonical location, referenced from `scripts/protocol_data.py`:
 
 ```python
-PROTOCOL_DATA_ROOT = Path("/Users/.../llm_randomness_replication/results")   # a shared Google Drive folder
+PROTOCOL_DATA_ROOT = Path(
+    "/Users/.../llm_randomness_replication/results"
+)  # a shared Google Drive folder
 PROTOCOL_DEEPSEEK_DIR = PROTOCOL_DATA_ROOT / "protocol_results_deepseek_v4pro_sentiment"
-PROTOCOL_GEMMA_DIR    = PROTOCOL_DATA_ROOT / "protocol_results_gemma_sentiment"
-PROTOCOL_GPT_DIR      = PROTOCOL_DATA_ROOT / "protocol_results_gpt56luna_sentiment"
+PROTOCOL_GEMMA_DIR = PROTOCOL_DATA_ROOT / "protocol_results_gemma_sentiment"
+PROTOCOL_GPT_DIR = PROTOCOL_DATA_ROOT / "protocol_results_gpt56luna_sentiment"
 ```
 
 **This path is machine-specific** (it points at a local Google Drive mount) and is not portable to another replicator's machine as shipped — edit `PROTOCOL_DATA_ROOT` to point at wherever you keep the paper's original per-firm CSVs before running any script in this section. All scripts below import from `protocol_data.py` rather than hardcoding the path, so it only needs to change in one place.
@@ -679,13 +747,3 @@ Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → e
 - **Stock returns are downloaded from Yahoo Finance at runtime** (via `yfinance`) rather than shipped, so Part 2's regression step depends on an external service.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
 - `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT drops it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
-
-## Notebooks (historical)
-
-`notebooks/` holds the original Jupyter notebooks this package was built from, unmodified. They are kept for provenance and are not the maintained entry point — `scripts/` is. Known issues in the notebooks as shipped, fixed in the `scripts/`/`src/` version and documented in git history:
-
-- `run_protocol_deepseek.ipynb` references an undefined `TOTAL_PER_FIRM` and would `NameError` on first run.
-- `run_protocol_gemma.ipynb` imports a `gemma_cache.py` that was not present anywhere in this repository's git history until it was supplied directly and placed at `src/llm_randomness/providers/gemma_cache.py`.
-- All three sentiment-protocol notebooks' combine/regression steps are affected by `Path.glob("*.csv")` also matching `"*.tmp.csv"`, pulling in-progress partial-firm rows into the "final" output (and, for Gemma, double-counting them).
-
-Run `pytest tests/` for the full picture of what's pinned and why.
