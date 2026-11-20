@@ -113,122 +113,44 @@ Pinning the revision guarantees byte-identical weights for every download from H
 
 ## Computational Requirements
 
-### Software
+### Software Requirements
 
-Exact environment on the reference machine (below), `pip freeze` from the venv that produced the measurements in this README:
+All code is in Python. The paper's results were produced with Python 3.13.5 on macOS 15.7.7 (Apple Silicon). 
 
-- macOS 15.7.7 (Darwin 24.6.0, Build 24G720)
-- git 2.50.1 (Apple Git-155)
-- Python 3.13.5
-- annotated-doc 0.0.6
-- annotated-types 0.8.0
-- anyio 4.16.0
-- beautifulsoup4 4.15.0
-- certifi 2026.10.23
-- cffi 2.1.1
-- charset-normalizer 3.5.2
-- click 8.5.1
-- contourpy 1.4.0
-- cryptography 50.0.2
-- curl_cffi 0.17.0
-- cycler 0.12.1
-- datasets 5.2.0
-- dill 0.4.1
-- docstring_parser 0.18.0
-- et_xmlfile 2.0.0
-- fastapi 0.162.5
-- filelock 4.2.10
-- fonttools 4.68.0
-- formulaic 1.2.2
-- fsspec 2026.9.0
-- h11 0.16.0
-- hf-xet 1.8.0
-- httpcore2 2.16.0
-- httpx2 2.16.0
-- huggingface_hub 2.4.0
-- idna 3.20
-- iniconfig 2.3.1
-- interface_meta 2.0.1
-- Jinja2 3.1.6
-- jiter 0.19.0
-- kiwisolver 1.5.1
-- llguidance 1.9.1
-- lxml 6.1.3
-- markdown-it-py 4.3.0
-- MarkupSafe 3.0.4
-- matplotlib 3.11.2
-- mdurl 0.1.2
-- miniaudio 1.73
-- mlx 0.32.4
-- mlx-audio 0.6.5
-- mlx-metal 0.32.4
-- mlx-vlm 0.7.12
-- multiprocess 0.70.19
-- narwhals 2.28.0
-- numpy 2.5.4
-- openai 3.50.0
-- opencv-python 5.0.0.93
-- openpyxl 3.1.5
-- opentelemetry-api 1.45.2
-- packaging 26.3
-- pandas 3.1.1
-- patsy 1.0.3
-- peewee 4.5.3
-- pillow 13.0.0
-- platformdirs 4.14.5
-- pluggy 1.7.0
-- protobuf 7.36.2
-- pyarrow 26.0.1
-- pycparser 3.12
-- pydantic 2.14.3
-- pydantic_core 2.50.4
-- Pygments 2.21.0
-- pyparsing 3.3.3
-- pytest 9.2.0
-- python-dateutil 4.0.0
-- python-multipart 0.0.33
-- pytz 2026.6
-- PyYAML 6.0.3
-- regex 2026.11.9
-- requests 2.34.2
-- rich 15.0.0
-- safetensors 0.8.0
-- scipy 1.18.1
-- sentencepiece 0.2.3
-- shellingham 1.5.4
-- sniffio 1.3.1
-- sounddevice 0.5.6
-- soupsieve 4.1
-- starlette 1.10.0
-- statsmodels 0.15.0
-- tokenizers 0.23.3
-- tqdm 4.70.1
-- transformers 5.22.2
-- truststore 0.10.5
-- typer 0.29.1
-- typing-inspection 0.4.5
-- typing_extensions 4.16.0
-- tzdata 2026.6
-- urllib3 2.8.0
-- uvicorn 0.54.0
-- websockets 17.4
-- wrapt 2.6.0.dev1
-- xxhash 4.1.0
-- yfinance 1.8.0
+`requirements-lock.txt` pins every package at the version of the reference machine. `requirements.txt` lists the direct dependencies with minimum versions, for installation on other platforms. The Linux/CUDA backend for Gemma additionally needs `torch`, `torchvision`, `accelerate` and `bitsandbytes`, which we pin in `requirements-cuda.txt`.
 
-On Linux/CUDA, the Gemma backend additionally needs `torch`, `torchvision` (installed first from the matching `cu1xx` index, not from this list) plus `bitsandbytes` and `accelerate` (see `requirements-cuda.txt`); not present on this (macOS/MLX) reference machine.
+### Controlled Randomness
 
-### Hardware
+Randomness is the subject of the paper, so the package separates randomness we control from randomness we measure.
 
-Reference system for the measurements below and throughout this README: **MacBook Pro, Apple M1 Pro chip (10-core: 8 performance + 2 efficiency), 32GB unified memory, macOS 15.7.7.**
+- **API models (DeepSeek, OpenAI GPT).** We set no seed: the APIs offer no way to make outputs reproducible, and the variation across repeated calls is what we measure. A new run reproduces the distribution of results, not the individual outputs.
+- **Gemma, MLX backend.** `mx.random.seed(0)` is set once before the first generation, in `src/llm_randomness/providers/gemma.py:189`. Outputs at temperature 0 are deterministic on a given machine. With the seed fixed, outputs at temperature 1.5 also repeat on the same machine and software. Different hardware gives different outputs even with the same seed.
+- **Gemma, CUDA backend.** `torch.manual_seed(seed)` with `seed = 0` by default, in `src/llm_randomness/providers/gemma_cuda.py:466`.
+- **Gemma, prompt variants.** The seed is set separately for each firm, prompt, temperature and run, in `src/llm_randomness/providers/gemma_prompteng.py` (function `_seed_for`), and for each continuation in `src/llm_randomness/providers/gemma_variants.py` (`DEFAULT_SEED = 1`).
+- **Label instability.** `RNG_SEED = 0` in `scripts/label_instability.py:32`.
 
-- **Part 1** (`run_papers.py`): negligible compute — a few hundred to ~10,000 sequential HTTP calls to OpenAlex, no local model inference. 1–45 minutes wall-clock depending on `--scope` (see the `--scope` table under [List of Tables and Programs](#list-of-tables-and-programs) below).
-- **Part 2, API-based scripts** (DeepSeek, OpenAI GPT): negligible local compute — inference happens on the provider's servers. Local requirements are just network + CPU to issue and record tens of thousands of sequential API calls; wall-clock time is dominated by API round-trips, not local hardware.
-- **Part 2, Gemma (local)** — the only part of the package with significant hardware requirements:
-  - **Disk:** ~15GB for the pinned MLX 4-bit weights (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`), downloaded once to `~/.cache/huggingface/hub` on first run.
-  - **Memory:** must hold a 26B-parameter (3.8B active, MoE) model at 4-bit in (unified) memory, comfortably on 32GB.
-  - **Accelerator:** an Apple Silicon GPU via Metal/MLX (any arm64 Mac), or an NVIDIA GPU with ≥16GB for 4-bit via the CUDA backend.
-  - **Time:** on the reference machine above, directly timed per-call against the pinned weights: ~42s one-time prefill + ~0.21s/subsequent call, extrapolating to **~3.5 hours** for the full protocol (100 firms × 2 temperatures × 200 runs = 400 generations/firm) — see [Running time (M1 Pro / 32GB)](#running-time-m1-pro--32gb) for the measurement and [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md) for how this scales across other hardware (Apple M4, NVIDIA RTX3060/A40/A6000).
+### Memory, Runtime, Storage Requirements
+
+#### Summary
+
+Approximate time needed to reproduce the analyses on a standard (2026) desktop machine is less than 10 minutes for the reproduction path using the exhibits from the provided data. The regeneration path takes about 4 hours and requires at least 32 GB of memory. 
+
+Approximate storage space needed is about 20 GBs (about 15 GB for the Gemma model and 2.3 GB for the raw filings).
+
+#### Details
+
+The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro chip with 10 cores, 32 GB unified memory and macOS 15.7.7. The same Gemma protocol was also run on Apple M4 and M4 Max machines and on NVIDIA RTX 3060, A40 and RTX 6000 Ada GPUs between 13 and 16 November 2026. We provide details for the model runs in [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
+
+| Step | Script | Compute | Time | Storage | Cost |
+|---|---|---|---|---|---|
+| 10-K corpus rebuild (optional) | `build_10k_corpus.py` | CPU | up to a few hours | ~2.3 GB | none |
+| Exhibits from shipped data | `reconstruct_*.py`, `crosscheck_*.py` | CPU | seconds | < 25 MB | none |
+| Part 1: LLM mentions | `run_papers.py` | CPU, network | 1-45 min, depending on `--scope` | < 25 MB | none (free OpenAlex key) |
+| Part 2: DeepSeek | `run_protocol_deepseek.py` | API | TBD | < 25 MB | 40,000 API calls, TBD USD |
+| Part 2: OpenAI GPT | `run_protocol_openai_gpt.py` | API | TBD | < 25 MB | 20,000 API calls, TBD USD |
+| Part 2: Gemma | `run_protocol_gemma.py` | Apple Silicon GPU (MLX) or NVIDIA GPU with ≥ 16 GB (CUDA) | 2 h 39 min on the M1 Pro | ~15 GB model weights | none |
+
+- [ ] Wall-clock time and USD cost of the DeepSeek and OpenAI runs
 
 ## List of Tables and Programs
 
@@ -364,10 +286,16 @@ The cross-checking/regeneration scripts described in [Cross-checking against the
 
 ### Installation
 
-Python 3.10+ and:
+Python 3.13 (tested with 3.13.5). On Apple Silicon macOS, install the exact reference environment:
 
 ```
 python3 -m venv .venv && source .venv/bin/activate   # or your preferred venv/conda/pyenv equivalent
+pip install -r requirements-lock.txt
+```
+
+On other platforms, install the direct dependencies instead:
+
+```
 pip install -r requirements.txt
 ```
 
