@@ -43,8 +43,11 @@ JOURNALS = _find("journals.xlsx")
 MAILTO = M.MAILTO
 SRC_API = "https://api.openalex.org/sources"
 WORKS_API = "https://api.openalex.org/works"
+# Publication-date window of the OpenAlex query. END is fixed (not "today" or the end
+# of the current year) so a later run asks for the same papers; results then differ
+# only where OpenAlex has added or corrected records in this window.
 START = f"{M.YEARS[0]}-01-01"
-END = f"{M.YEARS[-1]}-12-31"
+END = "2026-10-31"
 
 
 class QuotaBlocked(Exception):
@@ -190,7 +193,8 @@ def flag_matches(df):
 
 def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
     """Per-paper harvest for the journals in journals.xlsx, persisted ENTIRELY to one xlsx workbook
-    (sheets papers/totals/sources/done). Resumable via the 'done' sheet; writes NO CSVs.
+    (sheets papers/totals/sources/done/query). Resumable via the 'done' sheet; writes NO CSVs.
+    The 'query' sheet records the date window; resuming with a different window is refused.
     Snapshot-saves every 3 journals via an atomic os.replace. Needs pandas + openpyxl."""
     import pandas as pd
     wb_path = str(wb_path)
@@ -204,8 +208,16 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
     os.makedirs(os.path.dirname(wb_path) or ".", exist_ok=True)
 
     papers, totals, srccache, done = [], [], {}, set()
+    query = {"start_date": start_date, "end_date": end_date,
+             "fetched_on": time.strftime("%Y-%m-%d")}
     if os.path.exists(wb_path):
-        xl = pd.read_excel(wb_path, sheet_name=None)
+        xl = pd.read_excel(wb_path, sheet_name=None, dtype={"value": str})
+        if "query" in xl:
+            old = dict(zip(xl["query"]["key"], xl["query"]["value"]))
+            if (old.get("start_date"), old.get("end_date")) != (start_date, end_date):
+                raise ValueError(f"{wb_path} was fetched for {old.get('start_date')} to {old.get('end_date')}, "
+                                 f"not {start_date} to {end_date}; delete it to fetch again.")
+            query["fetched_on"] = old.get("fetched_on", query["fetched_on"])
         papers = xl["papers"].reindex(columns=PCOLS).fillna("").values.tolist() if "papers" in xl else []
         totals = xl["totals"].reindex(columns=TCOLS).fillna("").values.tolist() if "totals" in xl else []
         if "sources" in xl:
@@ -222,6 +234,8 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
             sdf = pd.DataFrame(list(srccache.values()), columns=SCOLS) if srccache else pd.DataFrame(columns=SCOLS)
             sdf.to_excel(xw, sheet_name="sources", index=False)
             pd.DataFrame({"source_id": sorted(done)}).to_excel(xw, sheet_name="done", index=False)
+            pd.DataFrame({"key": list(query), "value": list(query.values())}).to_excel(
+                xw, sheet_name="query", index=False)
         os.replace(tmp, wb_path)
 
     journals = load_journals()

@@ -2,8 +2,8 @@
 """Part 1 -- LLM mentions in the academic literature. Reproduces Figures 1, A1, A2.
 
 Ported from notebooks/fetch_papers_local.ipynb (the config/setup/fetch/QA/plot cells,
-in the same order). No API key required -- OpenAlex's free daily allowance (100k
-calls/day) is ample for one run. Optionally set OPENALEX_API_KEY for a Premium key.
+in the same order). Needs OPENALEX_API_KEY (free) to page past 200 results per query.
+The query covers publications from 2020-01-01 to the fixed end date 2026-10-31.
 
 Usage:
     python scripts/run_papers.py
@@ -26,8 +26,8 @@ from llm_randomness.papers import market_share as M
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sleep", type=float, default=0.2, help="seconds between OpenAlex requests. Default: 0.2")
-    p.add_argument("--start-date", default="2020-01-01", help="OpenAlex publication-date window start")
-    p.add_argument("--end-date", default="2026-12-31", help="OpenAlex publication-date window end")
+    p.add_argument("--start-date", default=F.START, help=f"OpenAlex publication-date window start. Default: {F.START}")
+    p.add_argument("--end-date", default=F.END, help=f"OpenAlex publication-date window end (fixed). Default: {F.END}")
     return p.parse_args()
 
 

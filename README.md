@@ -6,7 +6,7 @@ This repository contains code and data for the paper [**Randomness in large lang
 
 ## Data Availability Statement
 
-All data used in this project are publicly available. We provide part of the required data in this repo, while other parts need to be downloaded from a dedicated Zenodo repository: https://zenodo.org/deposit/24198290 (DOI reserved: `10.5281/zenodo.24198290`; **draft, not yet published**). We provide details below where each data set can be found. 
+All data used in this project are publicly available. The repository ships all data in `data/`, except the model weights, which the code downloads from pinned Hugging Face revisions into `data/models/` (see [Gemma LLM Weights](#gemma-llm-weights)). We provide details below for each data set.
 
 ### Statement about Rights
 
@@ -32,13 +32,15 @@ The Chartered Association of Business Schools maintains a list of academic journ
 
 #### OpenAlex
 
-OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. Each work record lists its authors, their affiliations, the publishing source, the publication date and the work's citation links. We use OpenAlex to fetch the titles and abstracts of the articles of AJG journals of `data/journals.xlsx` published between 2020 and 2026.
+OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. Each work record lists its authors, their affiliations, the publishing source, the publication date and the work's citation links. We use OpenAlex to fetch the titles and abstracts of the articles of AJG journals of `data/journals.xlsx` published from 1 January 2020 to 31 October 2026.
+
+The end date is fixed in `src/llm_randomness/papers/fetch.py` (`END`), so a later run asks for the same publication window instead of a window that grows with the run date. OpenAlex might still add and correct records for past dates, so a later run can differ. 
 
 - Data source: OpenAlex API
 - URL: https://help.openalex.org/api/
 - Access: free; an API key (free registration) is required to page beyond 200 results per query
 - License: CC0, except abstracts. OpenAlex does not distribute abstracts as plain text "for legal reasons": publishers usually hold their copyright.
-- Download method: automatic (last retrievend on 2026-11-23)
+- Download method: automatic (last retrieved on 2026-11-23)
 - Original data included: yes, in `data/llm_mentions.xlsx`. 
 
 We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. It also omits the 4 matches that the false-positive filter in `run_papers.py` drops after re-checking the abstract. Running `scripts/run_papers.py` on the shipped data reproduces Figures 1, A1 and A2.
@@ -52,7 +54,7 @@ The S&P 500 index comprises roughly 500 large US companies listed on US exchange
 - Access: public
 - License: CC BY-SA 4.0
 - Download method: manual (last retrieved on 2026-11-13)
-- Original data included: yes, `data/sp500_constituents.csv`
+- Original data included: yes, as `data/sp500_constituents.csv`
 
 #### SEC Annual Filings
 
@@ -62,8 +64,10 @@ US public companies file an annual report on Form 10-K with the Securities and E
 - URL: https://www.sec.gov/edgar/search/ (filings); https://data.sec.gov/submissions/ (filing metadata)
 - Access: public, no registration
 - License: public domain
-- Download method: automatic (last retrievend on 2026-11-13)
-- Original data included: partly. The repository ships the Item 1 and Item 1A excerpts of the 100 firms that Part 2 reads, in `data/sec_filings/item1_and_item1a_excerpts/`. The full filings are on Zenodo: `full_10k_filings_raw_html.tar.gz`, `full_10k_filings_text.tar.gz` and `full_10k_filings_manifest.csv`. To rebuild the excerpts from them, put the three files in `data/sec_filings/`, unpack both archives there and run `scripts/build_10k_corpus.py --skip-fetch` (see [10-K corpus reproduction](#10-k-corpus-reproduction-optional)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026; the pipeline counts a fiscal year ending in the first week of January towards the previous year.
+- Download method: automatic (last retrieved on 2026-11-13)
+- Original data included: yes, in `data/sec_filings/`
+
+The full 10-Ks of the 100 firms as retrieved (`raw_html/`), their extracted text (`text/`), the manifest recording which filing was selected for each firm and its SHA-256 hashes (`full_10k_filings_manifest.csv`), and the Item 1 and Item 1A excerpts that Part 2 reads (`item1_and_item1a_excerpts/`). `scripts/build_10k_corpus.py --skip-fetch` rebuilds the excerpts from the filings (see [10-K corpus reproduction](#10-k-corpus-reproduction-optional)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026; the pipeline therefore counts a fiscal year ending in the first week of January towards the previous year.
 
 #### Yahoo Finance
 
@@ -73,14 +77,14 @@ Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 
 - URL: https://finance.yahoo.com/
 - Access: public, no registration
 - License: Yahoo terms of service; personal, non-commercial use
-- Download method: automatic (last retrievend on 2026-11-13)
-- Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices of the reference run and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm. 
+- Download method: automatic (last retrieved on 2026-11-13)
+- Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm. 
 
 #### Gemma LLM Weights
 
 Gemma 4 is an open-weight LLM family released by Google. We run the 26B mixture-of-experts instruction-tuned model locally, in the 4-bit MLX conversion published by Unsloth on Hugging Face. 
 
-Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against the third-party repository being renamed, gated or removed, so we archived the pinned snapshot is also on Zenodo. 
+Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against the third-party repository being renamed, gated or removed; the weights are not archived elsewhere at this point. 
 
 - Data source: Unsloth, via Hugging Face (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, revision `6b06e97d84a334c3ec934d61d4f5c80fb2b889d6`)
 - URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit
@@ -99,20 +103,7 @@ All models the code loads are pinned in `src/llm_randomness/models.py` and store
 | `mlx-community/gemma-2-2b-4bit` | 1.5 GB | base model in `instruction_tuning_figure.py` |
 | `mlx-community/Qwen3-0.6B-4bit` | 0.35 GB | token counts in `build_10k_corpus.py` (tokenizer only) |
 
-`python scripts/download_models.py` downloads the four models of the default Apple Silicon path (~19 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. A model folder holding a different revision is refused.
-
-### Dataset list
-
-| Data source | File | Content | Format | Location |
-|---|---|---|---|---|
-| AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024 | Excel | Repository |
-| OpenAlex | `data/llm_mentions.xlsx` | Articles from `data/journals.xlsx` matched to LLM mentions between 2020-2026 | Excel | Repository |
-| S&P 500 constituents | `data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
-| SEC EDGAR | `data/sec_filings/item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
-| SEC EDGAR | `data/sec_filings/raw_html/`, `data/sec_filings/text/`, `data/sec_filings/full_10k_filings_manifest.csv` | Full fiscal-year-2025 10-Ks of the 100 firms and their manifest | HTML, text, CSV | Zenodo |
-| Yahoo Finance | `data/yahoo_prices_raw.csv` | Daily adjusted prices per firm, 2025 | CSV | Repository |
-| Yahoo Finance | `data/yahoo_returns_annual.csv` | Calendar-2025 return per firm | CSV | Repository |
-| Gemma weights | `gemma-4-26b-a4b-it-UD-MLX-4bit/` | Model weights | safetensors | Zenodo |
+`python scripts/download_models.py` downloads the four models of the default Apple Silicon path (~19 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. 
 
 ## Computational Requirements
 
@@ -134,11 +125,9 @@ Randomness is the subject of the paper, so the package separates randomness we c
 
 ### Memory, Runtime, Storage Requirements
 
-#### Summary
+Approximate time needed to reproduce the analyses on a standard (2026) desktop machine is less than 10 minutes for the reproduction path using the provided data. The regeneration path with a local Gemma model takes about 4 hours and requires at least 32 GB of memory. 
 
-Approximate time needed to reproduce the analyses on a standard (2026) desktop machine is less than 10 minutes for the reproduction path using the exhibits from the provided data. The regeneration path takes about 4 hours and requires at least 32 GB of memory. 
-
-Approximate storage space needed is about 20 GBs (about 15 GB for the Gemma model and 2.3 GB for the raw filings).
+Approximate storage space needed is about 20 GB: about 19 GB for the models in `data/models/` and about 400 MB for the repository with its data. Re-running the corpus pipeline on all S&P 500 firms from EDGAR downloads about 2 GB more (optional, not needed to reproduce the results).
 
 #### Details
 
@@ -188,7 +177,7 @@ Three scripts cover three access modes:
 python scripts/run_protocol_deepseek.py   # DEEPSEEK_API_KEY from .env, see Environment variables
 ```
 
-Each script reads the firm excerpts shipped in `data/sec_filings/item1_and_item1a_excerpts/`. To rebuild them, from the Zenodo filings or from scratch via SEC EDGAR, see [10-K corpus reproduction](#10-k-corpus-reproduction-optional).
+Each script reads the firm excerpts shipped in `data/sec_filings/item1_and_item1a_excerpts/`. To rebuild them, from the shipped filings or from scratch via SEC EDGAR, see [10-K corpus reproduction](#10-k-corpus-reproduction-optional).
 
 **The two API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
 
@@ -646,25 +635,21 @@ Also: BOS is prepended even though the tokenizer omits it, because without it th
 
 ## 10-K corpus reproduction (optional)
 
-Part 2 reads the Item 1 and Item 1A excerpts in `data/sec_filings/item1_and_item1a_excerpts/`, which ship with the repository. Everything else in `data/sec_filings/` is gitignored. To verify the excerpts, rebuild them from the archived filings (recommended) or from scratch via SEC EDGAR. From scratch:
+Part 2 reads the Item 1 and Item 1A excerpts in `data/sec_filings/item1_and_item1a_excerpts/`. They ship with the repository, together with the filings they come from (`raw_html/`, `text/`) and the manifest. To verify the excerpts, rebuild them from the shipped filings, without any request to EDGAR:
+
+```
+python scripts/build_10k_corpus.py --skip-fetch
+```
+
+This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step loads two pinned tokenizers from `data/models/`, or only their tokenizer files from Hugging Face if the models are not there. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`. Intermediate files (Item 1A excerpts, logs, token counts) stay gitignored.
+
+To rebuild the corpus from scratch instead, fetching every S&P 500 firm's 10-K:
 
 ```
 python scripts/build_10k_corpus.py --subset-n 50
 ```
 
-This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** under `data/sec_filings/` (gitignored). Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
-
-To rebuild from the archived filings instead of EDGAR, download the three SEC files from Zenodo into `data/sec_filings/`, unpack them and skip the fetch:
-
-```
-cd data/sec_filings
-tar -xzf full_10k_filings_raw_html.tar.gz
-tar -xzf full_10k_filings_text.tar.gz
-cd ../..
-python scripts/build_10k_corpus.py --skip-fetch
-```
-
-This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step loads two pinned tokenizers from `data/models/`, or only their tokenizer files from Hugging Face if the models are not there. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`.
+This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** into `data/sec_filings/`. The 403 firms beyond the shipped 100 show up as new files in git, so review `git status` before committing. Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
 
 Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → extract Item 1A (`extract_item1a.py`) → extract Item 1 + prepend it (`extract_item1_item1a.py`) → token-count with pinned Qwen/Gemma tokenizers → select the `--subset-n` shortest filings by Gemma token count. Only the last three mechanical steps (presence flag, token counting, subset selection) live in `build_10k_corpus.py` itself; the three extraction steps are the validated modules in `src/llm_randomness/filings/`.
 
@@ -674,7 +659,7 @@ Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → e
 
 ## Limitations
 
-- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-m1-pro--32gb) above).
+- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time even for the fixed publication window (2020-01-01 to 2026-10-31); 2026 covers ten months. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-m1-pro--32gb) above).
 - **Stock returns come from Yahoo Finance.** The repository ships the reference run's prices and returns in `data/yahoo_*.csv`; deleting them makes Part 2 download fresh data via `yfinance`, which depends on an external service and may differ from the shipped data.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
 - `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT drops it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
