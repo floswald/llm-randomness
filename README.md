@@ -73,10 +73,10 @@ Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 
 - URL: https://finance.yahoo.com/
 - Access: public, no registration
 - License: Yahoo terms of service; personal, non-commercial use
-- Download method: automatic
-- Original data included: yes. `data/crosscheck/returns_2025.csv` holds the returns used by the cross-check and figure scripts; the daily prices from the reference run are on Zenodo.
+- Download method: automatic, and only if the files below are missing
+- Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices of the reference run and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm. 
 
-- [ ] Just download the data once and put it into this repo. It makes no sense that the returns are fetched every time. 
+The sentiment scripts read the returns from these files and download nothing while both files exist; delete them to download fresh data. EA has no price data for 2025, so 99 of the 100 firms have a return. 
 
 #### Gemma LLM Weights
 
@@ -97,13 +97,13 @@ Pinning the revision guarantees byte-identical weights for every download from H
 
 | Data source | File | Content | Format | Location |
 |---|---|---|---|---|
-| AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024, with ISSN | Excel | Repository |
-| OpenAlex | `data/llm_mentions_4.xlsx` | Articles in the 145 journals of `data/journals.xlsx`, 2020-2026, matched to LLM mentions | Excel | Zenodo |
+| AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024 | Excel | Repository |
+| OpenAlex | `data/llm_mentions.xlsx` | Articles in the 145 journals of `data/journals.xlsx`, 2020-2026, matched to LLM mentions | Excel | Zenodo |
 | S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
 | SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
 | SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
-| Yahoo Finance | `data/crosscheck/returns_2025.csv` | Calendar-2025 return per firm | CSV | Repository |
-| Yahoo Finance | `yahoo_prices_raw.csv` | Daily adjusted prices per firm | CSV | Zenodo |
+| Yahoo Finance | `data/yahoo_prices_raw.csv` | Daily adjusted prices per firm, 2025 | CSV | Repository |
+| Yahoo Finance | `data/yahoo_returns_annual.csv` | Calendar-2025 return per firm | CSV | Repository |
 | Gemma weights | `gemma-4-26b-a4b-it-UD-MLX-4bit/` | Model weights | safetensors | Zenodo |
 
 ## Computational Requirements
@@ -322,7 +322,7 @@ Every exhibit can be reproduced two ways: **fast**, from the canonical protocol 
 
 ### Fast: regenerate the exhibit files from the canonical data
 
-Requires `LLM_RANDOMNESS_PROTOCOL_DATA_ROOT` set to wherever the three `protocol_results_*` folders live (see `scripts/protocol_data.py`) and the cached returns file `data/crosscheck/returns_2025.csv` (ships in the repo). The `reconstruct_*.py` scripts drop any firm missing from that cache via inner join (no live fetch); `variance_diagnostics.py` fetches any missing firm from Yahoo Finance and extends the cache. 
+Requires `LLM_RANDOMNESS_PROTOCOL_DATA_ROOT` set to wherever the three `protocol_results_*` folders live (see `scripts/protocol_data.py`) and the returns file `data/yahoo_returns_annual.csv` (ships in the repo). Firms missing from that file (EA) are dropped from the regressions; nothing is downloaded. 
 
 | Exhibit | Script | Output | Runtime on Macbook Pro M1 |
 |---|---|---|---|
@@ -567,7 +567,7 @@ PROTOCOL_GPT_DIR = PROTOCOL_DATA_ROOT / "protocol_results_gpt56luna_sentiment"
 
 ### Cross-checking a local rerun (`crosscheck_deepseek.py`, `crosscheck_gemma.py`)
 
-Regresses a local `results_*/` rerun and the canonical protocol data against the **same** cached stock-returns series (`data/crosscheck/returns_2025.csv` — fetched once, reused, so any t-stat difference is attributable to LLM output drift, not to returns pulled on a different day), then reports summary stats and a Kolmogorov–Smirnov test comparing the two t-statistic distributions.
+Regresses a local `results_*/` rerun and the canonical protocol data against the **same** stock-returns series (`data/yahoo_returns_annual.csv` — shipped once, reused, so any t-stat difference is attributable to LLM output drift, not to returns pulled on a different day), then reports summary stats and a Kolmogorov–Smirnov test comparing the two t-statistic distributions.
 
 ```
 python scripts/crosscheck_deepseek.py
@@ -658,6 +658,6 @@ Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → e
 ## Limitations
 
 - **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time and the current calendar year is always partial. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-m1-pro--32gb) above).
-- **Stock returns are downloaded from Yahoo Finance at runtime** (via `yfinance`) rather than shipped, so Part 2's regression step depends on an external service.
+- **Stock returns come from Yahoo Finance.** The repository ships the reference run's prices and returns in `data/yahoo_*.csv`; deleting them makes Part 2 download fresh data via `yfinance`, which depends on an external service and may differ from the shipped data.
 - Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
 - `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT drops it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.

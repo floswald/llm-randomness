@@ -35,7 +35,7 @@ from plot_style import (BLUE, ORANGE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFAC
                          apply_font_scale, style_axis, pct_ticks)
 
 ROOT = Path(__file__).resolve().parent.parent
-RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
+RETURNS_CACHE = ROOT / "data" / "yahoo_returns_annual.csv"
 BIN_WIDTH = 0.25
 
 

@@ -18,10 +18,9 @@ Plus a scatter of per-firm label churn against the sentiment-token logit margin
 (paper Section 3: a sharper prompt widens the margin, which is what suppresses
 churn).
 
-Returns are read from data/crosscheck/returns_2025.csv -- the same cached series
-the repo's other cross-checks use, so a t-stat difference between prompts is
-attributable to model output, not to returns pulled on a different day. If the
-file is absent it is fetched once and written there.
+Returns are read from data/yahoo_returns_annual.csv -- the same series every
+other script uses, so a t-stat difference between prompts is attributable to
+model output, not to returns pulled on a different day.
 
 Usage:
     python scripts/analyze_prompteng.py
@@ -38,14 +37,10 @@ import statsmodels.api as sm
 from scipy import stats as scipy_stats
 
 from llm_randomness.providers import gemma_prompteng as gpe
+from llm_randomness.returns import fetch_returns
 
 ROOT = Path(__file__).resolve().parent.parent
-# Read-only seed: the shared series every other cross-check in the repo uses. We
-# never write back to it (a rewrite would churn float round-off into a file other
-# scripts diff against); EA and any other gaps are filled into our own copy below.
-SHARED_RETURNS_CSV = ROOT / "data" / "crosscheck" / "returns_2025.csv"
 OUT_DIR = ROOT / "data" / "prompteng"
-RETURNS_CSV = OUT_DIR / "returns_2025.csv"
 N_PAIR_SAMPLES = 2000
 RNG_SEED = 0
 
@@ -85,24 +80,7 @@ def complete_firms(df: pd.DataFrame) -> list:
 
 
 def get_returns(tickers) -> pd.Series:
-    seed = RETURNS_CSV if RETURNS_CSV.exists() else SHARED_RETURNS_CSV
-    if seed.exists():
-        s = pd.read_csv(seed, index_col=0).iloc[:, 0]
-        missing = [t for t in tickers if t not in s.index]
-        if missing:
-            print(f"  {len(missing)} tickers absent from cache, fetching: {missing}")
-            extra = gpe.fetch_returns(missing)
-            if len(extra):
-                s = pd.concat([s, extra])
-    else:
-        print("  no cached returns, fetching all (one time)")
-        RETURNS_CSV.parent.mkdir(parents=True, exist_ok=True)
-        s = gpe.fetch_returns(list(tickers))
-    s = pd.to_numeric(s, errors="coerce").dropna()
-    s.index = s.index.astype(str)
-    s.name = "return"
-    s.to_csv(RETURNS_CSV)
-    return s
+    return fetch_returns(sorted(set(tickers)))   # data/yahoo_returns_annual.csv
 
 
 # --------------------------------------------------------------------------

@@ -32,7 +32,7 @@ from plot_style import (BLUE, ORANGE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFAC
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "figures"
-RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
+RETURNS_CACHE = ROOT / "data" / "yahoo_returns_annual.csv"
 
 COND_COLORS = {"default": BLUE, "0.0": ORANGE}
 BIN_WIDTH = 0.25

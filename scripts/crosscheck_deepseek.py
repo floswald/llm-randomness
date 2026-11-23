@@ -3,7 +3,7 @@
 protocol data behind the published figure (see protocol_data.py -- shared Google
 Drive folder, not the local protocol_* dirs).
 
-Both sources are regressed against the SAME cached returns Series, so any t-stat
+Both sources are regressed against the SAME returns (data/yahoo_returns_annual.csv), so any t-stat
 difference between them is attributable to LLM output drift alone -- not to returns
 data pulled on a different day. Raw per-firm sentiment outputs are expected to
 differ run-to-run (that's the paper's finding, not a bug here); the question this
@@ -23,11 +23,11 @@ import pandas as pd
 from scipy import stats as scipy_stats
 
 from llm_randomness.providers import deepseek as ds
+from llm_randomness.returns import fetch_returns
 from protocol_data import PROTOCOL_DEEPSEEK_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "crosscheck"
-RETURNS_CACHE = OUT_DIR / "returns_2025.csv"
 
 SOURCES = {
     "results": ROOT / "results_deepseek",
@@ -44,17 +44,7 @@ def load_source(results_dir: Path) -> pd.DataFrame:
 
 
 def get_returns(firms: list) -> pd.Series:
-    if RETURNS_CACHE.exists():
-        cached = pd.read_csv(RETURNS_CACHE, index_col=0)["return"]
-        missing = [f for f in firms if f not in cached.index]
-        if not missing:
-            print(f"Using cached returns from {RETURNS_CACHE}")
-            return cached
-    print("Fetching returns (single fetch, shared by both sources)...")
-    returns = ds.fetch_returns(sorted(set(firms)))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    returns.to_frame(name="return").to_csv(RETURNS_CACHE)
-    return returns
+    return fetch_returns(sorted(set(firms)))   # data/yahoo_returns_annual.csv, shared by both sources
 
 
 def run_regressions(df: pd.DataFrame, returns: pd.Series) -> pd.DataFrame:

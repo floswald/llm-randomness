@@ -45,5 +45,4 @@ slides/*.synctex.gz
 slides/slides.pdf
 
 results_gemma_prompteng/
-data/prompteng/returns_2025.csv
 .env

@@ -24,7 +24,7 @@ from plot_style import (BLUE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFACE,
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "figures"
-RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
+RETURNS_CACHE = ROOT / "data" / "yahoo_returns_annual.csv"
 BIN_WIDTH = 0.25
 
 

@@ -21,7 +21,7 @@ from protocol_data import GPT_MODEL_ID, PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GPT_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "figures"
-RETURNS_CACHE = ROOT / "data" / "crosscheck" / "returns_2025.csv"
+RETURNS_CACHE = ROOT / "data" / "yahoo_returns_annual.csv"
 
 
 def _load_raw(protocol_dir: Path, digitize) -> pd.DataFrame:

@@ -9,7 +9,7 @@ actually produce.
 Reuses each provider's own digitize_sentiment/regress_one(_run) -- see each
 module's docstring for why the three providers are NOT unified -- against
 the canonical protocol data (protocol_data.py, shared Drive folder), joined
-to the SAME cached returns Series already used by crosscheck_deepseek.py /
+to the SAME returns (data/yahoo_returns_annual.csv) used by crosscheck_deepseek.py /
 crosscheck_gemma.py, so results are directly comparable to those scripts.
 
 Usage:
@@ -25,11 +25,11 @@ import pandas as pd
 from llm_randomness.providers import deepseek as ds
 from llm_randomness.providers import gemma as gm
 from llm_randomness.providers import openai_gpt as gpt
+from llm_randomness.returns import fetch_returns
 from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "crosscheck"
-RETURNS_CACHE = OUT_DIR / "returns_2025.csv"
 
 
 def load_csvs(protocol_dir: Path) -> pd.DataFrame:
@@ -38,15 +38,7 @@ def load_csvs(protocol_dir: Path) -> pd.DataFrame:
 
 
 def get_returns(firms: list) -> pd.Series:
-    cached = pd.read_csv(RETURNS_CACHE, index_col=0)["return"]
-    missing = [f for f in firms if f not in cached.index]
-    if missing:
-        print(f"Fetching {len(missing)} firms missing from cache: {missing}")
-        fresh = ds.fetch_returns(missing)
-        cached = pd.concat([cached, fresh]).sort_index()
-        cached.to_frame(name="return").to_csv(RETURNS_CACHE)
-    print(f"Using returns from {RETURNS_CACHE} ({len(cached)} firms)")
-    return cached
+    return fetch_returns(sorted(set(firms)))   # data/yahoo_returns_annual.csv
 
 
 def regress_deepseek(returns: pd.Series) -> pd.DataFrame:

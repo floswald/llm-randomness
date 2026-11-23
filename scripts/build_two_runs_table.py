@@ -5,7 +5,7 @@ changes while the rest don't -- and that firm carries a sizeable return.
 
 Source data (not checked into git -- raw per-run outputs are gitignored):
   results_gemma/<FIRM>.csv       -- one file per firm, all runs, both temps
-  data/crosscheck/returns_2025.csv
+  data/yahoo_returns_annual.csv
 
 Output (committed, six rows, so the slide never needs the raw folder):
   data/prompteng/two_runs_example.csv
@@ -21,7 +21,7 @@ from jinja2 import Template
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "results_gemma"
-RETURNS_CSV = ROOT / "data" / "crosscheck" / "returns_2025.csv"
+RETURNS_CSV = ROOT / "data" / "yahoo_returns_annual.csv"
 OUT_CSV = ROOT / "data" / "prompteng" / "two_runs_example.csv"
 OUT_TEX = ROOT / "data" / "prompteng" / "table_two_runs.tex"
 
