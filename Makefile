@@ -78,6 +78,9 @@ labels-gpt: # needs OPENAI_API_KEY
 	$(PYTHON) scripts/promote_labels.py gpt
 
 ## --- 4. exhibits: figures and tables from data/ (offline) -----------------------------
+#
+# Overleaf sees only overleaf/, so `tables` also copies the tables of the paper and the
+# response letter into overleaf/MS_submission/tables/, where both documents \input them.
 
 exhibits: figures tables
 
@@ -93,6 +96,8 @@ tables:
 	$(PYTHON) scripts/build_variance_diagnostics_table.py
 	$(PYTHON) scripts/hardware_summary_tables.py
 	$(PYTHON) scripts/build_two_runs_table.py
+	mkdir -p overleaf/MS_submission/tables
+	cp tables/hardware_*.tex tables/variance_diagnostics.tex overleaf/MS_submission/tables/
 
 slides-figures:
 	$(PYTHON) scripts/it_topk_figure.py

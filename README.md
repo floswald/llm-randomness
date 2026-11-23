@@ -134,7 +134,7 @@ Randomness is the subject of the paper, so the package separates randomness we c
 
 - **API models (DeepSeek, OpenAI GPT).** We set no seed: the APIs offer no way to make outputs reproducible, and the variation across repeated calls is what we measure. A new run reproduces the distribution of results, not the individual outputs.
 - **Gemma, MLX backend.** `mx.random.seed(0)` is set once before the first generation, in `src/llm_randomness/providers/gemma.py:190`. Outputs at temperature 0 are deterministic on a given machine. With the seed fixed, outputs at temperature 1.5 also repeat on the same machine and software. Different hardware gives different outputs even with the same seed.
-- **Gemma, CUDA backend.** `torch.manual_seed(seed)` with `seed = 0` by default, in `src/llm_randomness/providers/gemma_cuda.py:466`.
+- **Gemma, CUDA backend.** `torch.manual_seed(seed)` with `seed = 0` by default, in `src/llm_randomness/providers/gemma_cuda.py:429`.
 - **Gemma 2, slide figures.** The seed is set for each continuation in `src/llm_randomness/providers/gemma_variants.py` (`DEFAULT_SEED = 1`).
 - **Label instability.** `RNG_SEED = 0` in `scripts/label_instability.py:32`.
 
@@ -161,7 +161,7 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 | `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
 | `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
-| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
+| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/`, and copies of those the paper and the response letter use into `overleaf/MS_submission/tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
 | `slides-figures` | Gemma 2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |
 
@@ -254,29 +254,23 @@ Pick the `cu1xx` index that matches your driver. Do not point the scripts at Gem
 
 ## List of Tables and Figures
 
-The package reproduces all figures and tables in the paper and in the appendix of the arXiv version, except the conceptual tables, the audit table and the temperature timeline, which contain no computed results.
-
-- [ ] Replace the LaTeX labels by the final exhibit numbers.
+The package reproduces all figures and tables with computed results in the paper. The paper compiles in two variants from the same source: the Management Science version holds Figures 1 to 3 and Tables 1 and 2; the arXiv version adds an appendix with Tables A1 to A4 and Figures A1 to A3.
 
 | Exhibit | Program | Output file | Notes |
 |---|---|---|---|
-| Figure 1 (`fig:term_freq`) | `scripts/run_papers.py --skip-fetch` | `figures/umbrella_adoption.pdf` | from `data/llm_mentions.xlsx` |
-| Table 1 (`tab:sources`) | — | — | conceptual, no data |
-| Figure 2 (`fig:openai`) | `scripts/reconstruct_gpt_plot.py` | `figures/gpt_56_luna_tstat_distribution_reconstruction.pdf` | |
-| Figure 3, left (`fig:deepseek`) | `scripts/reconstruct_original_deepseek_plot.py` | `figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | |
-| Figure 3, right (`fig:deepseek`) | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | reads the run named in `REFERENCE_RUN` |
-| Numbers in Section 4 | `scripts/label_instability.py`, `scripts/variance_diagnostics.py` | `data/crosscheck/label_instability.csv`, `data/crosscheck/variance_diagnostics.csv` | `label_instability.py` asserts the paper's "2 of 100 firms" at `temperature=0` |
-| Table 2 (`tab:reporting`) | — | — | conceptual, no data |
-| Hardware results (`tab:hardware`) | `scripts/hardware_summary_tables.py` | `tables/hardware_results.tex` | from each run's `gemma_sentiment_regressions.csv` |
-| Audit (`tab:audit`) | — | — | manual comparison of the M1 Pro and M4 runs |
-| Hardware variance (`tab:hardware-variance`) | `scripts/hardware_summary_tables.py` | `tables/hardware_variance_diagnostics.tex` | |
-| Hardware label instability (`tab:hardware-label`) | `scripts/hardware_summary_tables.py` | `tables/hardware_label_instability.tex` | |
-| List of models (`sec:model_list`) | `src/llm_randomness/papers/market_share.py` | — | the model catalogue |
-| Open versus closed models (`fig:open_closed`) | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |
-| Provider market shares (`fig:provider_share`) | `scripts/run_papers.py --skip-fetch` | `figures/provider_share.pdf` | |
-| Temperature timeline (`fig:temperature`) | — | `overleaf/MS_submission/figures/llm_temperature_timeline.pdf` | manual |
-
-The `tables` target also writes the table for referee comment 8 in the response letter (`tables/variance_diagnostics.tex`, by `build_variance_diagnostics_table.py`) and a slide table (`tables/two_runs.tex`).
+| Figure 1 | `scripts/run_papers.py --skip-fetch` | `figures/umbrella_adoption.pdf` | from `data/llm_mentions.xlsx` |
+| Table 1 | — | — | conceptual, no data |
+| Figure 2 | `scripts/reconstruct_gpt_plot.py` | `figures/gpt_56_luna_tstat_distribution_reconstruction.pdf` | |
+| Figure 3, left | `scripts/reconstruct_original_deepseek_plot.py` | `figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | |
+| Figure 3, right | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | reads the run named in `REFERENCE_RUN` |
+| Table 2 | — | — | conceptual, no data |
+| Table A1 | `scripts/hardware_summary_tables.py` | `tables/hardware_results.tex` | from each run's `gemma_sentiment_regressions.csv` |
+| Table A2 | — | — | audit of the M1 Pro and M4 runs, typed in the paper |
+| Table A3 | `scripts/hardware_summary_tables.py` | `tables/hardware_variance_diagnostics.tex` | |
+| Table A4 | `scripts/hardware_summary_tables.py` | `tables/hardware_label_instability.tex` | |
+| Figure A1 | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |
+| Figure A2 | `scripts/run_papers.py --skip-fetch` | `figures/provider_share.pdf` | |
+| Figure A3 | — | `overleaf/MS_submission/figures/llm_temperature_timeline.pdf` | drawn by hand |
 
 ## References
 

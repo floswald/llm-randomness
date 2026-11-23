@@ -58,6 +58,8 @@ DASH = "--"
 # Footnote marks in the LaTeX tables; the paper's \TABLE notes explain them.
 NO_ESTIMATE_MARK = "a"   # all T=0 outputs identical: no tone variance, regression not identified
 FOOTNOTES_T0 = {"cbsugpu06-A40x2-gemma-2026-11-16T2055": "b"}   # byte-identical to the single-A40 run
+# The results table names the split explicitly, since its footnote b refers to it
+RESULTS_LABELS = {"cbsugpu06-A40x2-gemma-2026-11-16T2055": "cbsugpu06 (A40 x2, split)"}
 
 
 def tex_label(label: str) -> str:
@@ -185,7 +187,8 @@ def build_results_tex(rows: list) -> str:
         if mark and not t0.startswith("\\multicolumn"):
             t0 += f"$^{{{mark}}}$"
         backend = "MLX" if r["run_id"].startswith(("PTL", "PCPEM", "il-lv")) else "CUDA"
-        body.append(f"{tex_label(r['label'])} & {backend} & {t0} & "
+        label = RESULTS_LABELS.get(r["run_id"], r["label"])
+        body.append(f"{tex_label(label)} & {backend} & {t0} & "
                     f"{coef_cell(r['coef_mean_T1.5'], r['coef_sd_T1.5'])}")
     return tex_tabular("llcc", "Hardware & Backend & $T{=}0$ coefficient (SD) & "
                        "$T{=}1.5$ mean coefficient (SD)", body)

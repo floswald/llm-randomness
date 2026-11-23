@@ -104,7 +104,10 @@ urlcolor=blue}
   }
   \newcommand{\TABLE}[3]{\caption{#1}#2\par\smallskip\noindent{\footnotesize #3}}
   \newcommand{\FIGURE}[3]{\centering#1\caption{#2}\par\smallskip\noindent{\footnotesize #3}}
-  \newenvironment{APPENDICES}{\appendix}{}
+  % Appendix exhibits are numbered Table A1, Figure A1, ... across all appendix sections
+  \newenvironment{APPENDICES}{\appendix
+    \setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}%
+    \setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}}{}
   \newcommand{\ACKNOWLEDGMENT}[1]{\par\bigskip\noindent\textbf{Acknowledgments.} #1}
 \else
   %% Setup of the equation numbering system. Outcomment only one.
@@ -499,20 +502,7 @@ Our metrics of interest are the ones from Section \ref{sec:illustration}: the se
 \TABLE
 {Gemma-4 results on different hardware.\label{tab:hardware}}
 {\small
-\begin{tabular}{llcc}
-\toprule
-Hardware & Backend & $T{=}0$ coefficient (SD) & $T{=}1.5$ mean coefficient (SD) \\
-\midrule
-PTL11077 (M1 Pro) --- reference & MLX & $-0.1224$ (0) & $-0.1245$ (0.0261) \\
-PCPEM52119 (M4) & MLX & $-0.1386$ (0) & $-0.1335$ (0.0351) \\
-il-lv39 (M4 Max) & MLX & $-0.1386$ (0) & $-0.1361$ (0.0315) \\
-cbsugpu06 (A40) & CUDA & $-0.0718$ (0) & $-0.104$ (0.113) \\
-cv-ai (RTX 3060 $\times$2) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.0505$ (0.129) \\
-cbsugpu06 (A40 $\times$2, split) & CUDA & $-0.0718$ (0)$^{b}$ & $-0.104$ (0.113) \\
-cbsugpu10 (RTX 6000 Ada) & CUDA & $-0.0718$ (0) & $-0.088$ (0.100) \\
-cv-ai (RTX 3060 $\times$2, re-run) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.051$ (0.129) \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_results.tex}}
 {\footnotesize $^{a}$No estimate: all 20,000 $T{=}0$ outputs on this card are classified \textit{neutral}, so tone has zero variance and the regression is not identified. Reproduced byte-identically on a re-run, so this is a stable property of the card/driver, and not a fluke. $^{b}$Byte-identical to the single-A40 run; splitting the model across two cards is not the cause of the RTX 3060's zero variance.}
 \end{table}
 
@@ -545,20 +535,7 @@ We then extended the same two diagnostics used for the main-text models in Secti
 \TABLE
 {SD(coef) across runs relative to mean within-run SE, by machine.\label{tab:hardware-variance}}
 {\small
-\begin{tabular}{lcc}
-\toprule
-Machine & SD(coef)/mean SE, $T{=}0$ & SD(coef)/mean SE, $T{=}1.5$ \\
-\midrule
-PTL11077 (M1 Pro) --- reference & $<0.001$ & 0.183 \\
-PCPEM52119 (M4) & $<0.001$ & 0.247 \\
-il-lv39 (M4 Max) & $<0.001$ & 0.222 \\
-cbsugpu06 (A40) & $<0.001$ & 0.486 \\
-cv-ai (RTX 3060 $\times$2) & ---$^{a}$ & 0.550 \\
-cbsugpu06 (A40 $\times$2) & $<0.001$ & 0.486 \\
-cbsugpu10 (RTX 6000 Ada) & $<0.001$ & 0.424 \\
-cv-ai (RTX 3060 $\times$2, re-run) & ---$^{a}$ & 0.550 \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_variance_diagnostics.tex}}
 {\footnotesize $^{a}$No tone variance at $T{=}0$ on this card (all outputs \textit{neutral}), so the ratio is undefined.}
 \end{table}
 
@@ -566,20 +543,7 @@ cv-ai (RTX 3060 $\times$2, re-run) & ---$^{a}$ & 0.550 \\
 \TABLE
 {Label instability by machine: $K$ = firms ever taking more than one label across 200 runs (/100); $k$ = mean per-run disagreement with each firm's own majority-vote label; agreement = mean pairwise run agreement.\label{tab:hardware-label}}
 {\small
-\begin{tabular}{lcccccc}
-\toprule
-Machine & $K$ ($T{=}0$) & $k$ ($T{=}0$) & Agreement \% ($T{=}0$) & $K$ ($T{=}1.5$) & $k$ ($T{=}1.5$) & Agreement \% ($T{=}1.5$) \\
-\midrule
-PTL11077 (M1 Pro) --- reference & 0 & 0.0 & 100.0 & 25 & 1.69 & 97.8 \\
-PCPEM52119 (M4) & 0 & 0.0 & 100.0 & 31 & 0.99 & 98.3 \\
-il-lv39 (M4 Max) & 0 & 0.0 & 100.0 & 31 & 0.96 & 98.3 \\
-cbsugpu06 (A40) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
-cv-ai (RTX 3060 $\times$2) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.6 \\
-cbsugpu06 (A40 $\times$2) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
-cbsugpu10 (RTX 6000 Ada) & 0 & 0.0 & 100.0 & 58 & 1.47 & 97.7 \\
-cv-ai (RTX 3060 $\times$2, re-run) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.7 \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_label_instability.tex}}
 {}
 \end{table}
 
