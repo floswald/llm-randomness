@@ -181,7 +181,7 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
 ## Instructions for Replicators
 
 1. Install Python 3.13 (the reference machine used 3.13.5).
-2. Create a virtual environment and install the dependencies. On Apple Silicon macOS, install the exact reference environment:
+2. Create the virtual environment `.venv` in the project root and install the dependencies. On Apple Silicon macOS, install the exact reference environment:
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
@@ -211,7 +211,7 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
    ```bash
    make all
    ```
-   Pass another interpreter with `PY`, for example `make exhibits PY=.venv/bin/python`. Run single providers with `make labels-local`, `make labels-deepseek` or `make labels-gpt`.
+   The `Makefile` runs every step with the Python of `.venv`. Run single providers with `make labels-local`, `make labels-deepseek` or `make labels-gpt`.
 6. Optionally, run the tests with `make test`.
 
 The API runs bill your own account. Try each runner on one run per firm first:
