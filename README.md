@@ -27,7 +27,7 @@ The Chartered Association of Business Schools maintains a list of academic journ
 - URL: https://charteredabs.org/academic-journal-guide/academic-journal-guide-2024
 - Access: free, registration required
 - License: proprietary
-- Download method: manual
+- Download method: manual (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/journals.xlsx` (only the subset of 145 journals rated 4* or 4)
 
 #### OpenAlex
@@ -38,8 +38,8 @@ OpenAlex is an open index of more than 300 million scholarly works, run by the n
 - URL: https://help.openalex.org/api/
 - Access: free; an API key (free registration) is required to page beyond 200 results per query
 - License: CC0, except abstracts. OpenAlex does not distribute abstracts as plain text "for legal reasons": publishers usually hold their copyright.
-- Download method: automatic
-- Original data included: yes, in `data/llm_mentions.xlsx` (for the last run on 2026-11-23). 
+- Download method: automatic (last retrievend on 2026-11-23)
+- Original data included: yes, in `data/llm_mentions.xlsx`. 
 
 We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. It also omits the 4 matches that the false-positive filter in `run_papers.py` drops after re-checking the abstract. Running `scripts/run_papers.py` on the shipped data reproduces Figures 1, A1 and A2.
 
@@ -51,7 +51,7 @@ The S&P 500 index comprises roughly 500 large US companies listed on US exchange
 - URL: https://en.wikipedia.org/wiki/List_of_S%26P_500_companies
 - Access: public
 - License: CC BY-SA 4.0
-- Download method: manual
+- Download method: manual (last retrieved on 2026-11-13)
 - Original data included: yes, `data/sp500_constituents.csv`
 
 #### SEC Annual Filings
@@ -62,8 +62,8 @@ US public companies file an annual report on Form 10-K with the Securities and E
 - URL: https://www.sec.gov/edgar/search/ (filings); https://data.sec.gov/submissions/ (filing metadata)
 - Access: public, no registration
 - License: public domain
-- Download method: automatic
-- Original data included: partly. The package ships the excerpts used in the analysis; the full filings are on Zenodo.
+- Download method: automatic (last retrievend on 2026-11-13)
+- Original data included: partly. The repository ships the Item 1 and Item 1A excerpts of the 100 firms that Part 2 reads, in `data/sec_filings/item1_and_item1a_excerpts/`. The full filings are on Zenodo: `full_10k_filings_raw_html.tar.gz`, `full_10k_filings_text.tar.gz` and `full_10k_filings_manifest.csv`. To rebuild the excerpts from them, put the three files in `data/sec_filings/`, unpack both archives there and run `scripts/build_10k_corpus.py --skip-fetch` (see [10-K corpus reproduction](#10-k-corpus-reproduction-optional)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026; the pipeline counts a fiscal year ending in the first week of January towards the previous year.
 
 #### Yahoo Finance
 
@@ -73,10 +73,8 @@ Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 
 - URL: https://finance.yahoo.com/
 - Access: public, no registration
 - License: Yahoo terms of service; personal, non-commercial use
-- Download method: automatic, and only if the files below are missing
+- Download method: automatic (last retrievend on 2026-11-13)
 - Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices of the reference run and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm. 
-
-The sentiment scripts read the returns from these files and download nothing while both files exist; delete them to download fresh data. EA has no price data for 2025, so 99 of the 100 firms have a return. 
 
 #### Gemma LLM Weights
 
@@ -100,8 +98,8 @@ Pinning the revision guarantees byte-identical weights for every download from H
 | AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024 | Excel | Repository |
 | OpenAlex | `data/llm_mentions.xlsx` | Articles from `data/journals.xlsx` matched to LLM mentions between 2020-2026 | Excel | Repository |
 | S&P 500 constituents | `data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
-| SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
-| SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
+| SEC EDGAR | `data/sec_filings/item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
+| SEC EDGAR | `data/sec_filings/raw_html/`, `data/sec_filings/text/`, `data/sec_filings/full_10k_filings_manifest.csv` | Full fiscal-year-2025 10-Ks of the 100 firms and their manifest | HTML, text, CSV | Zenodo |
 | Yahoo Finance | `data/yahoo_prices_raw.csv` | Daily adjusted prices per firm, 2025 | CSV | Repository |
 | Yahoo Finance | `data/yahoo_returns_annual.csv` | Calendar-2025 return per firm | CSV | Repository |
 | Gemma weights | `gemma-4-26b-a4b-it-UD-MLX-4bit/` | Model weights | safetensors | Zenodo |
@@ -181,7 +179,7 @@ export DEEPSEEK_API_KEY=...
 python scripts/run_protocol_deepseek.py
 ```
 
-Each script reads the filings shipped in `item1_and_item1a_excerpts/`. For full reproducibility, `scripts/build_10k_corpus.py` (see below) rebuilds that corpus from scratch via SEC EDGAR.
+Each script reads the firm excerpts shipped in `data/sec_filings/item1_and_item1a_excerpts/`. To rebuild them, from the Zenodo filings or from scratch via SEC EDGAR, see [10-K corpus reproduction](#10-k-corpus-reproduction-optional).
 
 **The two API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
 
@@ -259,7 +257,7 @@ scripts/                             CLI entry points
 notebooks/                           original notebooks -- historical reference, not maintained
 data/journals.xlsx                   145 AJG 2024 4*/4 journals with ISSNs
 data/sp500_constituents.csv          S&P 500 firm list, the input of the 10-K corpus pipeline
-item1_and_item1a_excerpts/           Item 1 and Item 1A excerpts, one file per firm, 100 firms
+data/sec_filings/item1_and_item1a_excerpts/  Item 1 and Item 1A excerpts, one file per firm, 100 firms (Part 2 input)
 tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
@@ -641,13 +639,25 @@ Also: BOS is prepended even though the tokenizer omits it, because without it th
 
 ## 10-K corpus reproduction (optional)
 
-`item1_and_item1a_excerpts/` ships pre-built. To rebuild it from scratch (e.g. to verify the extraction logic, or because you want a different firm subset):
+Part 2 reads the Item 1 and Item 1A excerpts in `data/sec_filings/item1_and_item1a_excerpts/`, which ship with the repository. Everything else in `data/sec_filings/` is gitignored. To verify the excerpts, rebuild them from the archived filings (recommended) or from scratch via SEC EDGAR. From scratch:
 
 ```
 python scripts/build_10k_corpus.py --subset-n 50
 ```
 
-This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** under `data/replication_10k_corpus/data/full_filings/`. Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
+This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** under `data/sec_filings/` (gitignored). Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
+
+To rebuild from the archived filings instead of EDGAR, download the three SEC files from Zenodo into `data/sec_filings/`, unpack them and skip the fetch:
+
+```
+cd data/sec_filings
+tar -xzf full_10k_filings_raw_html.tar.gz
+tar -xzf full_10k_filings_text.tar.gz
+cd ../..
+python scripts/build_10k_corpus.py --skip-fetch
+```
+
+This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step downloads two small pinned tokenizers from Hugging Face. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`.
 
 Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → extract Item 1A (`extract_item1a.py`) → extract Item 1 + prepend it (`extract_item1_item1a.py`) → token-count with pinned Qwen/Gemma tokenizers → select the `--subset-n` shortest filings by Gemma token count. Only the last three mechanical steps (presence flag, token counting, subset selection) live in `build_10k_corpus.py` itself; the three extraction steps are the validated modules in `src/llm_randomness/filings/`.
 

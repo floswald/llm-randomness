@@ -24,7 +24,7 @@ quantizes on load). See README.md.
 Usage:
     python scripts/run_protocol_gemma.py
     python scripts/run_protocol_gemma.py --backend cuda --precision 4bit --device auto
-    python scripts/run_protocol_gemma.py --n-runs 5 --corpus-dir ./item1_and_item1a_excerpts
+    python scripts/run_protocol_gemma.py --n-runs 5 --corpus-dir data/sec_filings/item1_and_item1a_excerpts
 """
 import argparse
 import platform
@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from llm_randomness.paths import NO_EXCERPTS_HINT
 from llm_randomness.providers import gemma as gm
 
 
@@ -45,7 +46,7 @@ def default_backend() -> str:
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--corpus-dir", default=str(ROOT / "item1_and_item1a_excerpts"))
+    p.add_argument("--corpus-dir", default=str(gm.CORPUS_DIR))
     p.add_argument("--results-dir", default=str(ROOT / "results_gemma"))
     p.add_argument("--output-dir", default=str(ROOT / "data"),
                     help="where the combined CSV, regression table, and t-stat figures are written "
@@ -82,7 +83,7 @@ def main():
     print(f"Results will be written to {gm.RESULTS_DIR.resolve()}")
     print(f"Combined CSV/regressions/figures will be written to {gm.DATA_DIR.resolve()}")
     if n_files == 0:
-        raise SystemExit(f"No excerpts found at {gm.CORPUS_DIR.resolve()}")
+        raise SystemExit(f"No excerpts found at {gm.CORPUS_DIR.resolve()}. {NO_EXCERPTS_HINT}")
 
     if backend == "mlx":
         gm.run_all()

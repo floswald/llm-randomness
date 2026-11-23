@@ -24,12 +24,13 @@ import pandas as pd
 import statsmodels.api as sm
 from tqdm.auto import tqdm
 
+from ..paths import EXCERPTS_DIR
 from ..returns import RETURN_PERIOD, fetch_returns  # shared; reads data/yahoo_*.csv if present
 
 MODEL_ID = "claude-opus-5"
 MODEL_LABEL = MODEL_ID
 
-FILINGS_DIR = Path("./item1_and_item1a_excerpts")
+FILINGS_DIR = EXCERPTS_DIR
 RESULTS_DIR = Path("./results_anthropic")
 
 N_RUNS = 200       # repeated calls per firm (no temperature axis)

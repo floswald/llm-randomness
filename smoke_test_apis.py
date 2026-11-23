@@ -15,7 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 FIRMS = ["CPT", "CSX"]  # 2 smallest excerpts by file size
-FILINGS_DIR = Path(__file__).resolve().parent / "item1_and_item1a_excerpts"
+FILINGS_DIR = Path(__file__).resolve().parent / "data" / "sec_filings" / "item1_and_item1a_excerpts"
 
 
 def _excerpts():

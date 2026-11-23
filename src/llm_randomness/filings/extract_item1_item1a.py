@@ -1,5 +1,5 @@
 """Extract Item 1 (Business) + Item 1A (Risk Factors) combined, for every
-firm with an already-validated Item 1A start/end (data/item1a_extraction_log.csv).
+firm with an already-validated Item 1A start/end (data/sec_filings/item1a_extraction_log.csv).
 
 Reuses the cross-reference filtering validated for Item 1A (extract_item1a.py) —
 including all 7 boilerplate phrasings discovered while building that
@@ -14,8 +14,8 @@ cross-reference to "Item 1" that slips past the phrase filters would produce
 an implausibly short Item-1-to-Item-1A span, so any candidate below
 MIN_ITEM1_CHARS is skipped in favor of the next surviving one.
 
-Output: data/item1_and_item1a_excerpts/<ticker>.txt,
-        data/item1_item1a_extraction_log.csv
+Output: data/sec_filings/item1_and_item1a_excerpts/<ticker>.txt,
+        data/sec_filings/item1_item1a_extraction_log.csv
 """
 
 import re
@@ -25,8 +25,9 @@ import pandas as pd
 
 from .extract_item1a import CROSSREF_PHRASE, QUOTE_IMMEDIATELY_BEFORE, is_cross_reference
 
-ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
-OUT_DIR = ROOT / "data" / "item1_and_item1a_excerpts"
+from .fetch_full_10k import MANIFEST_PATH, SEC_DIR, text_file
+
+OUT_DIR = SEC_DIR / "item1_and_item1a_excerpts"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 ITEM1_PAT = re.compile(r"item\s*1\b(?!\s*[abc]|\s*\d)", re.IGNORECASE)
@@ -104,9 +105,9 @@ TARGET_SUCCESSES = 250
 def main():
     from tqdm import tqdm
 
-    item1a_log = pd.read_csv(ROOT / "data" / "item1a_extraction_log.csv")
+    item1a_log = pd.read_csv(SEC_DIR / "item1a_extraction_log.csv")
     item1a_ok = item1a_log[item1a_log["status"] == "ok"].set_index("ticker")
-    manifest = pd.read_csv(ROOT / "data" / "full_filings_manifest.csv").set_index("ticker")
+    manifest = pd.read_csv(MANIFEST_PATH).set_index("ticker")
 
     # Try ALL firms with a validated Item 1A, in ascending Item 1A size
     # order, and stop once TARGET_SUCCESSES combined excerpts have been
@@ -114,7 +115,7 @@ def main():
     # sort first) and pulls in just enough of the next-smallest firms to
     # replace the ones that don't extract cleanly — rather than continuing
     # to chase individual cross-reference phrasings on the original 23.
-    item1a_tok = pd.read_csv(ROOT / "data" / "item1a_token_counts.csv").set_index("ticker")
+    item1a_tok = pd.read_csv(SEC_DIR / "item1a_token_counts.csv").set_index("ticker")
     item1a_ok = item1a_ok.join(item1a_tok["qwen_tokens"]).sort_values("qwen_tokens")
 
     print(f"{len(item1a_ok)} candidate firms available; targeting {TARGET_SUCCESSES} successes")
@@ -125,7 +126,7 @@ def main():
     for ticker, row in item1a_ok.iterrows():
         if n_success >= TARGET_SUCCESSES:
             break
-        text = Path(manifest.loc[ticker, "extracted_text_path"]).read_text(encoding="utf-8")
+        text = text_file(manifest.loc[ticker, "extracted_text_path"]).read_text(encoding="utf-8")
         item1a_start, item1a_end = int(row["start"]), int(row["end"])
 
         result = find_item1_start(text, item1a_start)
@@ -141,7 +142,7 @@ def main():
     pbar.close()
 
     log = pd.DataFrame(log_rows)
-    log.to_csv(ROOT / "data" / "item1_item1a_extraction_log.csv", index=False)
+    log.to_csv(SEC_DIR / "item1_item1a_extraction_log.csv", index=False)
     print(f"\nTried {len(log)} candidates to reach {n_success} successes")
     print(f"{'='*70}")
     print(log["status"].value_counts().to_string())

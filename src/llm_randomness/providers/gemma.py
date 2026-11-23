@@ -39,10 +39,11 @@ import pandas as pd
 import statsmodels.api as sm
 import difflib
 
+from ..paths import EXCERPTS_DIR
 from ..returns import RETURN_PERIOD, fetch_returns  # shared; reads data/yahoo_*.csv if present
 
 ROOT = Path.cwd()
-CORPUS_DIR = ROOT / "item1_and_item1a_excerpts"   # <-- annual-report excerpts shipped with this package
+CORPUS_DIR = EXCERPTS_DIR   # data/sec_filings/item1_and_item1a_excerpts, built by build_10k_corpus.py
 RESULTS_DIR = ROOT / "results_gemma"              # <-- where output CSVs go
 DATA_DIR = ROOT / "data"                          # <-- combined CSV, regression table, figures
 

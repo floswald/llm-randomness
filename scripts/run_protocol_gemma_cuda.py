@@ -30,11 +30,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from llm_randomness.paths import EXCERPTS_DIR
 from llm_randomness.manifest import write_manifest
 from llm_randomness.providers.gemma_cuda import GEMMA_REPO, GEMMA_REVISION, run_config
 
 ROOT = Path(__file__).resolve().parent.parent
-CORPUS_DIR = ROOT / "item1_and_item1a_excerpts"
+CORPUS_DIR = EXCERPTS_DIR
 RESULTS_DIR = ROOT / "results_gemma_cuda"
 
 INSTRUCTION = (
@@ -60,7 +61,7 @@ def build_prompt(excerpt: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--firm", default="AAPL", help="ticker, matches item1_and_item1a_excerpts/<firm>.txt")
+    parser.add_argument("--firm", default="AAPL", help="ticker, matches data/sec_filings/item1_and_item1a_excerpts/<firm>.txt")
     parser.add_argument("--n-repeats", type=int, default=20)
     parser.add_argument("--device", default="auto", help="device_map value, 'auto' splits across visible GPUs")
     parser.add_argument("--max-tokens", type=int, default=10)

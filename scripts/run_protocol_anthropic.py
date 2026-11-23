@@ -8,7 +8,7 @@ that's N_RUNS * (firm count) calls, billed to your Anthropic account.
 Usage:
     export ANTHROPIC_API_KEY=sk-ant-...
     python scripts/run_protocol_anthropic.py
-    python scripts/run_protocol_anthropic.py --n-runs 5 --filings-dir ./item1_and_item1a_excerpts
+    python scripts/run_protocol_anthropic.py --n-runs 5 --filings-dir data/sec_filings/item1_and_item1a_excerpts
 """
 import argparse
 import os
@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from llm_randomness.paths import NO_EXCERPTS_HINT
 from llm_randomness.providers import anthropic as claude
 
 
@@ -50,7 +51,7 @@ def main():
     print(f"{n_files} firm excerpts found at {claude.FILINGS_DIR.resolve()}")
     print(f"Results will be written to {claude.RESULTS_DIR.resolve()}")
     if n_files == 0:
-        raise SystemExit(f"No excerpts found at {claude.FILINGS_DIR.resolve()}")
+        raise SystemExit(f"No excerpts found at {claude.FILINGS_DIR.resolve()}. {NO_EXCERPTS_HINT}")
 
     client = claude.build_client(args.api_key)
     claude.run_all(client)

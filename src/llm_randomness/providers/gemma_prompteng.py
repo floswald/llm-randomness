@@ -47,10 +47,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..paths import EXCERPTS_DIR
 from .gemma import RETURN_PERIOD, fetch_returns  # identical across providers
 
 ROOT = Path.cwd()
-CORPUS_DIR = ROOT / "item1_and_item1a_excerpts"
+CORPUS_DIR = EXCERPTS_DIR
 RESULTS_DIR = ROOT / "results_gemma_prompteng"
 LOGIT_CSV = RESULTS_DIR / "logit_margins.csv"
 

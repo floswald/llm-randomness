@@ -8,7 +8,7 @@ calls unchanged; the simple mechanical steps (presence flag, token count, subset
 are defined here, same as in the original notebook.
 
 This makes ~500 live requests to SEC EDGAR and writes ~2.3 GB of raw filings under
-data/replication_10k_corpus/data/full_filings/. Budget disk space and time (up to a
+data/sec_filings/ (gitignored). Budget disk space and time (up to a
 few hours). EDGAR is public (no API key), but its policy requires a descriptive
 User-Agent -- set yours at the top of
 src/llm_randomness/filings/fetch_full_10k.py (HEADERS).
@@ -19,6 +19,7 @@ on when this runs -- a later run can pick up newer filings.
 Usage:
     python scripts/build_10k_corpus.py
     python scripts/build_10k_corpus.py --subset-n 50 --skip-fetch   # rerun extraction+filter only
+    python scripts/build_10k_corpus.py --tickers SNA TXT            # (re)fetch only these firms
 """
 import argparse
 import shutil
@@ -31,7 +32,7 @@ import pandas as pd
 
 from llm_randomness.filings import extract_item1a, extract_item1_item1a, fetch_full_10k
 
-DATA = fetch_full_10k.DATA  # data/replication_10k_corpus/data -- shared anchor with the 3 filing modules
+DATA = fetch_full_10k.SEC_DIR  # data/sec_filings -- shared anchor with the 3 filing modules
 CORPUS_DIR = DATA / "item1_and_item1a_excerpts"
 TOKEN_COUNTS_CSV = DATA / "item1_item1a_token_counts.csv"
 
@@ -71,12 +72,11 @@ def flag_item1a_presence(out_csv: Path) -> None:
     rejected downstream, so this only needs to avoid false negatives."""
     import re
     pat = re.compile(r"item\s*1\s*a\b", re.IGNORECASE)
-    manifest = pd.read_csv(DATA / "full_filings_manifest.csv")
+    manifest = pd.read_csv(fetch_full_10k.MANIFEST_PATH)
     ok = manifest[manifest["status"] == "ok"]
     rows = []
     for _, r in ok.iterrows():
-        # extracted_text_path is stored relative to fetch_full_10k.ROOT, not cwd.
-        text = (fetch_full_10k.ROOT / r["extracted_text_path"]).read_text(encoding="utf-8")
+        text = fetch_full_10k.text_file(r["extracted_text_path"]).read_text(encoding="utf-8")
         rows.append({"ticker": r["ticker"], "has_item1a": bool(pat.search(text))})
     pd.DataFrame(rows).to_csv(out_csv, index=False)
 
@@ -102,6 +102,8 @@ def parse_args():
     p.add_argument("--subset-start", type=int, default=0, help="rank to start the subset at (for a later slice)")
     p.add_argument("--skip-fetch", action="store_true",
                     help="skip step 1 (EDGAR fetch) -- reuse an existing manifest")
+    p.add_argument("--tickers", nargs="+", metavar="TICKER",
+                   help="fetch only these tickers (re-fetching them even if already in the manifest)")
     return p.parse_args()
 
 
@@ -110,7 +112,7 @@ def main():
 
     if not args.skip_fetch:
         print("Step 1: fetching full 10-Ks from EDGAR...")
-        fetch_full_10k.main()
+        fetch_full_10k.main(args.tickers)
     else:
         print("Skipping step 1 (--skip-fetch)")
 

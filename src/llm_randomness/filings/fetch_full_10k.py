@@ -12,6 +12,9 @@ Design goals (this replaces the earlier, buggy Item-1A-section extractor):
     For a calendar-fiscal-year firm this is filed in early 2026; for an
     offset fiscal year (e.g. NVDA, year-end late January) this is the
     filing covering Feb 2024-Jan 2025, filed around Feb-Mar 2025.
+    Exception: a 52/53-week year ending in the first week of January
+    counts for the previous calendar year (Snap-on and Textron end
+    fiscal 2025 on 2026-01-03; see fiscal_year_of).
   * Form type filter: exactly "10-K" (excludes 10-K/A amendments,
     10-K405, 10-KSB, NT 10-K, etc.) — documented, not silent.
   * FULL document text is kept — no section-boundary heuristic of any
@@ -23,10 +26,10 @@ Design goals (this replaces the earlier, buggy Item-1A-section extractor):
   * Resumable: firms already fetched successfully are skipped on rerun.
   * Rate-limited and retried, per SEC's fair-access request.
 
-Output:
-  data/full_filings/raw_html/<CIK>_<accession>.html
-  data/full_filings/text/<CIK>_<accession>.txt
-  data/full_filings_manifest.csv   (one row per TICKER, 503 rows)
+Output (data/sec_filings/):
+  raw_html/<CIK>_<accession>.html
+  text/<CIK>_<accession>.txt
+  full_10k_filings_manifest.csv   (one row per TICKER)
 """
 
 import hashlib
@@ -43,21 +46,21 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 REPO = Path(__file__).resolve().parents[3]
-CONSTITUENTS = REPO / "data" / "sp500_constituents.csv"   # input: the firm list (shipped)
-ROOT = REPO / "data" / "replication_10k_corpus"            # outputs: built by the pipeline
-DATA = ROOT / "data"
-RAW_DIR = DATA / "full_filings" / "raw_html"
-TEXT_DIR = DATA / "full_filings" / "text"
-MANIFEST_PATH = DATA / "full_filings_manifest.csv"
+CONSTITUENTS = (
+    REPO / "data" / "sp500_constituents.csv"
+)  # input: the firm list (shipped)
+SEC_DIR = REPO / "data" / "sec_filings"  # filings + everything built from them
+RAW_DIR = SEC_DIR / "raw_html"
+TEXT_DIR = SEC_DIR / "text"
+MANIFEST_PATH = SEC_DIR / "full_10k_filings_manifest.csv"
 
 HEADERS = {"User-Agent": "cascad-research contact@hec.fr"}
 FISCAL_YEAR = 2025
 FORM_TYPE = "10-K"  # exact match only — excludes 10-K/A, 10-K405, 10-KSB, NT 10-K
-REQUEST_DELAY = 0.25  # seconds between SEC requests (well under the 10 req/s fair-access limit)
+REQUEST_DELAY = (
+    0.25  # seconds between SEC requests (well under the 10 req/s fair-access limit)
+)
 MAX_RETRIES = 4
-
-RAW_DIR.mkdir(parents=True, exist_ok=True)
-TEXT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -72,12 +75,12 @@ def get_with_retry(url: str, **kwargs) -> requests.Response:
             if r.status_code == 200:
                 return r
             if r.status_code == 429 or r.status_code >= 500:
-                time.sleep(2 ** attempt)  # backoff
+                time.sleep(2**attempt)  # backoff
                 continue
             r.raise_for_status()
         except requests.RequestException as e:
             last_exc = e
-            time.sleep(2 ** attempt)
+            time.sleep(2**attempt)
     raise RuntimeError(f"Failed after {MAX_RETRIES} retries: {url} ({last_exc})")
 
 
@@ -96,13 +99,15 @@ def all_10k_filings(cik: int) -> list[dict]:
         for i in range(n):
             if block["form"][i] != FORM_TYPE:
                 continue
-            out.append({
-                "accessionNumber": block["accessionNumber"][i],
-                "filingDate": block["filingDate"][i],
-                "reportDate": block.get("reportDate", [None] * n)[i],
-                "primaryDocument": block["primaryDocument"][i],
-                "size": block.get("size", [None] * n)[i],
-            })
+            out.append(
+                {
+                    "accessionNumber": block["accessionNumber"][i],
+                    "filingDate": block["filingDate"][i],
+                    "reportDate": block.get("reportDate", [None] * n)[i],
+                    "primaryDocument": block["primaryDocument"][i],
+                    "size": block.get("size", [None] * n)[i],
+                }
+            )
         return out
 
     filings = extract(data["filings"]["recent"])
@@ -117,13 +122,21 @@ def all_10k_filings(cik: int) -> list[dict]:
     return filings
 
 
+def fiscal_year_of(report_date: str) -> int:
+    """Fiscal year a period-of-report date belongs to. A 52/53-week fiscal year can end
+    in the first days of January (Snap-on and Textron: 2026-01-03 for fiscal 2025);
+    such a year is labelled by the calendar year it mostly covers."""
+    year, month, day = (int(x) for x in report_date[:10].split("-"))
+    return year - 1 if (month == 1 and day <= 7) else year
+
+
 def select_fy2025_10k(filings: list[dict]) -> dict:
     """Pick the 10-K whose reportDate falls in FISCAL_YEAR. Returns a dict
     with 'status' (ok / no_match / multiple_match) and 'filing' (the
     selected filing, or None) and 'candidates' (all matches, for audit)."""
     matches = [
         f for f in filings
-        if f["reportDate"] and f["reportDate"][:4] == str(FISCAL_YEAR)
+        if f["reportDate"] and fiscal_year_of(f["reportDate"]) == FISCAL_YEAR
     ]
     if not matches:
         return {"status": "no_match", "filing": None, "candidates": []}
@@ -164,7 +177,7 @@ def fetch_and_extract(cik: int, filing: dict) -> dict:
         if header.parent is not None:
             header.decompose()
             n_stripped += 1
-    for el in soup.select('[style]'):
+    for el in soup.select("[style]"):
         # select() snapshots the tree up front; decomposing a parent
         # detaches its descendants (still in this list) from the tree,
         # so skip anything already removed by an earlier iteration.
@@ -184,19 +197,31 @@ def fetch_and_extract(cik: int, filing: dict) -> dict:
 
     return {
         "doc_url": doc_url,
-        "raw_html_path": str(raw_path.relative_to(ROOT)),
+        "raw_html_path": str(raw_path.relative_to(SEC_DIR)),
         "raw_html_sha256": sha256_bytes(raw_html),
         "raw_html_bytes": len(raw_html),
-        "extracted_text_path": str(text_path.relative_to(ROOT)),
+        "extracted_text_path": str(text_path.relative_to(SEC_DIR)),
         "extracted_text_sha256": sha256_bytes(text.encode("utf-8")),
         "extracted_text_chars": len(text),
         "extracted_text_words": len(text.split()),
         "n_hidden_elements_stripped": n_stripped,
-        "has_item1a_marker": bool(__import__("re").search(
-            r"item\s*1a[.\s]*risk\s*factors", text, __import__("re").IGNORECASE)),
-        "has_item7_marker": bool(__import__("re").search(
-            r"item\s*7[.\s]*management", text, __import__("re").IGNORECASE)),
+        "has_item1a_marker": bool(
+            __import__("re").search(
+                r"item\s*1a[.\s]*risk\s*factors", text, __import__("re").IGNORECASE
+            )
+        ),
+        "has_item7_marker": bool(
+            __import__("re").search(
+                r"item\s*7[.\s]*management", text, __import__("re").IGNORECASE
+            )
+        ),
     }
+
+
+def text_file(extracted_text_path: str) -> Path:
+    """The text file a manifest row points to. Resolved by file name inside TEXT_DIR,
+    so manifests written with an older layout (e.g. data/full_filings/text/...) work."""
+    return TEXT_DIR / Path(extracted_text_path).name
 
 
 def load_manifest() -> pd.DataFrame:
@@ -215,15 +240,34 @@ def save_manifest_row(row: dict):
     df.to_csv(MANIFEST_PATH, index=False)
 
 
-def main():
+def main(tickers: list[str] | None = None):
+    """Fetch every constituent not yet in the manifest. With `tickers`, fetch only those
+    tickers, retrying them even if the manifest already has a row for them."""
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    TEXT_DIR.mkdir(parents=True, exist_ok=True)
     constituents = pd.read_csv(CONSTITUENTS)
     constituents["CIK"] = constituents["CIK"].astype(int)
+    if tickers:
+        constituents = constituents[constituents["Symbol"].isin(tickers)].reset_index(drop=True)
+        unknown = sorted(set(tickers) - set(constituents["Symbol"]))
+        if unknown:
+            raise ValueError(f"not in {CONSTITUENTS.name}: {unknown}")
 
     done = load_manifest()
     # "ok"/"multiple_match"/"no_match" all completed a full attempt already;
     # only fetch_error (transient) is worth retrying automatically on resume.
-    done_tickers = (set(done.loc[done["status"].isin(["ok", "multiple_match", "no_match"]), "ticker"])
-                    if len(done) else set())
+    done_tickers = (
+        set(
+            done.loc[
+                done["status"].isin(["ok", "multiple_match", "no_match"]), "ticker"
+            ]
+        )
+        if len(done)
+        else set()
+    )
+
+    if tickers:
+        done_tickers -= set(tickers)
 
     # Fetch once per unique CIK (some tickers share a filer: GOOG/GOOGL, etc.)
     cik_result_cache: dict[int, dict] = {}
@@ -232,10 +276,10 @@ def main():
     for i, row in constituents.iterrows():
         ticker, cik = row["Symbol"], int(row["CIK"])
         if ticker in done_tickers:
-            print(f"[{i+1}/{n}] {ticker}: already done, skipping")
+            print(f"[{i + 1}/{n}] {ticker}: already done, skipping")
             continue
 
-        print(f"[{i+1}/{n}] {ticker} (CIK {cik})...")
+        print(f"[{i + 1}/{n}] {ticker} (CIK {cik})...")
         try:
             if cik in cik_result_cache:
                 result = cik_result_cache[cik]
@@ -246,8 +290,9 @@ def main():
 
                 if sel["status"] == "no_match":
                     result = {
-                        "status": "no_match", "n_10k_filings_total": len(filings),
-                        "notes": "No 10-K with reportDate in FY2025 found for this CIK.",
+                        "status": "no_match",
+                        "n_10k_filings_total": len(filings),
+                        "notes": f"No 10-K for fiscal year {FISCAL_YEAR} found for this CIK.",
                     }
                 else:
                     fetched = fetch_and_extract(cik, sel["filing"])
@@ -259,30 +304,47 @@ def main():
                         "primary_document": sel["filing"]["primaryDocument"],
                         "n_10k_filings_total": len(filings),
                         "n_fy2025_candidates": len(sel["candidates"]),
-                        "notes": ("Multiple FY2025 10-Ks found; took latest reportDate — REVIEW."
-                                 if sel["status"] == "multiple_match" else ""),
+                        "notes": (
+                            "Multiple FY2025 10-Ks found; took latest reportDate — REVIEW."
+                            if sel["status"] == "multiple_match"
+                            else ""
+                        ),
                         **fetched,
                     }
                 cik_result_cache[cik] = result
 
-            save_manifest_row({
-                "ticker": ticker, "company": row["Security"], "cik": cik,
-                "sector": row["GICS Sector"], **result,
-            })
+            save_manifest_row(
+                {
+                    "ticker": ticker,
+                    "company": row["Security"],
+                    "cik": cik,
+                    "sector": row["GICS Sector"],
+                    **result,
+                }
+            )
             status = result["status"]
-            extra = f", {result.get('extracted_text_chars', 0):,} chars" if status != "no_match" else ""
+            extra = (
+                f", {result.get('extracted_text_chars', 0):,} chars"
+                if status != "no_match"
+                else ""
+            )
             print(f"  -> {status}{extra}")
 
         except Exception as e:
             print(f"  -> ERROR: {type(e).__name__}: {e}")
-            save_manifest_row({
-                "ticker": ticker, "company": row["Security"], "cik": cik,
-                "sector": row["GICS Sector"], "status": "fetch_error",
-                "notes": f"{type(e).__name__}: {e}",
-            })
+            save_manifest_row(
+                {
+                    "ticker": ticker,
+                    "company": row["Security"],
+                    "cik": cik,
+                    "sector": row["GICS Sector"],
+                    "status": "fetch_error",
+                    "notes": f"{type(e).__name__}: {e}",
+                }
+            )
 
     final = load_manifest()
-    print(f"\n{'='*70}\nDone. {len(final)}/{n} tickers processed.")
+    print(f"\n{'=' * 70}\nDone. {n} tickers processed; {len(final)} in the manifest.")
     print(final["status"].value_counts().to_string())
 
 
