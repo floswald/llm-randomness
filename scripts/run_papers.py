@@ -38,7 +38,7 @@ def main():
     data_dir.mkdir(exist_ok=True)
     fig_dir = ROOT / "figures"
     fig_dir.mkdir(exist_ok=True)
-    wb_path = str(data_dir / "llm_mentions_4.xlsx")
+    wb_path = str(data_dir / "llm_mentions.xlsx")
 
     print("OpenAlex Premium key:", "set (limit tied to key, not IP)" if M.API_KEY else "not set (free polite pool)")
     selected = F.load_journals()

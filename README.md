@@ -17,35 +17,29 @@ All data used in this project are publicly available. We provide part of the req
 
 The data are distributed under a Creative Commons Attribution 4.0 (CC-BY 4.0) license. See LICENSE.txt for details.
 
-- [ ] Clarify whether we can actually use such a permissive license.
-
 ### Details for each data source
 
 #### Academic Journal Guide
 
-The Chartered Association of Business Schools maintains a list of academic journals in business and management, the Academic Journal Guide (AJG). The 2024 edition covers 1,822 journals across 22 fields and grades each on a scale of 1, 2, 3, 4 and 4*, with 4* for journals of distinction. We use the AJG to select the journals for our analysis of LLM mentions in published articles (Part 1).
+The Chartered Association of Business Schools maintains a list of academic journals in business and management, the Academic Journal Guide (AJG). The 2024 edition covers 1,822 journals across 22 fields and grades each on a scale of 1, 2, 3, 4 and 4*, with 4* for journals of distinction. We use the AJG to select the journals for our analysis of LLM mentions in published articles.
 
 - Data source: Chartered Association of Business Schools
 - URL: https://charteredabs.org/academic-journal-guide/academic-journal-guide-2024
 - Access: free, registration required
-- License: proprietary, all rights reserved
+- License: proprietary
 - Download method: manual
-- Original data included: yes, as the 145 journals rated 4* or 4 in `data/journals.xlsx`
-
-- [ ] Clarify whether we are allowed to redistribute this data because it says "all rights reserved".
+- Original data included: yes, in `data/journals.xlsx` (only the subset of 145 journals rated 4* or 4)
 
 #### OpenAlex
 
-OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. Each work record lists its authors, their affiliations, the publishing source, the publication date and the work's citation links. We use OpenAlex to resolve the ISSNs of the AJG journals and to fetch the titles and abstracts of the articles they published from 2020 to 2026.
-
-OpenAlex is a live database: records are added and corrected over time, so a new run will not return exactly the same set of articles. The log of the run behind the paper is `data/run_papers_fetch_log_2026-11-17.txt`.
+OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. Each work record lists its authors, their affiliations, the publishing source, the publication date and the work's citation links. We use OpenAlex to fetch the titles and abstracts of the articles of AJG journals of `data/journals.xlsx` published between 2020 and 2026.
 
 - Data source: OpenAlex API
 - URL: https://help.openalex.org/api/
 - Access: free; an API key (free registration) is required to page beyond 200 results per query
 - License: CC0
 - Download method: automatic
-- Original data included: yes. The ISSNs are the column `issn` of `data/journals.xlsx`; the matched articles are in `data/llm_mentions_4.xlsx`.
+- Original data included: yes, in `data/llm_mentions.xlsx` (for the last run on 2026-11-23).
 
 #### S&P 500 Constituents
 
@@ -57,6 +51,8 @@ The S&P 500 index comprises roughly 500 large US companies listed on US exchange
 - License: CC BY-SA 4.0
 - Download method: manual
 - Original data included: yes, `data/replication_10k_corpus/data/sp500_constituents.csv`
+
+- [ ] Move the data to `data/sp500_constituents.csv`
 
 #### SEC Annual Filings
 
@@ -303,6 +299,7 @@ The suite is offline and free by default (network/paid-API/MLX-marked tests are 
 
 ```
 export OPENALEX_API_KEY=...
+export OPENALEX_MAILTO=you@example.com   # optional: contact email OpenAlex asks API users to send
 ```
 
 **Part 2 requires you to supply your own key, one per provider you run.** Set it as an environment variable — never paste a key into a script or notebook:
@@ -375,6 +372,7 @@ pytest tests/
 
 # 4. Part 1 -- LLM mentions (OpenAlex, free key required for paging -- see API keys)
 export OPENALEX_API_KEY=...
+export OPENALEX_MAILTO=you@example.com   # optional
 python scripts/run_papers.py
 
 # 5. Part 2 -- API providers (need your own keys, these bill your account --

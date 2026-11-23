@@ -8,7 +8,7 @@ workbook.
 
 Entry points:
     load_journals()                      journals (name, ISSN) from journals.xlsx
-    fetch_workbook(path, ...)            harvest -> llm_mentions_4.xlsx, resumable
+    fetch_workbook(path, ...)            harvest -> llm_mentions.xlsx, resumable
     flag_matches(df) / compact_review()  false-positive QA
 
 Workbook sheets: `papers` (one row per paper x matched model), `totals` (papers per
@@ -69,7 +69,7 @@ def _get(url, retries=6):
     url = M._auth(url)                       # append OpenAlex Premium key if set
     for a in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": f"llm-share ({MAILTO})"})
+            req = urllib.request.Request(url, headers={"User-Agent": f"llm-share ({MAILTO})" if MAILTO else "llm-share"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
@@ -230,13 +230,13 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
         chosen, match = None, "notfound"
         if issn:
             d = _get(SRC_API + "?" + urllib.parse.urlencode(
-                {"filter": f"issn:{issn}", "per-page": 1, "select": "id,display_name,issn_l", "mailto": MAILTO}))
+                {"filter": f"issn:{issn}", "per-page": 1, "select": "id,display_name,issn_l"}))
             res = (d or {}).get("results") or []
             if res:
                 chosen, match = res[0], "issn"
         if chosen is None:
             d = _get(SRC_API + "?" + urllib.parse.urlencode(
-                {"search": name, "per-page": 25, "select": "id,display_name,issn_l", "mailto": MAILTO}))
+                {"search": name, "per-page": 25, "select": "id,display_name,issn_l"}))
             res = (d or {}).get("results") or []
             tgt = _norm(name); exact = [s for s in res if _norm(s.get("display_name", "")) == tgt]
             if exact:
@@ -270,7 +270,7 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
                 d = _get(WORKS_API + "?" + urllib.parse.urlencode(
                     {"filter": f"primary_location.source.id:{sid},from_publication_date:{start_date},to_publication_date:{end_date}",
                      "per-page": 200, "cursor": cursor,
-                     "select": "id,title,abstract_inverted_index,publication_date", "mailto": MAILTO}))
+                     "select": "id,title,abstract_inverted_index,publication_date"}))
                 if d is None:
                     complete = False
                     break

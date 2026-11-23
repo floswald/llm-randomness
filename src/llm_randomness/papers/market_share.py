@@ -10,16 +10,18 @@ The harvesting logic lives in fetch_papers.py, which imports this module.
 import os
 import urllib.parse
 
-MAILTO = "guillaume.coqueret@gmail.com"
+# Optional contact email, sent to OpenAlex as `mailto` (its "polite pool").
+MAILTO = os.environ.get("OPENALEX_MAILTO", "").strip()
 
 API_KEY = os.environ.get("OPENALEX_API_KEY", "").strip()
 
 def _auth(url):
-    """Append the OpenAlex premium api_key (if API_KEY is set) to a fully-built URL."""
-    if not API_KEY:
+    """Append the OpenAlex api_key and mailto (each only if set) to a fully-built URL."""
+    params = {k: v for k, v in (("api_key", API_KEY), ("mailto", MAILTO)) if v}
+    if not params:
         return url
     sep = "&" if "?" in url else "?"
-    return url + sep + "api_key=" + urllib.parse.quote(API_KEY)
+    return url + sep + urllib.parse.urlencode(params)
 
 YEARS = list(range(2020, 2027))
 
