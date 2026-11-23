@@ -225,7 +225,7 @@ src/llm_randomness/                  installable package
     openai_gpt.py                    single condition, no temperature exposed -> Figure 2
     gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
 
-Makefile                             all steps; `make` lists them
+Makefile                             all steps; a bare `make` runs `make exhibits`
 scripts/                             CLI entry points
   run_papers.py                      Part 1
   run_protocol_deepseek.py           Part 2, DeepSeek
@@ -310,7 +310,7 @@ cp .env.example .env
 
 ## Reproducing the paper's exhibits
 
-The `Makefile` runs every step. `make` without a target lists them. Each path ends with the paper's figures and tables:
+The `Makefile` runs every step; a bare `make` runs `make exhibits`. Each path ends with the paper's figures and tables:
 
 | Path | Command | Needs | Time |
 |---|---|---|---|
