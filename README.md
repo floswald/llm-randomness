@@ -160,8 +160,8 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 | `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
 | `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
-| `figures` | all figures into `figures/`, and copies of those the paper uses into `overleaf/MS_submission/figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
-| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/`, and copies of those the paper and the response letter use into `overleaf/MS_submission/tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
+| `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
+| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
 | `slides-figures` | Gemma 2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |
 
@@ -270,7 +270,7 @@ The package reproduces all figures and tables with computed results in the paper
 | Table A4 | `scripts/hardware_summary_tables.py` | `tables/hardware_label_instability.tex` | |
 | Figure A1 | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |
 | Figure A2 | `scripts/run_papers.py --skip-fetch` | `figures/provider_share.pdf` | |
-| Figure A3 | — | `overleaf/MS_submission/figures/llm_temperature_timeline.pdf` | drawn by hand |
+| Figure A3 | — | — | conceptual, no data |
 
 ## References
 
