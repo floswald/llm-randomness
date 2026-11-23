@@ -27,10 +27,12 @@ from pathlib import Path
 
 import numpy as np
 
+from ..models import MODELS, model_path
+
 ROOT = Path(__file__).resolve().parents[3]
 
 GEMMA_REPO = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit"
-GEMMA_REVISION = "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6"   # pinned for reproducibility
+GEMMA_REVISION = MODELS[GEMMA_REPO]   # pinned for reproducibility (models.py)
 
 DEFAULT_TEXT = "John Maynard Keynes lived"
 DEFAULT_TOP_K = 5
@@ -42,15 +44,15 @@ PREDICTION_COLOR = "#5b2c8d"
 
 
 def load_gemma(repo: str = GEMMA_REPO, revision: str | None = GEMMA_REVISION):
-    """Download (or reuse the cached copy of) the pinned weights and load them.
+    """Load the weights: pinned repos from data/models/ (downloaded if missing), others
+    from the Hugging Face cache.
 
     A `repo` without a matching pinned revision -- e.g. a small model passed for
     fast iteration -- must be loaded at whatever HEAD is, so pass revision=None.
     """
-    from huggingface_hub import snapshot_download
     from mlx_vlm import load
 
-    local_path = snapshot_download(repo, revision=revision)
+    local_path = model_path(repo, revision)
     return load(local_path)
 
 

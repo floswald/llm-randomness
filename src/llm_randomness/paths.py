@@ -3,6 +3,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]          # src/llm_randomness -> repo root
 DATA_DIR = REPO / "data"
+MODELS_DIR = DATA_DIR / "models"                    # pinned model snapshots (gitignored), see models.py
 SEC_DIR = DATA_DIR / "sec_filings"                  # filings + what is built from them; gitignored except EXCERPTS_DIR
 # Item 1 + Item 1A excerpts, the input of the sentiment protocol. Shipped (the one
 # tracked subfolder); scripts/build_10k_corpus.py rebuilds them byte for byte.

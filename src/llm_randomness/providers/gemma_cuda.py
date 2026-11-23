@@ -59,8 +59,10 @@ keeps model.generate() with no cache reuse -- it measures batch effects.
 import time
 from pathlib import Path
 
+from ..models import MODELS, model_path
+
 GEMMA_REPO = "unsloth/gemma-4-26B-A4B-it"
-GEMMA_REVISION = "60941ad6341d0b7af91277ff25c4175f08b56819"   # pinned via HfApi().model_info(), verified to exist
+GEMMA_REVISION = MODELS[GEMMA_REPO]   # pinned (models.py), verified via HfApi().model_info()
 
 PRECISION_CONFIGS = {
     # name -> kwargs for transformers.BitsAndBytesConfig / from_pretrained dtype
@@ -208,10 +210,10 @@ def load_model(precision: str, device: str):
     import torch
     from accelerate import dispatch_model, init_empty_weights
     from accelerate.utils import set_module_tensor_to_device
-    from huggingface_hub import snapshot_download
     from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
 
-    processor = AutoProcessor.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
+    local = model_path(GEMMA_REPO, GEMMA_REVISION)   # data/models/, downloaded if missing
+    processor = AutoProcessor.from_pretrained(local)
 
     cfg = PRECISION_CONFIGS[precision]
     quantized = "load_in_4bit" in cfg or "load_in_8bit" in cfg
@@ -219,7 +221,7 @@ def load_model(precision: str, device: str):
         # Unquantized (bf16): the 3-D-expert issue does not arise, from_pretrained's
         # own device_map="auto" handles multi-GPU placement fine here.
         model = AutoModelForImageTextToText.from_pretrained(
-            GEMMA_REPO, revision=GEMMA_REVISION, device_map=device,
+            local, device_map=device,
             dtype=getattr(torch, cfg["dtype"]))
         model.eval()
         return model, processor
@@ -227,7 +229,7 @@ def load_model(precision: str, device: str):
     bnb_cfg = _bnb_settings(precision)
     dtype = torch.bfloat16   # checkpoint dtype == from_pretrained's default dtype="auto"
 
-    config = AutoConfig.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
+    config = AutoConfig.from_pretrained(local)
     with init_empty_weights(include_buffers=False):
         model = AutoModelForImageTextToText.from_config(config, dtype=dtype)
 
@@ -257,8 +259,6 @@ def load_model(precision: str, device: str):
             return last
         return first
 
-    local = snapshot_download(GEMMA_REPO, revision=GEMMA_REVISION,
-                              allow_patterns=["*.safetensors", "*.json", "*.jinja"])
     for shard in sorted(glob.glob(os.path.join(local, "*.safetensors"))):
         for key, t in _iter_safetensors(shard):
             dev = device_for(key)

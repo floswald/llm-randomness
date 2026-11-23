@@ -36,13 +36,15 @@ Requires mlx + mlx-lm + huggingface_hub -- Apple Silicon only.
 """
 from pathlib import Path
 
+from ..models import MODELS, model_path
+
 ROOT = Path(__file__).resolve().parents[3]
 
 GEMMA2_REPO = "mlx-community/gemma-2-2b-it-4bit"
-GEMMA2_REVISION = "2c715097ff9c081a6ac1e5cd239e2ac756b5bd99"   # pinned for reproducibility
+GEMMA2_REVISION = MODELS[GEMMA2_REPO]   # pinned for reproducibility (models.py)
 
 GEMMA2_BASE_REPO = "mlx-community/gemma-2-2b-4bit"             # not instruction-tuned
-GEMMA2_BASE_REVISION = "2da7060bea6e767e27d7a776f834071ba69bd3ba"  # pinned for reproducibility
+GEMMA2_BASE_REVISION = MODELS[GEMMA2_BASE_REPO]  # pinned for reproducibility (models.py)
 
 DEFAULT_TEXT = "The reliability of Wikipedia is very"
 DEFAULT_N = 10
@@ -54,15 +56,15 @@ DEFAULT_FIG_PATH = ROOT / "figures" / "gemma_sentence_variants.png"
 
 
 def load_gemma2(repo: str = GEMMA2_REPO, revision: str | None = GEMMA2_REVISION):
-    """Download (or reuse the cached copy of) the pinned weights and load them.
+    """Load the weights: pinned repos from data/models/ (downloaded if missing), others
+    from the Hugging Face cache.
 
     A `repo` without a matching pinned revision must be loaded at whatever
     HEAD is, so pass revision=None.
     """
-    from huggingface_hub import snapshot_download
     from mlx_lm import load
 
-    local_path = snapshot_download(repo, revision=revision)
+    local_path = model_path(repo, revision)
     return load(local_path)
 
 

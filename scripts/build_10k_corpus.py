@@ -31,14 +31,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import pandas as pd
 
 from llm_randomness.filings import extract_item1a, extract_item1_item1a, fetch_full_10k
+from llm_randomness.models import tokenizer_path
 
 DATA = fetch_full_10k.SEC_DIR  # data/sec_filings -- shared anchor with the 3 filing modules
 CORPUS_DIR = DATA / "item1_and_item1a_excerpts"
 TOKEN_COUNTS_CSV = DATA / "item1_item1a_token_counts.csv"
 
 # Tokenizers, pinned so counts are identical for every replicator (small download).
-QWEN_REPO, QWEN_REV = "mlx-community/Qwen3-0.6B-4bit", "73e3e38d981303bc594367cd910ea6eb48349da8"
-GEMMA_REPO, GEMMA_REV = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit", "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6"
+QWEN_REPO = "mlx-community/Qwen3-0.6B-4bit"
+GEMMA_REPO = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit"   # revisions: llm_randomness.models.MODELS
 
 _TOKENIZERS = {}
 
@@ -46,8 +47,8 @@ _TOKENIZERS = {}
 def _tokenizers():
     if not _TOKENIZERS:
         from transformers import AutoTokenizer
-        _TOKENIZERS["qwen"] = AutoTokenizer.from_pretrained(QWEN_REPO, revision=QWEN_REV)
-        _TOKENIZERS["gemma"] = AutoTokenizer.from_pretrained(GEMMA_REPO, revision=GEMMA_REV)
+        _TOKENIZERS["qwen"] = AutoTokenizer.from_pretrained(tokenizer_path(QWEN_REPO))   # data/models/ if present
+        _TOKENIZERS["gemma"] = AutoTokenizer.from_pretrained(tokenizer_path(GEMMA_REPO))
     return _TOKENIZERS["qwen"], _TOKENIZERS["gemma"]
 
 

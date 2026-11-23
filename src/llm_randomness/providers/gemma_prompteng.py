@@ -47,6 +47,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from ..models import MODELS, model_path
 from ..paths import EXCERPTS_DIR
 from .gemma import RETURN_PERIOD, fetch_returns  # identical across providers
 
@@ -57,7 +58,7 @@ LOGIT_CSV = RESULTS_DIR / "logit_margins.csv"
 
 MODEL_LABEL = "gemma"
 GEMMA_REPO = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit"
-GEMMA_REVISION = "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6"   # pinned -- same weights as gemma.py
+GEMMA_REVISION = MODELS[GEMMA_REPO]   # pinned -- same weights as gemma.py
 
 TEMPERATURES = [0.0, 1.5]
 RUNS_PER_TEMP = {0.0: 5, 1.5: 200}
@@ -418,10 +419,9 @@ def run_all(limit: int = None) -> None:
     import gc
 
     import mlx.core as mx
-    from huggingface_hub import snapshot_download
     from mlx_vlm import load
 
-    local_path = snapshot_download(GEMMA_REPO, revision=GEMMA_REVISION)
+    local_path = model_path(GEMMA_REPO, GEMMA_REVISION)   # data/models/, downloaded if missing
     model, processor = load(local_path)
     tokenizer = getattr(processor, "tokenizer", processor)
     token_ids = resolve_sentiment_token_ids(tokenizer)

@@ -39,6 +39,7 @@ import pandas as pd
 import statsmodels.api as sm
 import difflib
 
+from ..models import MODELS, model_path
 from ..paths import EXCERPTS_DIR
 from ..returns import RETURN_PERIOD, fetch_returns  # shared; reads data/yahoo_*.csv if present
 
@@ -49,7 +50,7 @@ DATA_DIR = ROOT / "data"                          # <-- combined CSV, regression
 
 MODEL_LABEL = "gemma"
 GEMMA_REPO = "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit"
-GEMMA_REVISION = "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6"   # pinned for reproducibility
+GEMMA_REVISION = MODELS[GEMMA_REPO]   # pinned for reproducibility (models.py)
 
 N_RUNS = 200       # repeated calls per firm PER TEMPERATURE
 TEMPERATURES = [0.0, 1.5]   # the two conditions: greedy decoding vs high-temperature sampling
@@ -184,11 +185,10 @@ def run_all() -> None:
 
     if pending:
         import mlx.core as mx
-        from huggingface_hub import snapshot_download
         from mlx_vlm import load
 
         mx.random.seed(0)
-        local_path = snapshot_download(GEMMA_REPO, revision=GEMMA_REVISION)
+        local_path = model_path(GEMMA_REPO, GEMMA_REVISION)   # data/models/, downloaded if missing
         model, processor = load(local_path)
         print(f"Gemma loaded ({GEMMA_REPO} @ {GEMMA_REVISION[:12]})\n")
 
