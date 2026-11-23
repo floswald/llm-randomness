@@ -2,7 +2,7 @@
 
 This repository contains code and data for the paper [**Randomness in large language models: what researchers need to know (and report)**](https://arxiv.org/abs/2607.24372) by Guillaume Coqueret, Joan Llull, Florian Oswald, Christophe Pérignon, Christoph Scheuch and Lars Vilhuber.
 
-- [ ] Fill in an overview paragraph. 
+The paper shows that LLM outputs can vary across repeated, identical requests and proposes what researchers should report about it. The package reproduces its two empirical parts. Part 1 counts how often economics and business journals mention LLMs, using OpenAlex records of the 145 journals rated 4* or 4 in the Academic Journal Guide (Figures 1, A1 and A2). Part 2 asks DeepSeek, OpenAI GPT and a locally run Gemma 4 to classify the sentiment of 10-K excerpts of 100 S&P 500 firms, repeats each request 200 times, and regresses 2025 stock returns on the labels of each run to show how much the t-statistic moves (Figures 2 and 3); Gemma runs on eight machines show how hardware alone changes the labels (Tables A1 to A4). The package ships all inputs and model outputs, so `make` rebuilds every exhibit offline in under a minute. The same `Makefile` can also rerun the models, with the API runs billed to your own account, and re-download all inputs.
 
 ## Data Availability Statement
 
@@ -160,7 +160,7 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 | `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
 | `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
-| `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
+| `figures` | all figures into `figures/`, and copies of those the paper uses into `overleaf/MS_submission/figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
 | `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/`, and copies of those the paper and the response letter use into `overleaf/MS_submission/tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
 | `slides-figures` | Gemma 2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |

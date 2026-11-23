@@ -209,7 +209,7 @@ Figure \ref{fig:term_freq} shows the share of articles in our sample of 101,892 
 
 \begin{figure}
 \FIGURE
-{\includegraphics[width=0.8\textwidth]{figures/umbrella_adoption_jaisfix.pdf}}
+{\includegraphics[width=0.8\textwidth]{figures/umbrella_adoption.pdf}}
 {Use of LLMs in economics and business journals.\label{fig:term_freq}}
 {We plot the share of articles whose titles or abstracts feature a set of keywords associated with the use of LLMs. The sample consists of the 145 journals ranked 4 or 4* in the Academic Journal Guide ranking list. "Any model name" means that papers are flagged whenever they mention a specific LLM in their title or in their abstract. The total number of articles published in the 145 journals are 15,545 (2020), 15,615 (2021), 14,573 (2022), 13,700 (2023), 14,185 (2024), 14,664 (2025), and 13,610 (2026).}
 \end{figure}
@@ -358,7 +358,7 @@ This first experiment shows that repeated classifications can produce very diffe
 
 \begin{figure}
 \FIGURE
-{\includegraphics[width=0.8\textwidth]{figures/gpt_56_luna_tstat_distribution_new_palette.pdf}}
+{\includegraphics[width=0.8\textwidth]{figures/gpt_56_luna_tstat_distribution_reconstruction.pdf}}
 {Distribution of regression statistics across repeated OpenAI model draws.\label{fig:openai}}
 {The figure displays the distribution of test statistics from the regressions defined in Equation \eqref{eq:sentiment} over the 200 runs. The two dashed vertical lines mark the \rev{critical values of a two-sided test at the 10\% level}.}
 \end{figure}
@@ -369,11 +369,11 @@ Figure \ref{fig:deepseek} repeats exactly the same exercise but in four differen
 \FIGURE
 {\begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/deepseek_v4_pro_tstat_distribution_new_palette.pdf}
+\includegraphics[width=\textwidth]{figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf}
 \end{minipage}%
 \begin{minipage}{0.505\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/Gemma_4_tstat_distribution_new_palette.pdf}
+\includegraphics[width=\textwidth]{figures/Gemma_4_tstat_distribution_reconstruction.pdf}
 \end{minipage}}
 {Distribution of regression statistics across repeated DeepSeek and Gemma 4 model runs.\label{fig:deepseek}}
 {The figure displays the distribution of test statistics from the regressions defined in Equation \eqref{eq:sentiment} over the 200 runs. The two dashed vertical lines mark the \rev{critical values of a two-sided test at the 10\% level}. The bar color represents the chosen temperature. Light blue is used for $T>0$ (with frequencies reported on the left vertical axis) and green is used for $T=0$ (right vertical axis).}
@@ -610,7 +610,7 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 
 \begin{figure}[!h]
 \FIGURE
-{\includegraphics[width=0.9\textwidth]{figures/open_vs_closed_jaisfix.pdf}}
+{\includegraphics[width=0.9\textwidth]{figures/open_vs_closed.pdf}}
 {Open versus closed LLM models.\label{fig:open_closed}}
 {We chronologically represent the proportion of models that are mentioned in titles and abstracts, grouped according to whether they are open or closed. The total number of articles published in the 145 journals are 15,545 (2020), 15,615 (2021), 14,573 (2022), 13,700 (2023), 14,185 (2024), 14,664 (2025), and 13,610 (2026).}
 \end{figure}
@@ -619,7 +619,7 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 
 \begin{figure}[!h]
 \FIGURE
-{\includegraphics[width=0.9\textwidth]{figures/provider_share_jaisfix.pdf}}
+{\includegraphics[width=0.9\textwidth]{figures/provider_share.pdf}}
 {LLM provider market shares.\label{fig:provider_share}}
 {We chronologically represent the share of models listed in titles and abstracts grouped by the organizations that develop them. In 2020, the lead from Google is due to the BERT model. Subsequently, academics have retrained BERT on domain-specific data, leading to specialized BERT versions, such as FinBERT, BioBERT, ClinicalBERT, Legal-BERT. These models fall under the umbrella of the "Academic" category in the legend.}
 \end{figure}

@@ -79,8 +79,14 @@ labels-gpt: # needs OPENAI_API_KEY
 
 ## --- 4. exhibits: figures and tables from data/ (offline) -----------------------------
 #
-# Overleaf sees only overleaf/, so `tables` also copies the tables of the paper and the
-# response letter into overleaf/MS_submission/tables/, where both documents \input them.
+# Overleaf sees only overleaf/, so `figures` and `tables` also copy what the paper and the
+# response letter use into overleaf/MS_submission/figures/ and overleaf/MS_submission/tables/.
+
+# Figures of the paper; `figures` copies them into overleaf/MS_submission/figures/
+PAPER_FIGURES := umbrella_adoption.pdf open_vs_closed.pdf provider_share.pdf \
+                 gpt_56_luna_tstat_distribution_reconstruction.pdf \
+                 deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf \
+                 Gemma_4_tstat_distribution_reconstruction.pdf
 
 exhibits: figures tables
 
@@ -89,6 +95,8 @@ figures:
 	$(PYTHON) scripts/reconstruct_gpt_plot.py
 	$(PYTHON) scripts/reconstruct_original_deepseek_plot.py
 	$(PYTHON) scripts/reconstruct_gemma_plot.py
+	mkdir -p overleaf/MS_submission/figures
+	cp $(PAPER_FIGURES:%=figures/%) overleaf/MS_submission/figures/
 
 tables:
 	$(PYTHON) scripts/variance_diagnostics.py
