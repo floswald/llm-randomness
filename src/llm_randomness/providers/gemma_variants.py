@@ -17,8 +17,8 @@ token salad. Gemma-2-2B raw-completes it fine, matching the notebook.
 
 First-word diversity no longer depends on temperature: sample_continuations_seeded()
 forces each continuation's first token to a specific top-k pick (see
-next_token_topk/plot_tuning_comparison -- one continuation per bar of
-gemma2_instruction_tuning_topk.png), rather than hoping free sampling lands
+next_token_topk -- one continuation per bar of
+gemma2_it_topk_169.png), rather than hoping free sampling lands
 on all of them. That means temperature only has to keep the *rest* of each
 sentence fluent, so it's set to 0.8, not the 1.3 an earlier version needed
 to get spread out of unseeded sampling (at 1.3, un-forced continuations
@@ -41,8 +41,6 @@ ROOT = Path(__file__).resolve().parents[3]
 GEMMA2_REPO = "mlx-community/gemma-2-2b-it-4bit"
 GEMMA2_REVISION = MODELS[GEMMA2_REPO]   # pinned for reproducibility (models.py)
 
-GEMMA2_BASE_REPO = "mlx-community/gemma-2-2b-4bit"             # not instruction-tuned
-GEMMA2_BASE_REVISION = MODELS[GEMMA2_BASE_REPO]  # pinned for reproducibility (models.py)
 
 DEFAULT_TEXT = "The reliability of Wikipedia is very"
 DEFAULT_N = 10
@@ -202,44 +200,6 @@ def sample_continuations_seeded(model, tokenizer, text: str, topk: list,
             tokens.append(token)
         continuations.append(tokenizer.decode(tokens))
     return continuations
-
-
-def plot_tuning_comparison(base_topk: list, it_topk: list,
-                            base_label: str = "Gemma\ngemma-2-2b",
-                            it_label: str = "Instruction Tuned Gemma\ngemma-2-2b-it",
-                            out_path=None):
-    """Reproduce the book's Figure 7.7: side-by-side horizontal bar charts of
-    the top-k next-token probabilities for the base vs. instruction-tuned
-    model, bars colored by rank on a viridis gradient (darkest = rank 1)."""
-    import matplotlib.pyplot as plt
-
-    if out_path is None:
-        out_path = ROOT / "figures" / "gemma2_instruction_tuning_topk.png"
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    k = max(len(base_topk), len(it_topk))
-    cmap = plt.get_cmap("viridis")
-    colors = [cmap(1 - i / max(k - 1, 1)) for i in range(k)]  # rank 1 = darkest
-
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5.5))
-    for ax, topk, label in zip(axes, (base_topk, it_topk), (base_label, it_label)):
-        tokens = [t for t, _id, _p in topk][::-1]
-        probs = [p for _t, _id, p in topk][::-1]
-        bar_colors = colors[:len(topk)][::-1]
-        ax.barh(tokens, probs, color=bar_colors)
-        for y, p in enumerate(probs):
-            ax.text(p + max(probs) * 0.02, y, f"{p:.4f}", va="center", fontsize=9, color="#444")
-        ax.set_title(label, fontsize=12, fontweight="bold")
-        ax.set_xlim(0, max(probs) * 1.2)
-        ax.spines[["top", "right"]].set_visible(False)
-
-    fig.suptitle('Next-token distribution after "The reliability of Wikipedia is very"',
-                 fontsize=12)
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return out_path
 
 
 def plot_single_topk(topk: list, model_name: str = "gemma-2-2b-it",

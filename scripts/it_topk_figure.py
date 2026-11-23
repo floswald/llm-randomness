@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Instruction-tuned-only next-token distribution -- Gemma-2-2B-it, MLX.
 
-Single-panel, 16:9 version of the right panel of instruction_tuning_figure.py:
+Single-panel, 16:9 figure of the
 top-10 next-token probabilities after "The reliability of Wikipedia is very"
 for the instruction-tuned checkpoint (mlx-community/gemma-2-2b-it-4bit).
 

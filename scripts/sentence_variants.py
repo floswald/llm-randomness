@@ -2,10 +2,10 @@
 """Sampled sentence continuations of Gemma-2-2B, run locally via MLX.
 
 Reproduces the book's Figure 7.5 -> 7.6 pipeline: take the top-k next tokens
-after a sentence stem (Figure 7.5/instruction_tuning_figure.py), force each
+after a sentence stem (Figure 7.5/it_topk_figure.py), force each
 continuation to start with one of them, then sample the rest -- so the first
 word of each printed/plotted line lines up with a bar in
-gemma2_instruction_tuning_topk.png. E.g. "The reliability of Wikipedia is
+gemma2_it_topk_169.png. E.g. "The reliability of Wikipedia is
 very" fanning out into "...much...", "...important...", "...often...",
 matching that figure's top-10 instruction-tuned bars in order.
 
@@ -60,7 +60,7 @@ def parse_args():
     p.add_argument("--free-sample", action="store_true",
                    help="sample every continuation from scratch instead of forcing its first "
                         "token to one of the stem's own top-k next tokens (default: forced, "
-                        "to match gemma2_instruction_tuning_topk.png's bars one-for-one)")
+                        "to match gemma2_it_topk_169.png's bars one-for-one)")
     p.add_argument("--no-plot", action="store_true", help="print only, save no figure")
     p.add_argument("--out", default=str(gv.DEFAULT_FIG_PATH), help="figure output path")
     return p.parse_args()

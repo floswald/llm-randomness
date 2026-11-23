@@ -14,9 +14,8 @@ produces, per (prompt_id, temperature):
     then the distribution's mean / sd / range / % significant, plus the count
     of runs that produced NO regression (and why).
 
-Plus a scatter of per-firm label churn against the sentiment-token logit margin
-(paper Section 3: a sharper prompt widens the margin, which is what suppresses
-churn).
+Plus per-firm label churn merged with the sentiment-token logit margin
+(per_firm_margin_churn.csv).
 
 Returns are read from data/yahoo_returns_annual.csv -- the same series every
 other script uses, so a t-stat difference between prompts is attributable to
@@ -148,64 +147,6 @@ def regress_runs(sub: pd.DataFrame, returns: pd.Series) -> tuple:
     return np.array(ts), skips
 
 
-# --------------------------------------------------------------------------
-# plots
-# --------------------------------------------------------------------------
-
-def plot_tstats(summary_ts: dict, out_dir: Path):
-    import matplotlib.pyplot as plt
-
-    t_crit = scipy_stats.norm.ppf(1 - gpe.SIGNIFICANCE_LEVEL / 2)
-    prompts = list(gpe.PROMPTS)
-    temps = gpe.TEMPERATURES
-    fig, axes = plt.subplots(len(temps), len(prompts),
-                             figsize=(4 * len(prompts), 3.2 * len(temps)),
-                             squeeze=False)
-    for i, temp in enumerate(temps):
-        for j, pid in enumerate(prompts):
-            ax = axes[i][j]
-            t = summary_ts.get((pid, temp), np.array([]))
-            if len(t) > 1 and t.std() > 1e-9:
-                ax.hist(t, bins=min(25, max(5, len(t) // 4)),
-                        color="#2a78d6", alpha=0.55, edgecolor="white")
-            elif len(t):
-                ax.axvline(t[0], color="#2a78d6", lw=3)
-            for c in (-t_crit, t_crit):
-                ax.axvline(c, color="#898781", ls="--", lw=1)
-            ax.set_title(f"{pid}, T={temp}  (n={len(t)})", fontsize=9)
-            ax.tick_params(labelsize=8)
-    fig.suptitle("t-statistic of tone coefficient across runs, by prompt")
-    fig.supxlabel("t-statistic")
-    fig.tight_layout()
-    path = out_dir / "tstat_grid.pdf"
-    fig.savefig(path)
-    fig.savefig(path.with_suffix(".png"), dpi=140)
-    print(f"  saved {path} (+ .png)")
-
-
-def plot_margin_vs_churn(pf: pd.DataFrame, out_dir: Path):
-    import matplotlib.pyplot as plt
-
-    if pf.empty:
-        print("  margin-vs-churn: no overlapping data, skipped")
-        return
-    fig, ax = plt.subplots(figsize=(7, 5))
-    for pid, g in pf.groupby("prompt_id"):
-        ax.scatter(g["margin_logprob"], g["firm_churn"], s=18, alpha=0.6, label=pid)
-    ax.set_xlabel("sentiment-token logit margin (log-prob, top1 - top2)")
-    ax.set_ylabel("per-firm label churn at T=1.5 (fraction of runs off majority)")
-    ax.set_title("Sharper prompt -> wider margin -> less churn")
-    ax.legend()
-    fig.tight_layout()
-    path = out_dir / "margin_vs_churn.pdf"
-    fig.savefig(path)
-    print(f"  saved {path}")
-
-
-# --------------------------------------------------------------------------
-# entry point
-# --------------------------------------------------------------------------
-
 def run(results_dir: Path = None):
     results_dir = Path(results_dir) if results_dir else gpe.RESULTS_DIR
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -287,8 +228,6 @@ def run(results_dir: Path = None):
             on=["firm", "prompt_id"], how="left")
         pf.to_csv(OUT_DIR / "per_firm_margin_churn.csv", index=False)
 
-    plot_tstats(ts_store, OUT_DIR)
-    plot_margin_vs_churn(pf, OUT_DIR)
 
     if not logit.empty:
         agg = logit.groupby("prompt_id").agg(

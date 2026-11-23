@@ -17,7 +17,6 @@ MODELS = {
     "unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit": "6b06e97d84a334c3ec934d61d4f5c80fb2b889d6",  # MLX runs, ~16 GB
     "unsloth/gemma-4-26B-A4B-it": "60941ad6341d0b7af91277ff25c4175f08b56819",              # optional CUDA backend, ~52 GB
     "mlx-community/gemma-2-2b-it-4bit": "2c715097ff9c081a6ac1e5cd239e2ac756b5bd99",
-    "mlx-community/gemma-2-2b-4bit": "2da7060bea6e767e27d7a776f834071ba69bd3ba",           # base, not instruction-tuned
     "mlx-community/Qwen3-0.6B-4bit": "73e3e38d981303bc594367cd910ea6eb48349da8",           # tokenizer for token counts
 }
 

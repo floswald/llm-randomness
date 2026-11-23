@@ -100,53 +100,6 @@ def main():
               f"({'distributions differ' if p < 0.05 else 'no significant difference'})")
     pd.DataFrame(ks_rows).to_csv(OUT_DIR / "deepseek_crosscheck_ks_test.csv", index=False)
 
-    plot_overlay(reg, t_crit)
-
-
-def plot_overlay(reg: dict, t_crit: float):
-    import matplotlib.pyplot as plt
-
-    conditions = [ds.cond_label(t) for t in ds.TEMPERATURES]
-    fig, axes = plt.subplots(1, len(conditions), figsize=(6 * len(conditions), 5),
-                              facecolor=ds.SURFACE, sharex=True, sharey=True)
-    if len(conditions) == 1:
-        axes = [axes]
-
-    style = {"protocol": {"linestyle": "-", "alpha": 0.45}, "results": {"linestyle": "--", "alpha": 0.25}}
-
-    for ax, cond in zip(axes, conditions):
-        ax.set_facecolor(ds.SURFACE)
-        color = ds.COND_COLORS.get(cond, ds.TEXT_MUTED)
-        for name in ("protocol", "results"):
-            t_values = reg[name].loc[reg[name]["temperature"] == cond, "t"].dropna().values
-            if len(t_values) == 0:
-                continue
-            ax.hist(t_values, bins=20, color=color, density=True, edgecolor=ds.SURFACE,
-                    linewidth=1, label=f"{name} ({len(t_values)} runs)", **style[name])
-        for crit in (-t_crit, t_crit):
-            ax.axvline(crit, color=ds.TEXT_MUTED, linewidth=1, linestyle=":")
-        ax.axvline(0, color=ds.TEXT_MUTED, linewidth=1)
-        cond_display = "no temperature specified" if cond == "default" else f"temperature={cond}"
-        ax.set_title(cond_display, color=ds.TEXT_PRIMARY, fontsize=11)
-        ax.set_xlabel("t-statistic (tone coefficient)", color=ds.TEXT_PRIMARY)
-        ax.grid(axis="y", color=ds.GRIDLINE, linewidth=1)
-        ax.set_axisbelow(True)
-        for spine in ("top", "right"):
-            ax.spines[spine].set_visible(False)
-        for spine in ("left", "bottom"):
-            ax.spines[spine].set_color(ds.GRIDLINE)
-        legend = ax.legend(loc="upper right", frameon=True, facecolor="white",
-                            edgecolor=ds.GRIDLINE, framealpha=1.0, fontsize=9)
-        for text in legend.get_texts():
-            text.set_color(ds.TEXT_PRIMARY)
-
-    axes[0].set_ylabel("density", color=ds.TEXT_PRIMARY)
-    fig.suptitle("DeepSeek: results_deepseek vs protocol_results_deepseek_v4pro_sentiment",
-                 color=ds.TEXT_PRIMARY, fontsize=12)
-    plt.tight_layout()
-    fig_path = OUT_DIR / "deepseek_crosscheck.pdf"
-    plt.savefig(fig_path, facecolor=fig.get_facecolor())
-    print(f"\nSaved overlay figure to {fig_path}")
 
 
 if __name__ == "__main__":

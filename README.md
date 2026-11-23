@@ -99,11 +99,10 @@ All models the code loads are pinned in `src/llm_randomness/models.py` and store
 |---|---|---|
 | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit` | 16 GB | Gemma runs on Apple Silicon (Figure 3 right), prompt engineering, next-token figure, token counts |
 | `unsloth/gemma-4-26B-A4B-it` | 52 GB | optional: Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path |
-| `mlx-community/gemma-2-2b-it-4bit` | 1.5 GB | Gemma 2 figures (`it_topk_figure.py`, `instruction_tuning_figure.py`, `sentence_variants.py`) |
-| `mlx-community/gemma-2-2b-4bit` | 1.5 GB | base model in `instruction_tuning_figure.py` |
+| `mlx-community/gemma-2-2b-it-4bit` | 1.5 GB | Gemma 2 figures (`it_topk_figure.py`, `sentence_variants.py`) |
 | `mlx-community/Qwen3-0.6B-4bit` | 0.35 GB | token counts in `build_10k_corpus.py` (tokenizer only) |
 
-`python scripts/download_models.py` downloads the four models of the default Apple Silicon path (~19 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. 
+`python scripts/download_models.py` downloads the three models of the default Apple Silicon path (~18 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. 
 
 ## Computational Requirements
 
@@ -564,7 +563,7 @@ python scripts/crosscheck_deepseek.py
 python scripts/crosscheck_gemma.py
 ```
 
-Output: `data/crosscheck/{results,protocol}_{deepseek,gemma}_sentiment_regressions.csv`, `data/crosscheck/{deepseek,gemma}_crosscheck_ks_test.csv`, and (deepseek only) an overlay plot `data/crosscheck/deepseek_crosscheck.pdf`.
+Output: `data/crosscheck/{results,protocol}_{deepseek,gemma}_sentiment_regressions.csv`, `data/crosscheck/{deepseek,gemma}_crosscheck_ks_test.csv`.
 
 Only DeepSeek and Gemma are set up this way — there is no local `results_openai/` rerun to compare the GPT protocol data against. **`crosscheck_gemma.py` needs a caveat every time you read its output**: as of this writing the local `results_gemma/` rerun is far from complete (well under the paper's 100 firms), so its regressions run on a much smaller, noisier cross-section than the 100-firm protocol data — don't read a t-stat/significance gap here as drift until the firm counts actually match.
 

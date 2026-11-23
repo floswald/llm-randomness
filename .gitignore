@@ -51,3 +51,5 @@ data/sec_filings/*
 !data/sec_filings/text/
 !data/sec_filings/full_10k_filings_manifest.csv
 data/models/
+data/.DS_Store
+.DS_Store
