@@ -10,8 +10,8 @@ Source data (shipped):
   data/yahoo_returns_annual.csv
 
 Output (committed, six rows, so the slide never needs the raw folder):
-  data/prompteng/two_runs_example.csv
-  data/prompteng/table_two_runs.tex   (\\input into slides.tex)
+  data/crosscheck/two_runs_example.csv
+  tables/two_runs.tex                 (\\input into slides.tex)
 
 Usage: python scripts/build_two_runs_table.py
 """
@@ -24,8 +24,8 @@ from jinja2 import Template
 ROOT = Path(__file__).resolve().parent.parent
 GEMMA_CSV = ROOT / "data" / "gemma_200runs_2temps_combined.csv"
 RETURNS_CSV = ROOT / "data" / "yahoo_returns_annual.csv"
-OUT_CSV = ROOT / "data" / "prompteng" / "two_runs_example.csv"
-OUT_TEX = ROOT / "data" / "prompteng" / "table_two_runs.tex"
+OUT_CSV = ROOT / "data" / "crosscheck" / "two_runs_example.csv"
+OUT_TEX = ROOT / "tables" / "two_runs.tex"
 
 RUN_A, RUN_B = 0, 125
 # IT..GLW stable; MO and NSC are the only two firms (of 100) that flip

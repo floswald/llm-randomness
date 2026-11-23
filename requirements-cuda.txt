@@ -1,5 +1,5 @@
-# CUDA/Linux backend for Gemma (Figure 3 right + the #14 determinism
-# robustness check, #17). Bare-metal venv, no Docker required -- verified
+# CUDA/Linux backend for Gemma (run_protocol_gemma.py --backend cuda, the
+# hardware runs in the paper's appendix). Bare-metal venv, no Docker required -- verified
 # live by @larsvilhuber on a real CUDA box (see PR #18 comments).
 #
 # torch and torchvision are NOT pinned here -- install them first, together,

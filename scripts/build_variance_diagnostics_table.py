@@ -20,7 +20,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 CROSSCHECK = ROOT / "data" / "crosscheck"
-OUT_TEX = ROOT / "overleaf" / "MS_submission" / "R1-comment8.tex"
+OUT_TEX = ROOT / "tables" / "variance_diagnostics.tex"
 
 MODELS = [
     # (variance_diagnostics "model", label_instability condition prefix, display name,
@@ -146,6 +146,7 @@ $^c$Gemma's $T{{>}}0$ column is $T{{=}}1.5$; its $T{{=}}0$ leg is internally det
 def main():
     var, lab, distinct = load()
     tex = build_table(var, lab, distinct)
+    OUT_TEX.parent.mkdir(exist_ok=True)
     OUT_TEX.write_text(tex)
     print(f"Wrote {OUT_TEX}")
 

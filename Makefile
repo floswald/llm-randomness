@@ -89,7 +89,6 @@ tables:
 	$(PY) scripts/build_variance_diagnostics_table.py
 	$(PY) scripts/hardware_summary_tables.py
 	$(PY) scripts/build_two_runs_table.py
-	$(PY) scripts/build_prompteng_table.py
 
 slides-figures:
 	$(PY) scripts/it_topk_figure.py

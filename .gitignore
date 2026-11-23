@@ -43,7 +43,6 @@ slides/*.vrb
 slides/*.synctex.gz
 slides/slides.pdf
 
-results_gemma_prompteng/
 data/.download-*
 .env
 data/sec_filings/*
