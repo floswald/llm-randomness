@@ -33,7 +33,6 @@ The Chartered Association of Business Schools maintains a list of academic journ
 - Original data included: yes, as the columns `journal` and `ajg_rank` of `data/journals.xlsx`
 
 - [ ] Clarify whether we are allowed to redistribute this data because it says "all rights reserved".
-- [ ] Remove the `ft50` column and the scope option from the replication package because we don't use it anywhere. 
 
 #### OpenAlex
 
@@ -102,7 +101,7 @@ Pinning the revision guarantees byte-identical weights for every download from H
 
 | Data source | File | Content | Format | Location |
 |---|---|---|---|---|
-| AJG, FT50, OpenAlex | `data/journals.xlsx` | 1,822 journals with AJG 2024 rating, ISSN and FT50 flag | Excel | Repository |
+| AJG, OpenAlex | `data/journals.xlsx` | 1,822 journals with AJG 2024 rating and ISSN | Excel | Repository |
 | OpenAlex | `data/llm_mentions_4.xlsx` | Articles in the 145 journals of scope `4` (AJG 4 and 4*), 2020-2026, matched to LLM mentions | Excel | Zenodo |
 | S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
 | SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
@@ -167,11 +166,10 @@ Measures how often individual large language models, and the generic vocabulary 
 python scripts/run_papers.py --scope 4
 ```
 
-Journal coverage is set by `--scope`, the Academic Journal Guide rating: `ft50`, or `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
+Journal coverage is set by `--scope`, the Academic Journal Guide rating: `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
 
 | `--scope` | journals | API calls | runtime |
 |---|---|---|---|
-| `ft50` | 50 | ~280 | ~1 min |
 | `4*` | 47 | ~250 | ~1 min |
 | `4` | 145 | ~800 | ~5 min |
 | `3` | 468 | ~2,650 | ~15 min |
@@ -272,7 +270,7 @@ scripts/                             CLI entry points
                                      repeated runs (see below)
 
 notebooks/                           original notebooks -- historical reference, not maintained
-data/journals.xlsx                   1,822 journals with AJG 2024 ratings, ISSNs, FT50 flags
+data/journals.xlsx                   1,822 journals with AJG 2024 ratings and ISSNs
 data/replication_10k_corpus/         10-K corpus pipeline's data seed + its own README
 item1_and_item1a_excerpts/           Item 1 and Item 1A excerpts, one file per firm, 100 firms
 tests/                               pytest suite -- see Running tests below

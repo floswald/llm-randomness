@@ -7,7 +7,7 @@ calls/day) is ample for one run. Optionally set OPENALEX_API_KEY for a Premium k
 
 Usage:
     python scripts/run_papers.py --scope 4
-    python scripts/run_papers.py --scope ft50 --sleep 0.1
+    python scripts/run_papers.py --scope 4* --sleep 0.1
 """
 import argparse
 import os
@@ -25,7 +25,7 @@ from llm_randomness.papers import market_share as M
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--scope", default="4", help='"ft50" or an AJG rank: 4*, 4, 3, 2, 1 (cumulative). Default: 4')
+    p.add_argument("--scope", default="4", help='AJG rank: 4*, 4, 3, 2, 1 (cumulative). Default: 4')
     p.add_argument("--sleep", type=float, default=0.2, help="seconds between OpenAlex requests. Default: 0.2")
     p.add_argument("--start-date", default="2020-01-01", help="OpenAlex publication-date window start")
     p.add_argument("--end-date", default="2026-12-31", help="OpenAlex publication-date window end")

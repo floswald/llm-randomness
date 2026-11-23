@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Per-paper harvesting engine, scoped by journal list (FT50 / AJG tiers).
+"""Per-paper harvesting engine, scoped by journal list (AJG tiers).
 
 Fetches every paper published by the journals in a chosen scope, matches the model and
 concept catalogue (from llm_market_share.py) locally against each title and abstract, and
 writes one resumable xlsx workbook. Scope is configuration, not code: `journals.xlsx`
-carries each journal's AJG rating and FT50 flag.
+carries each journal's AJG rating.
 
 Entry points used by the notebooks:
-    journals_in_scope(scope)             journals for "ft50" or an AJG rating
+    journals_in_scope(scope)             journals for an AJG rating
     fetch_workbook(scope, path, ...)     harvest -> llm_mentions_<scope>.xlsx, resumable
     flag_matches(df) / compact_review()  false-positive QA
 
@@ -57,13 +57,10 @@ class QuotaBlocked(Exception):
 def journals_in_scope(scope):
     import pandas as pd
     rows = pd.read_excel(_find("journals.xlsx"), dtype=str).fillna("").to_dict("records")
-    if scope.lower() == "ft50":
-        keep = [r for r in rows if r.get("ft50", "").strip() == "1"]
-    else:
-        if scope not in RANK_ORDER:
-            raise ValueError(f"scope must be 'ft50' or one of {RANK_ORDER} (cumulative)")
-        allowed = set(RANK_ORDER[:RANK_ORDER.index(scope) + 1])   # cumulative
-        keep = [r for r in rows if r.get("ajg_rank", "").strip() in allowed]
+    if scope not in RANK_ORDER:
+        raise ValueError(f"scope must be one of {RANK_ORDER} (cumulative)")
+    allowed = set(RANK_ORDER[:RANK_ORDER.index(scope) + 1])   # cumulative
+    keep = [r for r in rows if r.get("ajg_rank", "").strip() in allowed]
     # de-dup by journal name
     seen, out = set(), []
     for r in keep:
@@ -203,7 +200,7 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
     start_date = start_date or START; end_date = end_date or END   # OpenAlex pub-date window
     illegal = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
     clean = lambda s: illegal.sub("", str(s))[:32000]
-    PCOLS = ["openalex_id", "journal", "issn", "tier", "ft50", "year", "month",
+    PCOLS = ["openalex_id", "journal", "issn", "tier", "year", "month",
              "model", "provider", "weights", "location", "title", "abstract"]
     TCOLS = ["source_id", "journal", "tier", "year", "papers"]
     SCOLS = ["journal", "source_id", "resolved_name", "issn_l", "match"]
@@ -231,7 +228,7 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
         os.replace(tmp, wb_path)
 
     journals = journals_in_scope(scope)
-    tier_of = {j["journal"]: (j.get("ajg_rank", ""), j.get("ft50", "")) for j in journals}
+    tier_of = {j["journal"]: j.get("ajg_rank", "") for j in journals}
 
     for j in journals:                                  # resolve journals -> source ids
         if j["journal"] in srccache:
@@ -267,14 +264,14 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
         sid = info.get("source_id", "")
         if not sid or info.get("match") in ("FUZZY", "notfound"):
             continue
-        sources[sid] = (info.get("resolved_name") or j["journal"], *tier_of[j["journal"]], info.get("issn_l", ""))
+        sources[sid] = (info.get("resolved_name") or j["journal"], tier_of[j["journal"]], info.get("issn_l", ""))
     todo = [s for s in sources if s not in done]
     print(f"scope '{scope}': {len(journals)} journals | {len(todo)} sources to fetch ({len(done)} done)")
 
     matchers = build_matchers()
     try:
         for si, sid in enumerate(todo, 1):
-            jname, tier, ft50, issn = sources[sid]
+            jname, tier, issn = sources[sid]
             ytot = {}; cursor = "*"; npapers = 0; complete = True
             while cursor:
                 d = _get(WORKS_API + "?" + urllib.parse.urlencode(
@@ -296,7 +293,7 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                     for q, prov, pat in matchers:
                         loc = "title" if pat.search(title) else ("abstract" if pat.search(ab) else None)
                         if loc:
-                            papers.append([wk["id"].rsplit("/", 1)[-1], jname, issn, tier, ft50, yr, mo,
+                            papers.append([wk["id"].rsplit("/", 1)[-1], jname, issn, tier, yr, mo,
                                            q, prov, M.weight_class(q, prov), loc, clean(title), clean(ab)])
                 cursor = d["meta"].get("next_cursor")
                 if not d.get("results"):
