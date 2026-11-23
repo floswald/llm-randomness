@@ -107,7 +107,7 @@ figures:
 tables:
 	$(PY) scripts/variance_diagnostics.py
 	$(PY) scripts/label_instability.py
-	$(PY) scripts/build_r1_comment8_table.py                # response letter, R1 comment 8
+	$(PY) scripts/build_variance_diagnostics_table.py      # response letter, R1 comment 8
 	$(PY) scripts/hardware_summary_tables.py                # README, Gemma across machines
 	$(PY) scripts/build_two_runs_table.py                   # slides
 	$(PY) scripts/build_prompteng_table.py                  # slides
