@@ -2,12 +2,12 @@
 """Download the pinned models into data/models/ (gitignored).
 
 By default this fetches the models of the default path (Apple Silicon / MLX), ~19 GB.
-The full-precision checkpoint for the alternative NVIDIA/CUDA backend (~52 GB) is only
+The full-precision weights for the alternative NVIDIA/CUDA backend (~52 GB) are only
 downloaded with --with-cuda. The scripts also download a missing model on first use.
 
 Usage:
     python scripts/download_models.py                 # MLX models and tokenizers
-    python scripts/download_models.py --with-cuda     # plus the ~52 GB CUDA checkpoint
+    python scripts/download_models.py --with-cuda     # plus the ~52 GB full-precision weights for CUDA
     python scripts/download_models.py --repo mlx-community/Qwen3-0.6B-4bit
 """
 import argparse

@@ -6,7 +6,7 @@ This repository contains code and data for the paper [**Randomness in large lang
 
 ## Data Availability Statement
 
-All data used in this project are publicly available. The repository ships all data in `data/`, except the model weights, which the code downloads from pinned Hugging Face revisions into `data/models/` (see [Gemma LLM Weights](#gemma-llm-weights)). We provide details below for each data set.
+All data used in this project are publicly available. The repository ships all data in `data/`, except the model weights, which the code downloads from pinned Hugging Face revisions into `data/models/` (see [Gemma LLM Weights](#gemma-llm-weights) and [Qwen LLM Weights](#qwen-llm-weights)). We provide details below for each data set.
 
 ### Statement about Rights
 
@@ -82,27 +82,43 @@ Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 
 
 #### Gemma LLM Weights
 
-Gemma 4 is an open-weight LLM family released by Google. We run the 26B mixture-of-experts instruction-tuned model locally, in the 4-bit MLX conversion published by Unsloth on Hugging Face. 
+Gemma is an open-weight LLM family released by Google. We use two generations, both run locally and both downloaded from Hugging Face in conversions by third parties. The revisions are pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package.
 
-Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against the third-party repository being renamed, gated or removed; the weights are not archived elsewhere at this point. 
+**Gemma 4.** The main model of the paper is the 26B mixture-of-experts instruction-tuned Gemma 4, in conversions published by Unsloth. The 4-bit MLX conversion runs on Apple Silicon and produces all Gemma results in the paper. The full-precision weights serve only the optional NVIDIA/CUDA backend.
 
-- Data source: Unsloth, via Hugging Face (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, revision `6b06e97d84a334c3ec934d61d4f5c80fb2b889d6`)
-- URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit
+- Data source: Unsloth, via Hugging Face
+  - `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, revision `6b06e97d84a334c3ec934d61d4f5c80fb2b889d6` (16 GB)
+  - `unsloth/gemma-4-26B-A4B-it`, revision `60941ad6341d0b7af91277ff25c4175f08b56819` (52 GB, optional)
+- URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit and https://huggingface.co/unsloth/gemma-4-26B-A4B-it
+- Base model: `google/gemma-4-26B-A4B-it`
 - Access: public, no registration or cost
-- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
-- Download method: automatic, into `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` (gitignored), by `scripts/download_models.py` or on first use
+- License: Apache 2.0
+- Used by: Gemma runs on Apple Silicon (Figure 3 right), prompt engineering, next-token figure, token counts in `build_10k_corpus.py` (tokenizer only); the 52 GB full-precision version only for Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path
+- Download method: automatic, into `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/` by `python scripts/download_models.py` (or fetch the 52 GB full-precision version with `--with-cuda`).
 - Original data included: yes
 
-All models the code loads are pinned in `src/llm_randomness/models.py` and stored in `data/models/<name>/`, each with a `REVISION` file recording the commit:
+**Gemma 2.** The small 2B instruction-tuned Gemma 2, in the 4-bit MLX conversion published by the MLX Community, produces the Gemma 2 figures.
 
-| Model | Size | Used by |
-|---|---|---|
-| `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit` | 16 GB | Gemma runs on Apple Silicon (Figure 3 right), prompt engineering, next-token figure, token counts |
-| `unsloth/gemma-4-26B-A4B-it` | 52 GB | optional: Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path |
-| `mlx-community/gemma-2-2b-it-4bit` | 1.5 GB | Gemma 2 figures (`it_topk_figure.py`, `sentence_variants.py`) |
-| `mlx-community/Qwen3-0.6B-4bit` | 0.35 GB | token counts in `build_10k_corpus.py` (tokenizer only) |
+- Data source: MLX Community, via Hugging Face (`mlx-community/gemma-2-2b-it-4bit`, revision `2c715097ff9c081a6ac1e5cd239e2ac756b5bd99`, 1.5 GB)
+- URL: https://huggingface.co/mlx-community/gemma-2-2b-it-4bit
+- Access: public, no registration or cost
+- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
+- Used by: `it_topk_figure.py`, `sentence_variants.py`
+- Download method: automatic, into `data/models/gemma-2-2b-it-4bit/` by `python scripts/download_models.py`
+- Original data included: yes
 
-`python scripts/download_models.py` downloads the three models of the default Apple Silicon path (~18 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. 
+#### Qwen LLM Weights
+
+Qwen is an open-weight LLM family released by Alibaba. We use only the tokenizer of the smallest Qwen 3 model, to count tokens in the 10-K corpus. The revision is pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package.
+
+- Data source: MLX Community, via Hugging Face (`mlx-community/Qwen3-0.6B-4bit`, revision `73e3e38d981303bc594367cd910ea6eb48349da8`, 0.35 GB)
+- URL: https://huggingface.co/mlx-community/Qwen3-0.6B-4bit
+- Base model: `Qwen/Qwen3-0.6B`
+- Access: public, no registration or cost
+- License: Apache 2.0
+- Used by: token counts in `build_10k_corpus.py` (tokenizer only)
+- Download method: automatic, into `data/models/Qwen3-0.6B-4bit/` by `python scripts/download_models.py`
+- Original data included: yes
 
 ## Computational Requirements
 
@@ -184,7 +200,7 @@ All three scripts are resumable: each firm is written as it completes, so an int
 
 #### Model headline numbers
 
-Parameter counts and vocabulary size for the two Gemma checkpoints were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
+Parameter counts and vocabulary size for the two Gemma models were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
 
 | Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
 |---|---|---|---|---|---|
@@ -382,13 +398,13 @@ Gemma is the one exhibit that needs a specific accelerator, which is why it alon
 | | macOS/MLX | Linux/CUDA |
 |---|---|---|
 | Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
-| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this checkpoint) |
+| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this model) |
 | Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on 2x RTX 3060 (12GB each) — see [PR #18](../../pull/18)/[#22](../../pull/22) comments. Re-testing in progress on larger single-card hardware (A40/A6000 Ada, 48GB) and dual-P100 (16GB/32GB) nodes |
 
 **What a Linux box needs:**
 1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
 2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit), ~28GB (8-bit), 50GB+ (bf16, unquantized). A single 48GB card (A40, RTX 6000/A6000 Ada) should clear 4-bit and 8-bit alone; a 12GB-class consumer card or a 16GB P100 can't hold even the 4-bit model alone and needs `--device auto` (the default) to split across multiple GPUs. `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
-3. ~50GB+ free disk for the full-precision checkpoint (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the checkpoint with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of checkpoint size (a 50GB mmap was refused outright on a smaller-RAM box).
+3. ~50GB+ free disk for the full-precision weights (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the weights with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of model size (a 50GB mmap was refused outright on a smaller-RAM box).
 4. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` set in the environment — without it, 4bit/batch_size=1 ran out of memory on a long prompt even though it fits in principle.
 
 ```
