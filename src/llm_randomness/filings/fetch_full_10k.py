@@ -42,7 +42,9 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
-ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
+REPO = Path(__file__).resolve().parents[3]
+CONSTITUENTS = REPO / "data" / "sp500_constituents.csv"   # input: the firm list (shipped)
+ROOT = REPO / "data" / "replication_10k_corpus"            # outputs: built by the pipeline
 DATA = ROOT / "data"
 RAW_DIR = DATA / "full_filings" / "raw_html"
 TEXT_DIR = DATA / "full_filings" / "text"
@@ -214,7 +216,7 @@ def save_manifest_row(row: dict):
 
 
 def main():
-    constituents = pd.read_csv(DATA / "sp500_constituents.csv")
+    constituents = pd.read_csv(CONSTITUENTS)
     constituents["CIK"] = constituents["CIK"].astype(int)
 
     done = load_manifest()

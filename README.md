@@ -52,9 +52,7 @@ The S&P 500 index comprises roughly 500 large US companies listed on US exchange
 - Access: public
 - License: CC BY-SA 4.0
 - Download method: manual
-- Original data included: yes, `data/replication_10k_corpus/data/sp500_constituents.csv`
-
-- [ ] Move the data to `data/sp500_constituents.csv`
+- Original data included: yes, `data/sp500_constituents.csv`
 
 #### SEC Annual Filings
 
@@ -101,7 +99,7 @@ Pinning the revision guarantees byte-identical weights for every download from H
 |---|---|---|---|---|
 | AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024 | Excel | Repository |
 | OpenAlex | `data/llm_mentions.xlsx` | Articles from `data/journals.xlsx` matched to LLM mentions between 2020-2026 | Excel | Repository |
-| S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
+| S&P 500 constituents | `data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
 | SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
 | SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
 | Yahoo Finance | `data/yahoo_prices_raw.csv` | Daily adjusted prices per firm, 2025 | CSV | Repository |
@@ -260,7 +258,7 @@ scripts/                             CLI entry points
 
 notebooks/                           original notebooks -- historical reference, not maintained
 data/journals.xlsx                   145 AJG 2024 4*/4 journals with ISSNs
-data/replication_10k_corpus/         10-K corpus pipeline's data seed + its own README
+data/sp500_constituents.csv          S&P 500 firm list, the input of the 10-K corpus pipeline
 item1_and_item1a_excerpts/           Item 1 and Item 1A excerpts, one file per firm, 100 firms
 tests/                               pytest suite -- see Running tests below
 requirements.txt
