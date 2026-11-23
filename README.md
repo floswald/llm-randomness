@@ -15,7 +15,7 @@ All data used in this project are publicly available. The repository ships all d
 
 ### Data license
 
-The data are distributed under a Creative Commons Attribution 4.0 (CC-BY 4.0) license. See LICENSE.txt for details.
+Our own data, figures and tables are distributed under a Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) license, the license of the S&P 500 constituents from Wikipedia. Third-party data and model weights keep their original licenses, listed for each source below and in `LICENSE.txt`: the journal list (proprietary, redistributed with permission), OpenAlex metadata (CC0), the SEC filings (public records), the Yahoo Finance prices (Yahoo terms of service), Gemma 4 and Qwen 3 (Apache 2.0) and Gemma 2 (Gemma Terms of Use).
 
 ### Details for each data source
 
@@ -67,7 +67,7 @@ US public companies file an annual report on Form 10-K with the Securities and E
 - Download method: automatic (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/sec_filings/`
 
-The full 10-Ks of the 100 firms as retrieved (`raw_html/`), their extracted text (`text/`), the manifest recording which filing was selected for each firm and its SHA-256 hashes (`full_10k_filings_manifest.csv`), and the Item 1 and Item 1A excerpts that Part 2 reads (`item1_and_item1a_excerpts/`). `scripts/build_10k_corpus.py --skip-fetch` rebuilds the excerpts from the filings (see [10-K corpus reproduction](#10-k-corpus-reproduction-optional)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026; the pipeline therefore counts a fiscal year ending in the first week of January towards the previous year.
+The full 10-Ks of the 100 firms as retrieved (`raw_html/`), their extracted text (`text/`), the manifest recording which filing was selected for each firm and its SHA-256 hashes (`full_10k_filings_manifest.csv`), and the Item 1 and Item 1A excerpts that Part 2 reads (`item1_and_item1a_excerpts/`). `scripts/build_10k_corpus.py --skip-fetch` rebuilds the excerpts from the filings (see [10-K corpus reproduction](#10-k-corpus-reproduction)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026; the pipeline therefore counts a fiscal year ending in the first week of January towards the previous year.
 
 #### Yahoo Finance
 
@@ -82,7 +82,7 @@ Yahoo Finance provides daily stock prices. We compute each firm's calendar-2025 
 
 #### Gemma LLM Weights
 
-Gemma is an open-weight LLM family released by Google. We use two generations, both run locally and both downloaded from Hugging Face in conversions by third parties. The revisions are pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package.
+Gemma is an open-weight LLM family released by Google. We use two generations, both run locally and both downloaded from Hugging Face in conversions by third parties. The revisions are pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package. Since the Hugging Face repositories do not ship their licenses, `scripts/download_models.py` also writes each model's license files into its folder.
 
 **Gemma 4.** The main model of the paper is the 26B mixture-of-experts instruction-tuned Gemma 4, in conversions published by Unsloth. The 4-bit MLX conversion runs on Apple Silicon and produces all Gemma results in the paper. The full-precision weights serve only the optional NVIDIA/CUDA backend.
 
@@ -93,7 +93,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
 - Base model: `google/gemma-4-26B-A4B-it`
 - Access: public, no registration or cost
 - License: Apache 2.0
-- Used by: Gemma runs on Apple Silicon (Figure 3 right), prompt engineering, next-token figure, token counts in `build_10k_corpus.py` (tokenizer only); the 52 GB full-precision version only for Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path
+- Used by: Gemma runs on Apple Silicon (Figure 3 right), token counts in `build_10k_corpus.py` (tokenizer only); the 52 GB full-precision version only for Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path
 - Download method: automatic, into `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/` by `python scripts/download_models.py` (or fetch the 52 GB full-precision version with `--with-cuda`).
 - Original data included: yes
 
@@ -102,7 +102,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
 - Data source: MLX Community, via Hugging Face (`mlx-community/gemma-2-2b-it-4bit`, revision `2c715097ff9c081a6ac1e5cd239e2ac756b5bd99`, 1.5 GB)
 - URL: https://huggingface.co/mlx-community/gemma-2-2b-it-4bit
 - Access: public, no registration or cost
-- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
+- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy). Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.
 - Used by: `it_topk_figure.py`, `sentence_variants.py`
 - Download method: automatic, into `data/models/gemma-2-2b-it-4bit/` by `python scripts/download_models.py`
 - Original data included: yes
@@ -133,473 +133,169 @@ All code is in Python. The paper's results were produced with Python 3.13.5 on m
 Randomness is the subject of the paper, so the package separates randomness we control from randomness we measure.
 
 - **API models (DeepSeek, OpenAI GPT).** We set no seed: the APIs offer no way to make outputs reproducible, and the variation across repeated calls is what we measure. A new run reproduces the distribution of results, not the individual outputs.
-- **Gemma, MLX backend.** `mx.random.seed(0)` is set once before the first generation, in `src/llm_randomness/providers/gemma.py:189`. Outputs at temperature 0 are deterministic on a given machine. With the seed fixed, outputs at temperature 1.5 also repeat on the same machine and software. Different hardware gives different outputs even with the same seed.
+- **Gemma, MLX backend.** `mx.random.seed(0)` is set once before the first generation, in `src/llm_randomness/providers/gemma.py:190`. Outputs at temperature 0 are deterministic on a given machine. With the seed fixed, outputs at temperature 1.5 also repeat on the same machine and software. Different hardware gives different outputs even with the same seed.
 - **Gemma, CUDA backend.** `torch.manual_seed(seed)` with `seed = 0` by default, in `src/llm_randomness/providers/gemma_cuda.py:466`.
-- **Gemma, prompt variants.** The seed is set separately for each firm, prompt, temperature and run, in `src/llm_randomness/providers/gemma_prompteng.py` (function `_seed_for`), and for each continuation in `src/llm_randomness/providers/gemma_variants.py` (`DEFAULT_SEED = 1`).
+- **Gemma 2, slide figures.** The seed is set for each continuation in `src/llm_randomness/providers/gemma_variants.py` (`DEFAULT_SEED = 1`).
 - **Label instability.** `RNG_SEED = 0` in `scripts/label_instability.py:32`.
 
 ### Memory, Runtime, Storage Requirements
 
-Approximate time needed to reproduce the analyses on a standard (2026) desktop machine is less than 10 minutes for the reproduction path using the provided data. The regeneration path with a local Gemma model takes about 4 hours and requires at least 32 GB of memory. 
+The `Makefile` offers three paths of increasing depth (see [Instructions for Replicators](#instructions-for-replicators)). Their requirements differ:
 
-Approximate storage space needed is about 20 GB: about 19 GB for the models in `data/models/` and about 400 MB for the repository with its data. Re-running the corpus pipeline on all S&P 500 firms from EDGAR downloads about 2 GB more (optional, not needed to reproduce the results).
-
-#### Details
-
-The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro chip with 10 cores, 32 GB unified memory and macOS 15.7.7. The same Gemma protocol was also run on Apple M4 and M4 Max machines and on NVIDIA RTX 3060, A40 and RTX 6000 Ada GPUs between 13 and 16 November 2026. We provide details for the model runs in [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
-
-| Step | Script | Compute | Time | Storage | Cost |
+| Path | Command | Hardware | Runtime | Storage | Cost |
 |---|---|---|---|---|---|
-| 10-K corpus rebuild (optional) | `build_10k_corpus.py` | CPU | up to a few hours | ~2.3 GB | none |
-| Exhibits from shipped data | `reconstruct_*.py`, `crosscheck_*.py` | CPU | seconds | < 25 MB | none |
-| Part 1: LLM mentions | `run_papers.py` | CPU, network | ~5 min | < 25 MB | none (free OpenAlex key) |
-| Part 2: DeepSeek | `run_protocol_deepseek.py` | API | TBD | < 25 MB | 40,000 API calls, TBD USD |
-| Part 2: OpenAI GPT | `run_protocol_openai_gpt.py` | API | TBD | < 25 MB | 20,000 API calls, TBD USD |
-| Part 2: Gemma | `run_protocol_gemma.py` | Apple Silicon GPU (MLX) or NVIDIA GPU with ≥ 16 GB (CUDA) | 2 h 39 min on the M1 Pro | ~15 GB model weights | none |
+| (i) Exhibits from the deposited data | `make exhibits` | any machine, 2 CPU cores, 8 GB RAM | < 1 min | ~400 MB | none |
+| (ii) Regenerate the labels, then (i) | `make labels exhibits` | Gemma: Apple Silicon with ≥ 32 GB unified memory, or NVIDIA GPUs with ≥ 18 GB memory in total; DeepSeek and OpenAI GPT: any machine | Gemma 2 h 39 min on the M1 Pro; DeepSeek ~3–4.5 h; OpenAI GPT ~1.5–2.5 h | + ~19 GB model weights in `data/models/` (+52 GB for the CUDA backend) | 40,000 DeepSeek and 20,000 OpenAI API calls, TBD USD |
+| (iii) Re-download all inputs, then (ii) | `make all` | as (ii), plus network access | (ii) plus up to a few hours for EDGAR | + ~2.3 GB of 10-K filings | as (ii) |
 
-- [ ] Wall-clock time and USD cost of the DeepSeek and OpenAI runs
+The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro chip (10 cores), 32 GB unified memory and macOS 15.7.7. Between 13 and 16 November 2026 the Gemma protocol also ran on Apple M4 and M4 Max machines and on NVIDIA RTX 3060, A40 and RTX 6000 Ada GPUs; [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md) documents these runs, and the appendix of the paper reports their results.
 
-## List of Tables and Programs
+## Description of Programs
 
-| Part | Entry point | Figures in the paper | Needs |
-|---|---|---|---|
-| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | free OpenAlex API key (see [Environment variables](#environment-variables)) |
-| **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right | API key (DeepSeek/OpenAI GPT), or a working Gemma-4 install (local) |
-
-### Part 1 — LLM mentions in the academic literature
-
-Measures how often individual large language models, and the generic vocabulary around them ("LLM", "generative AI", …), are **named in published research**, by journal and by year, using the [OpenAlex](https://openalex.org) catalogue.
-
-```
-python scripts/run_papers.py
-```
-
-The journals are the 145 journals rated 4\* or 4 in the Academic Journal Guide 2024, listed in `data/journals.xlsx`. A run makes about 800 API calls and takes about 5 minutes.
-
-### Part 2 — Sentiment protocol: output variability
-
-Measures how much a model's output varies across repeated, *identical* requests, and what that variation does to a downstream empirical result. Each model scores the sentiment of an annual-report excerpt for 100 firms, the call is repeated many times, one cross-sectional regression of 2025 stock returns on sentiment is run per repeat, and the distribution of the resulting t-statistics is plotted.
-
-Three scripts cover three access modes:
-
-| Script | Model | Conditions | Needs |
-|---|---|---|---|
-| `run_protocol_deepseek.py` | DeepSeek (API) | two — `temperature` omitted vs `0.0` | `DEEPSEEK_API_KEY`, paid |
-| `run_protocol_openai_gpt.py` | OpenAI GPT (API) | one — no `temperature` parameter exposed | `OPENAI_API_KEY`, paid |
-| `run_protocol_gemma.py` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
-
-```
-python scripts/run_protocol_deepseek.py   # DEEPSEEK_API_KEY from .env, see Environment variables
-```
-
-Each script reads the firm excerpts shipped in `data/sec_filings/item1_and_item1a_excerpts/`. To rebuild them, from the shipped filings or from scratch via SEC EDGAR, see [10-K corpus reproduction](#10-k-corpus-reproduction-optional).
-
-**The two API scripts make paid calls.** At the shipped settings that is 40,000 calls (DeepSeek) and 20,000 calls (OpenAI GPT), billed to your own account at your provider's per-token rate. Use `--n-runs` to shrink this for a smoke test — e.g. `--n-runs 1` — before committing to a full paid run.
-
-All three scripts are resumable: each firm is written as it completes, so an interrupted run picks up where it stopped, and `--skip-regression` stops after generation + combine if you just want the raw outputs.
-
-#### Model headline numbers
-
-Parameter counts and vocabulary size for the two Gemma models were **confirmed against the local MLX weights** (`~/.cache/huggingface/hub`, summed tensor shapes / `config.json`); everything else is taken from the vendor's own technical report, or marked undisclosed where none exists. "Training compute" for the two rows that have a published token count is **not** a vendor figure — it's the standard `6 × active-params × tokens` back-of-envelope estimate, shown only as an order-of-magnitude sanity check.
-
-| Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
-|---|---|---|---|---|---|
-| Gemma-2-2B-it (4-bit, MLX) | illustrative slide figures (`it_topk_figure.py`, `sentence_variants.py`) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
-| Gemma-4-26B-A4B-it (4-bit, MLX) | Part 2 protocol, local, Figure 3 (right) | **25.2B total / 3.8B active** — confirmed from local weights + Google's model card | **262,144** — confirmed from local `config.json` | not disclosed | not estimable (tokens undisclosed) |
-| DeepSeek-V4-Pro (API) | Part 2 protocol, Figure 3 (left) | 1.6T total / 49B active (DeepSeek technical report) | ~128K (129,280 incl. special tokens) | ~33T | ~1×10²⁵ (estimated) |
-| GPT-5.6-luna (API) | Part 2 protocol, Figure 2 | not disclosed | not disclosed | not disclosed | not disclosed |
-
-Notes:
-- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_variants.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
-- DeepSeek and OpenAI do not ship local weights for these models, so their numbers come entirely from published technical reports (DeepSeek) or are simply unpublished (OpenAI) — treat any parameter-count figure you see for GPT-5.6 elsewhere online as unverified speculation, not vendor-confirmed.
-- The compute estimate uses *active* params for the MoE models (Gemma-4, DeepSeek-V4), since that's what's actually multiplied against each training token; total-param figures (25.2B, 1.6T) describe storage/capacity, not training FLOPs.
-
----
-
-## Instructions for Replicators
-
-
-### Package Contents
-
-```
-src/llm_randomness/                  installable package
-  papers/
-    market_share.py                  model catalogue (212 models, 40 providers), umbrella
-                                     terms, open/closed-weight classification, study window
-    fetch.py                         harvesting engine: journal resolution, local matching,
-                                     false-positive QA, resumable workbook persistence
-  filings/
-    fetch_full_10k.py                fetch full 10-Ks from SEC EDGAR
-    extract_item1a.py                extract the Item 1A (Risk Factors) section
-    extract_item1_item1a.py          prepend Item 1 (Business) -> the corpus
-  providers/                         Part 2 protocol logic, one module per provider --
-                                     kept separate rather than unified: digitize_sentiment,
-                                     resumability semantics, and regression signatures
-                                     genuinely differ across providers (see each module's
-                                     own docstring)
-    deepseek.py                      two temperature conditions -> Figure 3 (left)
-    openai_gpt.py                    single condition, no temperature exposed -> Figure 2
-    gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
-
-Makefile                             all steps; a bare `make` runs `make exhibits`
-scripts/                             CLI entry points
-  run_papers.py                      Part 1
-  run_protocol_deepseek.py           Part 2, DeepSeek
-  run_protocol_openai_gpt.py         Part 2, OpenAI GPT
-  run_protocol_gemma.py              Part 2, Gemma (local)
-  build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
-  download_returns.py                download the Yahoo Finance prices again
-  promote_labels.py                  copy a finished model run into data/protocol_results/
-  protocol_data.py                   shared config: canonical path to the paper's own protocol
-                                     data -- not a CLI script, imported by the ones below
-  plot_style.py                      shared new-palette plotting constants/helpers -- not a
-                                     CLI script, imported by the reconstruct_*.py scripts
-  crosscheck_deepseek.py             cross-check a local rerun against the paper's data
-  crosscheck_gemma.py                same, for Gemma (partial local data -- see below)
-  reconstruct_original_deepseek_plot.py   regenerate Figure 3 (left) in the new palette
-  reconstruct_gpt_plot.py            regenerate Figure 2 in the new palette
-  reconstruct_gemma_plot.py          regenerate Figure 3 (right) in the new palette
-  replot_new_palette.py              earlier density+KDE-style regen (superseded by the
-                                     reconstruct_*.py scripts above for slide use -- kept
-                                     since it reflects the shipped provider modules' own
-                                     plot_tstat_distribution, which the reconstruct_*.py
-                                     scripts deliberately do NOT match, see below)
-  label_instability.py               counting exercise: how many firms change label across
-                                     repeated runs (see below)
-
-data/journals.xlsx                   145 AJG 2024 4*/4 journals with ISSNs
-data/sp500_constituents.csv          S&P 500 firm list, the input of the 10-K corpus pipeline
-data/sec_filings/item1_and_item1a_excerpts/  Item 1 and Item 1A excerpts, one file per firm, 100 firms (Part 2 input)
-tests/                               pytest suite -- see Running tests below
-requirements.txt
-```
-
-The model runners write to `results_deepseek/`, `results_openai/` and `results_gemma/`, which are not distributed; see [Reproducing the paper's exhibits](#reproducing-the-papers-exhibits) for how a finished run reaches `data/`.
-
-### Installation
-
-Python 3.13 (tested with 3.13.5). On Apple Silicon macOS, install the exact reference environment:
-
-```
-python3 -m venv .venv && source .venv/bin/activate   # or your preferred venv/conda/pyenv equivalent
-pip install -r requirements-lock.txt
-```
-
-On other platforms, install the direct dependencies instead:
-
-```
-pip install -r requirements.txt
-```
-
-`mlx`/`mlx-vlm`/`huggingface_hub` (Gemma only) install automatically on Apple Silicon macOS and are silently skipped everywhere else — see [Running Gemma locally](#running-gemma-locally).
-
-### Running tests
-
-```
-pytest tests/
-```
-
-The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, the journal list, 10-K extraction heuristics, and all three providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
-
-### Environment variables
-
-Keys and paths are read from environment variables. Copy the template and fill in what you need; the scripts load `.env` from the repository root automatically, and variables set in the shell take precedence. `.env` is gitignored, so never paste a key into a script, notebook or tracked file.
-
-```
-cp .env.example .env
-```
-
-| Variable | Needed for | Required? | Where to get it |
-|---|---|---|---|
-| `OPENALEX_API_KEY` | Part 1 (`run_papers.py`) | yes, see below | [openalex.org/settings/api](https://openalex.org/settings/api), free |
-| `OPENALEX_MAILTO` | Part 1 | optional | your contact email, sent to OpenAlex with each request |
-| `DEEPSEEK_API_KEY` | Part 2, `run_protocol_deepseek.py` | for that script, or pass `--api-key` | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys), billed |
-| `OPENAI_API_KEY` | Part 2, `run_protocol_openai_gpt.py` | for that script, or pass `--api-key` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys), billed |
-| `HF_TOKEN` | model downloads into `data/models/` | optional, for faster, less rate-limited downloads | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), free, read access |
-| `PYTORCH_CUDA_ALLOC_CONF` | Gemma on NVIDIA GPUs (`--backend cuda`) | recommended there: `expandable_segments:True` | — |
-
-**Part 1 needs the OpenAlex key.** OpenAlex is free and open, but as of late 2026 it requires a key to page past the first 200 results of any query (`cursor=` paging returns `401 Unauthorized` without one), and most journals in scope have far more than 200 matching works over 2020-2026, so Part 1 silently truncates per-journal totals without a key. Getting one takes under a minute, with no cost and no approval wait.
-
-**Part 2 needs your own key for each provider you run.** Providers are independent, so you only need the key for the script you intend to run. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings.
-
----
-
-## Reproducing the paper's exhibits
-
-The `Makefile` runs every step; a bare `make` runs `make exhibits`. Each path ends with the paper's figures and tables:
-
-| Path | Command | Needs | Time |
-|---|---|---|---|
-| (i) Exhibits from the deposited data | `make exhibits` | nothing; offline | < 1 min |
-| (ii) Regenerate the labels, then the exhibits | `make labels exhibits` | Apple Silicon or NVIDIA GPU (Gemma); `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` (billed) | Gemma ~3 h; DeepSeek ~3–4.5 h and GPT ~1.5–2.5 h (rough estimates) |
-| (iii) Re-download all inputs, then (ii) | `make download prepare labels exhibits` | as (ii), plus `OPENALEX_API_KEY` and network access | (ii) plus a few hours for EDGAR |
-
-Pass the Python interpreter with `PY`, e.g. `make exhibits PY=.venv/bin/python`. The steps:
+The `Makefile` is the single entry point. It runs every step in the correct order. The steps:
 
 | Target | What it does | Scripts |
 |---|---|---|
 | `download` | models from Hugging Face, articles from OpenAlex, 10-Ks from EDGAR, prices from Yahoo Finance | `download_models.py`, `run_papers.py --fetch-only`, `build_10k_corpus.py --fetch-only`, `download_returns.py` |
 | `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
 | `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
-| `labels-remote` | DeepSeek and OpenAI GPT through their APIs | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
-| `figures` | Figures 1, 2, 3, A1 and A2 into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
-| `tables` | variance diagnostics, label instability, the response-letter table (`overleaf/MS_submission/R1-comment8.tex`), the hardware tables, the slide tables | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
-| `slides-figures` | Gemma-2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
-| `test` | the test suite | `pytest` |
+| `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
+| `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
+| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
+| `slides-figures` | Gemma 2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
+| `test` | the offline test suite | `pytest` |
 
-**Every step overwrites the deposited files in `data/`.** The exhibits always read `data/`, so a regenerated input flows into every exhibit without a switch. Git, or the archived package, keeps the deposited originals; `git diff` shows what a run changed.
+`labels` runs `labels-local` and `labels-remote`; `exhibits` runs `figures` and `tables`; `all` runs `download prepare labels exhibits`. The scripts within each target depend on each other's outputs and run in the listed order.
 
-**Model runs replace the labels only when complete.** The runners write to `results_deepseek/`, `results_openai/` and `results_gemma/`, so an interrupted run resumes where it stopped. Once every firm is done, `promote_labels.py` copies the DeepSeek and GPT labels over `data/protocol_results/protocol_results_*`. A Gemma run lands in its own folder, `data/protocol_results/gemma_hardware/<host>-gemma-<date>/` (set the name with `GEMMA_RUN=...`), and `data/protocol_results/gemma_hardware/REFERENCE_RUN` then names it as the run the exhibits read. The deposited Gemma runs of the other machines stay in place. Before replacing the labels, `crosscheck_deepseek.py` and `crosscheck_gemma.py` compare the new run with the deposit (results in `data/crosscheck/`).
+The repository is organized as follows:
 
-**Downloads start afresh.** The OpenAlex and EDGAR fetches resume from their existing output, so on their own they would skip what the deposit already holds. `make download-openalex` and `make download-sec` therefore remove that state on their first call and leave a marker (`data/.download-*`); a call after an interruption finds the marker and resumes.
+- `scripts/`: one command-line script per step, called by the `Makefile`.
+- `src/llm_randomness/`: the library behind the scripts: `papers/` (journal matching), `filings/` (10-K extraction), `providers/` (one module per model), `models.py` (pinned model revisions) and `manifest.py` (provenance written next to every model run).
+- `data/`: all inputs and the deposited model outputs; `data/protocol_results/` holds the labels behind the figures, `data/crosscheck/` the diagnostics behind the tables.
+- `figures/`: figure outputs.
+- `tables/`: LaTeX tables.
+- `tests/`: `pytest` suite. Network, paid-API and MLX tests are deselected by default (see `tests/conftest.py`).
 
-The figures carry a fixed timestamp (`SOURCE_DATE_EPOCH=0`), so a rerun on the same data leaves them byte-identical.
+The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE.txt` for details.
 
-### Smoke tests
+## Instructions for Replicators
 
-The API runs bill your account. Try each runner on one run per firm first:
+1. Install Python 3.13 (the reference machine used 3.13.5).
+2. Create a virtual environment and install the dependencies. On Apple Silicon macOS, install the exact reference environment:
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements-lock.txt
+   ```
+   On other platforms, run `pip install -r requirements.txt` instead. `mlx`, `mlx-vlm` and `huggingface_hub` install only on Apple Silicon. For Gemma on NVIDIA GPUs, see [Gemma on NVIDIA GPUs](#gemma-on-nvidia-gpus).
+3. Copy the template for the environment variables `.env.example` and fill in the keys your path needs. The scripts load `.env` from the project root; variables set in the shell take precedence.
+   ```bash
+   cp .env.example .env
+   ```
+   | Variable | Needed for | Where to get it |
+   |---|---|---|
+   | `OPENALEX_API_KEY` | path (iii), `download-openalex` | [openalex.org/settings/api](https://openalex.org/settings/api), free |
+   | `DEEPSEEK_API_KEY` | path (ii), `labels-deepseek` | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys), billed |
+   | `OPENAI_API_KEY` | path (ii), `labels-gpt` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys), billed |
+   | `HF_TOKEN` | optional, faster model downloads | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), free |
 
-```
+   Without the OpenAlex key, OpenAlex returns only the first 200 results per query and silently truncates the per-journal counts.
+4. For path (iii) only: EDGAR requires a descriptive `User-Agent`. Set yours in `HEADERS` at the top of `src/llm_randomness/filings/fetch_full_10k.py`.
+5. Run one of the three paths:
+   ```bash
+   make exhibits
+   ```
+   ```bash
+   make labels exhibits
+   ```
+   ```bash
+   make all
+   ```
+   Pass another interpreter with `PY`, for example `make exhibits PY=.venv/bin/python`. Run single providers with `make labels-local`, `make labels-deepseek` or `make labels-gpt`.
+6. Optionally, run the tests with `make test`.
+
+The API runs bill your own account. Try each runner on one run per firm first:
+
+```bash
 python scripts/run_protocol_deepseek.py --n-runs 1 --results-dir /tmp/smoke_deepseek
+```
+
+```bash
 python scripts/run_protocol_openai_gpt.py --n-runs 1 --results-dir /tmp/smoke_openai
 ```
 
----
+**Every step overwrites the deposited files in `data/`.** The exhibits always read `data/`, so a regenerated input flows into every exhibit. Git, or the archived package, keeps the deposited originals; `git diff` shows what a run changed.
 
-## Running Gemma locally
+**Model runs replace the labels only when complete.** The runners write to `results_deepseek/`, `results_openai/` and `results_gemma/` first, so an interrupted run resumes where it stopped. Once every firm is done, `crosscheck_*.py` compares the new run with the deposit (results in `data/crosscheck/`) and `promote_labels.py` copies the labels into `data/protocol_results/`. A Gemma run lands in its own folder, `data/protocol_results/gemma_hardware/<host>-gemma-<date>/` (set the name with `GEMMA_RUN=...`), and `REFERENCE_RUN` in that folder names the run the exhibits read.
 
-`scripts/run_protocol_gemma.py` needs no key, but has its own prerequisites for perfect reproducibility. This section covers the **macOS/MLX backend** — the one actually used for the paper's Figure 3 (right). A second, **Linux/CUDA backend** also exists (`--backend cuda`, auto-selected off Apple Silicon, verified live on real hardware) — see [Local Gemma Reproducibility](#local-gemma-reproducibility-macos--linuxcuda) below.
+**Downloads start afresh.** `make download-openalex` and `make download-sec` remove the deposited state on their first call and leave a marker (`data/.download-*`), so a call after an interruption resumes instead of starting over.
 
-- **An Apple Silicon Mac (arm64) with Metal.** MLX is Mac-only. Reference machine for perfect reproducibility: macOS 26, arm64.
-- **About 15 GB of free disk** for the model weights, plus enough unified memory to hold a 26B-parameter model at 4-bit.
-- **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
-- **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring).
+### Gemma on NVIDIA GPUs
 
-The model loads from `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/`. If the folder is missing, it downloads automatically from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
+The paper's Gemma results come from the MLX backend on Apple Silicon. `run_protocol_gemma.py` also has a CUDA backend, selected automatically off Apple Silicon. It loads the full-precision weights and quantizes them to 4 bit on load with `bitsandbytes`, a different quantization from the MLX build, so its labels differ (see the appendix of the paper). It needs an NVIDIA GPU, or several with `--device auto`, with about 18 GB memory in total and about 52 GB of disk for the weights. Use `bf16`, not `fp16`: Gemma overflows in float16.
 
-**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but the scripts only load the pinned snapshots in `data/models/` (see `src/llm_randomness/models.py`).**
-
-### Running time (M1 Pro / 32GB)
-
-Measured directly by timing `CachedGemmaSession.generate()` calls individually against the pinned weights, on an Apple M1 Pro with 32GB unified memory, using `gemma_cache.py`:
-
-| Call | Time |
-|---|---|
-| Session init (one-time prefill) | 41.9s |
-| Average of 10 subsequent `generate()` calls | 0.21s |
-
-Clean output throughout (`neutral`/`Neutral`), no leaked template tokens. Extrapolated to the paper's actual settings (100 firms × 2 temperatures × 200 runs = 400 generations/firm, one shared model instance, firms processed sequentially): **42s prefill + 400 × 0.21s ≈ 127s/firm × 100 firms ≈ 3.5 hours total**.
-
-
-### Local Gemma Reproducibility (macOS / Linux+CUDA)
-
-Gemma is the one exhibit that needs a specific accelerator, which is why it alone has two backends:
-
-| | macOS/MLX | Linux/CUDA |
-|---|---|---|
-| Script | `scripts/run_protocol_gemma.py` (`--backend mlx`, auto on Apple Silicon) | same script (`--backend cuda`, auto elsewhere) |
-| Weights | `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, pre-quantized, pinned revision | `unsloth/gemma-4-26B-A4B-it`, full precision (~50GB download), quantized **on load** via bitsandbytes — pinned revision, but a genuinely different quantization kernel than the MLX build (there is no pre-quantized bnb-4bit repo for this model) |
-| Status | **Measured, verified live** against pinned weights — see timings above | **Verified live** by [@larsvilhuber](https://github.com/larsvilhuber) on 2x RTX 3060 (12GB each) — see [PR #18](../../pull/18)/[#22](../../pull/22) comments. Re-testing in progress on larger single-card hardware (A40/A6000 Ada, 48GB) and dual-P100 (16GB/32GB) nodes |
-
-**What a Linux box needs:**
-1. NVIDIA GPU + a driver new enough for your target CUDA version (`nvidia-smi` on the host to check).
-2. Enough GPU memory for whichever precision you run — roughly 18GB (4-bit), ~28GB (8-bit), 50GB+ (bf16, unquantized). A single 48GB card (A40, RTX 6000/A6000 Ada) should clear 4-bit and 8-bit alone; a 12GB-class consumer card or a 16GB P100 can't hold even the 4-bit model alone and needs `--device auto` (the default) to split across multiple GPUs. `bf16`, **not** `fp16` — Gemma is known to overflow (NaN/garbage output) in float16; bf16 is what Ampere-and-newer cards actually support.
-3. ~50GB+ free disk for the full-precision weights (larger than the MLX build, since quantization happens on load here rather than ahead of time), plus enough system RAM to stream it through during loading — the loader reads the weights with plain file reads rather than mmap, so peak host RAM is ~1GB regardless of model size (a 50GB mmap was refused outright on a smaller-RAM box).
-4. `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` set in the environment — without it, 4bit/batch_size=1 ran out of memory on a long prompt even though it fits in principle.
-
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
-python3 -m venv .venv && source .venv/bin/activate
-pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
+
+```bash
 pip install -r requirements.txt -r requirements-cuda.txt
-python scripts/download_models.py --with-cuda   # ~52GB into data/models/; otherwise fetched on first run
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-python scripts/run_protocol_gemma.py --backend cuda
 ```
 
-**Running Gemma as a reported hardware test** (one machine, one run ID, START/END comments, a `results: <run-id>` PR into `data/protocol_results/gemma_hardware/`): follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md), which also lists the known platform issues.
+```bash
+python scripts/download_models.py --with-cuda
+```
 
-`manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True make labels-local
+```
 
-A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing Figure 3 — it runs Gemma under a small grid of precision/batch-size configs on one firm to check the robustness claim in referee comment #14 (does determinism hold *within* a config, do different configs *disagree*). A config that doesn't fit in GPU memory (e.g. CUDA OOM) is recorded in `manifest.json`'s `failed_configs` instead of crashing the whole run, so a partial grid on a smaller box still produces a usable result. See issues #14 and #17.
+Pick the `cu1xx` index that matches your driver. Do not point the scripts at Gemma 4 from LM Studio or Ollama: those are different quantizations and will not reproduce the results. To report a run on new hardware, follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
 
----
+## List of Tables and Figures
 
-## Gemma Results on different Hardware
+The package reproduces all figures and tables in the paper and in the appendix of the arXiv version, except the conceptual tables, the audit table and the temperature timeline, which contain no computed results.
 
-**Reference machine: `PTL11077-M1Pro10c-gemma-2026-11-13`** (Florian's MacBook Pro, Apple M1 Pro, MLX backend). This is the run behind the paper's published Gemma results and figures (`figures/Gemma_4_tstat_distribution_reconstruction.*`). Every other hardware run below is a reproducibility check against it, not a replacement for it.
+- [ ] Replace the LaTeX labels by the final exhibit numbers.
 
-All machines with a Gemma hardware-reproducibility run so far (`data/protocol_results/gemma_hardware/`, campaign tracked in PR #25/#28/#33, HARDWARE-GEMMA-REPORTING.md):
-
-| Run folder | Hardware | Backend |
-|---|---|---|
-| `PTL11077-M1Pro10c-gemma-2026-11-13` | Apple M1 Pro (10-core), MacBook Pro — **reference/paper** | MLX, 4-bit |
-| `PCPEM52119-M4-gemma-2026-11-13` | Apple M4 (base, 10-core), Mac mini | MLX, 4-bit |
-| `il-lv39-m1-m4max40c-gemma-2026-11-13T1511` | Apple M4 Max (40-core GPU), Mac Studio | MLX, 4-bit |
-| `cbsugpu06-A40-gemma-2026-11-13T1515` | NVIDIA A40, SLURM cluster | CUDA, bitsandbytes 4-bit |
-| `cv-ai-RTX3060x2-gemma-2026-11-13T1546` | NVIDIA RTX 3060 x2 | CUDA, bitsandbytes 4-bit |
-| `cbsugpu06-A40x2-gemma-2026-11-16T2055` | NVIDIA A40 x2, model split across cards | CUDA, bitsandbytes 4-bit |
-| `cbsugpu10-A6000-gemma-2026-11-13T1515` | NVIDIA RTX 6000 Ada (49 GB), SLURM cluster | CUDA, bitsandbytes 4-bit |
-| `cv-ai-RTX3060x2-gemma-2026-11-16T1504` | NVIDIA RTX 3060 x2 (re-run) | CUDA, bitsandbytes 4-bit |
-
-### The closest possible comparison: reference vs `PCPEM52119-M4`
-
-Of all pairs in this campaign, the reference machine and `PCPEM52119-M4` are the closest it gets to "identical computing setup" on genuinely different physical hardware: same backend (MLX), same quantized model revision (`unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit @ 6b06e97d84a3`), same `mlx` version (`0.32.4`), same `transformers` version (`5.22.2`), run against the same shared input filings and the same shared returns data. The only thing that differs is the chip (M1 Pro vs M4).
-
-Despite that, at T=0 the two runs disagree on exactly 2 of 100 firms — **NSC** and **VRSN** — each flipping to the opposite label on the other machine, consistently across all 200 repeated runs on each side. A full audit was run to rule out a mundane data error (missing row, mismatched Yahoo pull, different input text) before taking this as a genuine finding:
-
-| Check | Result |
-|---|---|
-| Input filings (NSC.txt, VRSN.txt, all 100) | identical, single shared file — not duplicated per run |
-| Yahoo returns data | identical, single shared file — not duplicated per run |
-| Model weights/revision | identical (`6b06e97d84a3`) |
-| Firm count, T=0 row count | identical: 100 firms, 20,000 rows each |
-| Internal consistency (200 runs/firm at T=0) | perfect — each firm's output is 100% stable across all 200 runs on a given machine |
-| Actual divergence | exactly 2 firms, NSC and VRSN — clean, deterministic, 100%-consistent flip in opposite directions on each machine |
-
-No data-pipeline error, no missing rows, no mismatched inputs. With the software stack held essentially fixed, two firms still land on opposite sides of a near-tied next-token logit purely because of the chip they ran on — the cleanest demonstration in this campaign that hardware alone, independent of software version or quantization scheme, can flip a result.
-
-### Headline results across all machines
-
-| Hardware | Backend | T=0 coefficient (SD) | T=1.5 mean coefficient (SD) |
+| Exhibit | Program | Output file | Notes |
 |---|---|---|---|
-| **PTL11077 (M1 Pro) — reference** | MLX | −0.1224 (0) | −0.1245 (0.0261) |
-| PCPEM52119 (M4) | MLX | −0.1386 (0) | −0.1335 (0.0351) |
-| il-lv39 (M4 Max) | MLX | −0.1386 (0) | −0.1361 (0.0315) |
-| cbsugpu06 (A40) | CUDA | −0.0718 (0) | −0.104 (0.113) |
-| cv-ai (RTX 3060 x2) | CUDA | **no estimate — all 20,000 T=0 outputs are `neutral`, zero variance in tone, regression not identified. Reproduced on re-run (PR #47), byte-identical; not a fluke.** | −0.0505 (0.129) |
-| cbsugpu06 (A40 x2, model split) | CUDA | −0.0718 (0) — byte-identical to 1x A40 run; splitting the model across 2 cards is not the cause of the RTX 3060's zero variance | −0.104 (0.113) |
-| cbsugpu10 (RTX 6000 Ada, 49GB) | CUDA | −0.0718 (0, t=−0.264) — T=0 identical to A40 | −0.088 (0.100) |
-| cv-ai (RTX 3060 x2, re-run) | CUDA | **no estimate — all 20,000 T=0 outputs `neutral` again, byte-identical to two prior runs on this machine. Confirms zero variance is a stable property of this card/driver, not noise.** | −0.051 (0.129) |
+| Figure 1 (`fig:term_freq`) | `scripts/run_papers.py --skip-fetch` | `figures/umbrella_adoption.pdf` | from `data/llm_mentions.xlsx` |
+| Table 1 (`tab:sources`) | — | — | conceptual, no data |
+| Figure 2 (`fig:openai`) | `scripts/reconstruct_gpt_plot.py` | `figures/gpt_56_luna_tstat_distribution_reconstruction.pdf` | |
+| Figure 3, left (`fig:deepseek`) | `scripts/reconstruct_original_deepseek_plot.py` | `figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | |
+| Figure 3, right (`fig:deepseek`) | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | reads the run named in `REFERENCE_RUN` |
+| Numbers in Section 4 | `scripts/label_instability.py`, `scripts/variance_diagnostics.py` | `data/crosscheck/label_instability.csv`, `data/crosscheck/variance_diagnostics.csv` | `label_instability.py` asserts the paper's "2 of 100 firms" at `temperature=0` |
+| Table 2 (`tab:reporting`) | — | — | conceptual, no data |
+| Hardware results (`tab:hardware`) | `scripts/hardware_summary_tables.py` | `tables/hardware_results.tex` | from each run's `gemma_sentiment_regressions.csv` |
+| Audit (`tab:audit`) | — | — | manual comparison of the M1 Pro and M4 runs |
+| Hardware variance (`tab:hardware-variance`) | `scripts/hardware_summary_tables.py` | `tables/hardware_variance_diagnostics.tex` | |
+| Hardware label instability (`tab:hardware-label`) | `scripts/hardware_summary_tables.py` | `tables/hardware_label_instability.tex` | |
+| List of models (`sec:model_list`) | `src/llm_randomness/papers/market_share.py` | — | the model catalogue |
+| Open versus closed models (`fig:open_closed`) | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |
+| Provider market shares (`fig:provider_share`) | `scripts/run_papers.py --skip-fetch` | `figures/provider_share.pdf` | |
+| Temperature timeline (`fig:temperature`) | — | `overleaf/MS_submission/figures/llm_temperature_timeline.pdf` | manual |
 
-### Variance diagnostics and label instability across machines (`hardware_summary_tables.py`)
+The `tables` target also writes the table for referee comment 8 in the response letter (`tables/variance_diagnostics.tex`, by `build_variance_diagnostics_table.py`) and a slide table (`tables/two_runs.tex`).
 
-Same three diagnostics as the R1 referee table (`overleaf/MS_submission/R1-comment8.tex`: SD(coef) across runs relative to mean within-run SE, firms-ever-flip-label, pairwise run agreement), computed per hardware machine instead of per model, plus the full `label_instability.py` breakdown (K, k, agreement) for each. Regenerate with:
+## References
 
-```
-python scripts/hardware_summary_tables.py
-```
+Chartered Association of Business Schools. 2024. *Academic Journal Guide 2024*. <https://charteredabs.org/academic-journal-guide/academic-journal-guide-2024>. Accessed 2026-11-13.
 
-**SD(coef) across runs / mean within-run SE** — how big the across-run spread of the tone coefficient is relative to the precision a single run already reports. Interpretation: ratio $\ll 1$ means rerunning adds negligible uncertainty beyond standard sampling noise; ratio $\approx 1$ means LLM-output variation across runs is of the same order as the within-run SE a single run reports, so quoting just that one run's SE understates true uncertainty; ratio $\gg 1$ means the reported within-run SE is not a reliable guide to how much the coefficient actually moves on rerun, and quoting it alone would be misleading:
+OurResearch. 2026. *OpenAlex*. <https://openalex.org>. Accessed 2026-11-23.
 
-| Machine | SD(coef)/mean SE, T=0 | SD(coef)/mean SE, T=1.5 |
-|---|---|---|
-| PTL11077 (M1 Pro) — reference | $<0.001$ | 0.183 |
-| PCPEM52119 (M4) | $<0.001$ | 0.247 |
-| il-lv39 (M4 Max) | $<0.001$ | 0.222 |
-| cbsugpu06 (A40) | $<0.001$ | 0.486 |
-| cv-ai (RTX 3060 x2) | — (no tone variance at T=0, see above) | 0.550 |
-| cbsugpu06 (A40 x2) | $<0.001$ | 0.486 |
-| cbsugpu10 (RTX 6000 Ada) | $<0.001$ | 0.424 |
-| cv-ai (RTX 3060 x2, re-run) | — (no tone variance at T=0, see above) | 0.550 |
+U.S. Securities and Exchange Commission. 2026. *EDGAR Full-Text Filings, Form 10-K*. <https://www.sec.gov/edgar/search/>. Accessed 2026-11-13.
 
-**Label instability** — K = firms that ever take more than one distinct label across the 200 runs (/100); k = mean per-run disagreement with that firm's own majority-vote label; agreement = mean pairwise run agreement, same metrics as [the label-instability counting exercise](#counting-exercise-label-instability-across-runs-label_instabilitypy) below, run per machine instead of per API model:
+Wikipedia. 2026. *List of S&P 500 companies*. <https://en.wikipedia.org/wiki/List_of_S%26P_500_companies>. Accessed 2026-11-13.
 
-| Machine | K (T=0) | k (T=0) | Agreement % (T=0) | K (T=1.5) | k (T=1.5) | Agreement % (T=1.5) |
-|---|---|---|---|---|---|---|
-| PTL11077 (M1 Pro) — reference | 0 | 0.0 | 100.0 | 25 | 1.69 | 97.8 |
-| PCPEM52119 (M4) | 0 | 0.0 | 100.0 | 31 | 0.99 | 98.3 |
-| il-lv39 (M4 Max) | 0 | 0.0 | 100.0 | 31 | 0.96 | 98.3 |
-| cbsugpu06 (A40) | 0 | 0.0 | 100.0 | 54 | 1.31 | 97.8 |
-| cv-ai (RTX 3060 x2) | 0 | 0.0 | 100.0 | 52 | 1.48 | 97.6 |
-| cbsugpu06 (A40 x2) | 0 | 0.0 | 100.0 | 54 | 1.31 | 97.8 |
-| cbsugpu10 (RTX 6000 Ada) | 0 | 0.0 | 100.0 | 58 | 1.47 | 97.7 |
-| cv-ai (RTX 3060 x2, re-run) | 0 | 0.0 | 100.0 | 52 | 1.48 | 97.7 |
+Yahoo Finance. 2026. *Historical stock prices*. <https://finance.yahoo.com/>. Accessed 2026-11-13.
 
-At T=0 every machine is internally perfectly stable (K=0, 100% agreement) — the point of this pair of tables is T=1.5: label churn scales with the SD(coef)/SE ratio across machines (CUDA cards both flip more labels and show a bigger coefficient spread than the MLX machines), consistent with the backend-level disagreement already shown in [the closest-comparison section](#the-closest-possible-comparison-reference-vs-pcpem52119-m4) above.
+Google DeepMind. 2026. *Gemma 4 26B-A4B-it*, Unsloth MLX 4-bit conversion. <https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit>, revision `6b06e97`.
 
-Underlying CSVs: `data/crosscheck/hardware_variance_diagnostics.csv`, `data/crosscheck/hardware_label_instability.csv`.
+Google DeepMind. 2024. *Gemma 2 2B-it*, MLX Community 4-bit conversion. <https://huggingface.co/mlx-community/gemma-2-2b-it-4bit>, revision `2c71509`.
 
----
+Qwen Team. 2025. *Qwen3-0.6B*, MLX Community 4-bit conversion. <https://huggingface.co/mlx-community/Qwen3-0.6B-4bit>, revision `73e3e38`.
 
-## Cross-checking against the paper's data, and regenerating figures in a new palette
+## Acknowledgements
 
-The `run_protocol_*.py` scripts above write to local `results_*/` folders — your own rerun. The **data actually behind the published figures** ships in `data/protocol_results/`, referenced from `scripts/protocol_data.py`:
-
-| Folder | Content |
-|---|---|
-| `protocol_results_deepseek_v4pro_sentiment/` | DeepSeek V4 Pro, one CSV per firm, 40,000 rows (Figure 3 left) |
-| `protocol_results_gpt56luna_sentiment/` | OpenAI `gpt-5.6-luna`, one CSV per firm, 20,000 rows (Figure 2) |
-| `gemma_hardware/<run-id>/` | Gemma runs on 8 machines, each with `gemma_200runs_2temps_combined.csv` and the run's logs (see [Local Gemma Reproducibility](#local-gemma-reproducibility-macos--linuxcuda)) |
-| `gemma_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/` | the reference run (MacBook Pro M1 Pro) behind Figure 3 right, `PROTOCOL_GEMMA_DIR` |
-
-All scripts below read these through `protocol_data.py`, so nothing needs configuring.
-
-### Cross-checking a local rerun (`crosscheck_deepseek.py`, `crosscheck_gemma.py`)
-
-Regresses a local `results_*/` rerun and the canonical protocol data against the **same** stock-returns series (`data/yahoo_returns_annual.csv` — shipped once, reused, so any t-stat difference is attributable to LLM output drift, not to returns pulled on a different day), then reports summary stats and a Kolmogorov–Smirnov test comparing the two t-statistic distributions.
-
-```
-python scripts/crosscheck_deepseek.py
-python scripts/crosscheck_gemma.py
-```
-
-Output: `data/crosscheck/{results,protocol}_{deepseek,gemma}_sentiment_regressions.csv`, `data/crosscheck/{deepseek,gemma}_crosscheck_ks_test.csv`.
-
-Only DeepSeek and Gemma are set up this way — there is no local `results_openai/` rerun to compare the GPT protocol data against. **`crosscheck_gemma.py` needs a caveat every time you read its output**: as of this writing the local `results_gemma/` rerun is far from complete (well under the paper's 100 firms), so its regressions run on a much smaller, noisier cross-section than the 100-firm protocol data — don't read a t-stat/significance gap here as drift until the firm counts actually match.
-
-### Regenerating the model-output figures in a new palette
-
-`overleaf/figures/*.pdf` (the published figures) are never touched by any script in this repo — regeneration always writes to `figures/` instead, so you can compare old and new side by side before deciding to swap anything into the paper or slides.
-
-```
-python scripts/reconstruct_original_deepseek_plot.py    # -> Figure 3 (left)
-python scripts/reconstruct_gpt_plot.py                  # -> Figure 2
-python scripts/reconstruct_gemma_plot.py                # -> Figure 3 (right)
-```
-
-Each reads raw per-firm CSVs straight from `protocol_data.py`'s canonical paths (not from any locally cached regression output), regresses against the cached returns series, and plots in the shared style defined in `plot_style.py` (colors, font scale, tick formatting — one definition, so all three stay visually consistent).
-
-**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `overleaf/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
-
-The GPT protocol folder's name is a known historical misnomer: it was named `...gpt56sol...` (suggesting the Sol/flagship tier) but its contents are `gpt-5.6-luna`, the model actually cited in the paper text and behind `gpt_56_luna_tstat_distribution.pdf`. `protocol_data.py` points at the corrected folder name (`...gpt56luna...`) and sets `GPT_MODEL_ID` accordingly.
-
-### Counting exercise: label instability across runs (`label_instability.py`)
-
-A separate question from the t-statistic spread above: **even when aggregate output looks stable, which individual firms get mislabeled keeps changing between runs.** For each model/condition, this script computes, from the raw (non-digitized) `output` strings:
-
-- **K** — how many firms take more than one distinct label across all repeated runs ("ever disagrees with its own majority vote").
-- **k** — averaged over all runs, how many firms a single run disagrees with relative to its own majority vote ("typical-run disagreement").
-- **Mean pairwise run agreement** — sampled run pairs, fraction of firms labeled identically (what a replicator actually experiences on rerun).
-
-```
-python scripts/label_instability.py
-```
-
-`K` and `k` answer different questions on the same 100 firms: `k` is small (e.g. DeepSeek at default temperature: 2.8 firms per run, ~97% looks "stable") while `K` is large (69 firms disagree in *at least one* of the 200 runs) — a rotating minority draws from most of the sample, not a fixed unlucky few. There is no ground truth in this corpus, so this measures **label churn relative to the majority vote**, not accuracy — the script's docstring and printed output are explicit about that distinction.
-
-Includes a built-in check: the paper (`overleaf/MS_submission/MS_revision.tex:328`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
-
-Output: `data/crosscheck/label_instability.csv`.
-
----
-
-## 10-K corpus reproduction (optional)
-
-Part 2 reads the Item 1 and Item 1A excerpts in `data/sec_filings/item1_and_item1a_excerpts/`. They ship with the repository, together with the filings they come from (`raw_html/`, `text/`) and the manifest. To verify the excerpts, rebuild them from the shipped filings, without any request to EDGAR:
-
-```
-python scripts/build_10k_corpus.py --skip-fetch
-```
-
-This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step loads two pinned tokenizers from `data/models/`, or only their tokenizer files from Hugging Face if the models are not there. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`. Intermediate files (Item 1A excerpts, logs, token counts) stay gitignored.
-
-To rebuild the corpus from scratch instead, fetching every S&P 500 firm's 10-K:
-
-```
-python scripts/build_10k_corpus.py --subset-n 50
-```
-
-This makes **~500 live requests to SEC EDGAR** and writes **~2.3 GB of raw filings** into `data/sec_filings/`. The 403 firms beyond the shipped 100 show up as new files in git, so review `git status` before committing. Budget disk space and time (up to a few hours). EDGAR is public (no API key), but its policy requires a descriptive `User-Agent` — set yours at the top of `src/llm_randomness/filings/fetch_full_10k.py` (`HEADERS`) before running.
-
-Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → extract Item 1A (`extract_item1a.py`) → extract Item 1 + prepend it (`extract_item1_item1a.py`) → token-count with pinned Qwen/Gemma tokenizers → select the `--subset-n` shortest filings by Gemma token count. Only the last three mechanical steps (presence flag, token counting, subset selection) live in `build_10k_corpus.py` itself; the three extraction steps are the validated modules in `src/llm_randomness/filings/`.
-
-**Determinism:** EDGAR serves each firm's *latest* 10-K, so the exact filing set depends on when this runs — running later can pick up newer filings that weren't available when the paper's corpus was built. Token counts, by contrast, are pinned: the Qwen and Gemma tokenizers are pinned by revision, so `qwen_tokens`/`gemma_tokens` are identical for every replicator running against the same excerpts. The Item 1A presence flag (`flag_item1a_presence` in `build_10k_corpus.py`) is a lightweight reconstruction, since its original intermediate file wasn't archived — checked against ground truth, it yields 497 eligible filings, the figure `extract_item1a.py`'s validation was built against.
-
----
-
-## Limitations
-
-- **Results are reproducible in method, not bit-for-bit.** OpenAlex is updated daily, so Part 1 counts drift over time even for the fixed publication window (2020-01-01 to 2026-10-31); 2026 covers ten months. The API-based Part 2 scripts query commercial models whose weights and defaults change without notice — the *point* of the paper is that repeated identical calls do not return identical answers. The Gemma script is the controlled counterpart: pinned weights on local hardware, where `temperature=0.0` is genuinely deterministic — verified live, including the determinism check across repeated `temperature=0.0` calls (see [Running time](#running-time-m1-pro--32gb) above).
-- **Stock returns come from Yahoo Finance.** The repository ships the reference run's prices and returns in `data/yahoo_*.csv`; deleting them makes Part 2 download fresh data via `yfinance`, which depends on an external service and may differ from the shipped data.
-- Part 1 matches titles and abstracts only; papers without an indexed abstract can match only on their title, making all shares mild under-estimates.
-- `digitize_sentiment` genuinely differs by provider: DeepSeek and Gemma default any unparseable output to neutral (never dropped); OpenAI GPT drops it instead (excluded from the regression via `dropna`). This is preserved intentionally, not a bug — see `src/llm_randomness/providers/*.py` docstrings.
+This README follows the Social Science Data Editors' template, available at <https://social-science-data-editors.github.io/template_README/>.
