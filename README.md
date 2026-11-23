@@ -30,7 +30,7 @@ The Chartered Association of Business Schools maintains a list of academic journ
 - Access: free, registration required
 - License: proprietary, all rights reserved
 - Download method: manual
-- Original data included: yes, as the columns `journal` and `ajg_rank` of `data/journals.xlsx`
+- Original data included: yes, as the 145 journals rated 4* or 4 in `data/journals.xlsx`
 
 - [ ] Clarify whether we are allowed to redistribute this data because it says "all rights reserved".
 
@@ -101,8 +101,8 @@ Pinning the revision guarantees byte-identical weights for every download from H
 
 | Data source | File | Content | Format | Location |
 |---|---|---|---|---|
-| AJG, OpenAlex | `data/journals.xlsx` | 1,822 journals with AJG 2024 rating and ISSN | Excel | Repository |
-| OpenAlex | `data/llm_mentions_4.xlsx` | Articles in the 145 journals of scope `4` (AJG 4 and 4*), 2020-2026, matched to LLM mentions | Excel | Zenodo |
+| AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024, with ISSN | Excel | Repository |
+| OpenAlex | `data/llm_mentions_4.xlsx` | Articles in the 145 journals of `data/journals.xlsx`, 2020-2026, matched to LLM mentions | Excel | Zenodo |
 | S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
 | SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
 | SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
@@ -144,7 +144,7 @@ The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro 
 |---|---|---|---|---|---|
 | 10-K corpus rebuild (optional) | `build_10k_corpus.py` | CPU | up to a few hours | ~2.3 GB | none |
 | Exhibits from shipped data | `reconstruct_*.py`, `crosscheck_*.py` | CPU | seconds | < 25 MB | none |
-| Part 1: LLM mentions | `run_papers.py` | CPU, network | 1-45 min, depending on `--scope` | < 25 MB | none (free OpenAlex key) |
+| Part 1: LLM mentions | `run_papers.py` | CPU, network | ~5 min | < 25 MB | none (free OpenAlex key) |
 | Part 2: DeepSeek | `run_protocol_deepseek.py` | API | TBD | < 25 MB | 40,000 API calls, TBD USD |
 | Part 2: OpenAI GPT | `run_protocol_openai_gpt.py` | API | TBD | < 25 MB | 20,000 API calls, TBD USD |
 | Part 2: Gemma | `run_protocol_gemma.py` | Apple Silicon GPU (MLX) or NVIDIA GPU with ≥ 16 GB (CUDA) | 2 h 39 min on the M1 Pro | ~15 GB model weights | none |
@@ -163,19 +163,10 @@ The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro 
 Measures how often individual large language models, and the generic vocabulary around them ("LLM", "generative AI", …), are **named in published research**, by journal and by year, using the [OpenAlex](https://openalex.org) catalogue.
 
 ```
-python scripts/run_papers.py --scope 4
+python scripts/run_papers.py
 ```
 
-Journal coverage is set by `--scope`, the Academic Journal Guide rating: `4*`, `4`, `3`, `2`, `1` (cumulative, so `4` means 4\* and 4).
-
-| `--scope` | journals | API calls | runtime |
-|---|---|---|---|
-| `4*` | 47 | ~250 | ~1 min |
-| `4` | 145 | ~800 | ~5 min |
-| `3` | 468 | ~2,650 | ~15 min |
-| `1` | 1,822 | ~10,000 | ~45 min |
-
-Counts verified against `data/journals.xlsx` as shipped (`tests/test_journals_scope.py`).
+The journals are the 145 journals rated 4\* or 4 in the Academic Journal Guide 2024, listed in `data/journals.xlsx`. A run makes about 800 API calls and takes about 5 minutes.
 
 ### Part 2 — Sentiment protocol: output variability
 
@@ -270,15 +261,14 @@ scripts/                             CLI entry points
                                      repeated runs (see below)
 
 notebooks/                           original notebooks -- historical reference, not maintained
-data/journals.xlsx                   1,822 journals with AJG 2024 ratings and ISSNs
+data/journals.xlsx                   145 AJG 2024 4*/4 journals with ISSNs
 data/replication_10k_corpus/         10-K corpus pipeline's data seed + its own README
 item1_and_item1a_excerpts/           Item 1 and Item 1A excerpts, one file per firm, 100 firms
 tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
 
-Running the scripts creates `data/llm_mentions_<scope>.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
-The value `<scope>` in the first file is user specified. In the baseline analysis in the paper, `SCOPE = "4"`.
+Running the scripts creates `data/llm_mentions_4.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
 
 The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures/` — also not distributed here.
 
@@ -305,7 +295,7 @@ pip install -r requirements.txt
 pytest tests/
 ```
 
-The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, journal-scope cumulativity, 10-K extraction heuristics, and all three providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
+The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, the journal list, 10-K extraction heuristics, and all three providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
 
 ### API keys
 
@@ -385,7 +375,7 @@ pytest tests/
 
 # 4. Part 1 -- LLM mentions (OpenAlex, free key required for paging -- see API keys)
 export OPENALEX_API_KEY=...
-python scripts/run_papers.py --scope 4
+python scripts/run_papers.py
 
 # 5. Part 2 -- API providers (need your own keys, these bill your account --
 #    run with --n-runs 1 first as a smoke test before committing to a full run)
