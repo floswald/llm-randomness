@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the deepseek + gpt t-stat figures with the new color palette, from the
-canonical protocol data (see protocol_data.py -- shared Google Drive folder, not the
-local protocol_* dirs, which are just ad-hoc local copies). Writes into
+canonical protocol data (see protocol_data.py -- data/protocol_results/). Writes into
 figures/ only -- never touches overleaf/figures/ or reruns paid
 API calls / refetches returns (returns come from the crosscheck cache).
 
@@ -17,7 +16,7 @@ import pandas as pd
 
 from llm_randomness.providers import deepseek as ds
 from llm_randomness.providers import openai_gpt as gpt
-from protocol_data import GPT_MODEL_ID, PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GPT_DIR
+from protocol_data import GPT_MODEL_ID, PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GPT_DIR, load_results
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "figures"
@@ -25,8 +24,7 @@ RETURNS_CACHE = ROOT / "data" / "yahoo_returns_annual.csv"
 
 
 def _load_raw(protocol_dir: Path, digitize) -> pd.DataFrame:
-    csv_files = sorted(p for p in protocol_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = load_results(protocol_dir)
     df["tone"] = df["output"].map(digitize)
     return df
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two summary tables for the Gemma hardware campaign (results_hardware/, PR #25/#28/#33,
+"""Two summary tables for the Gemma hardware campaign (data/protocol_results/gemma_hardware/, PR #25/#28/#33,
 HARDWARE-GEMMA-REPORTING.md), for the package README:
 
 1. variance diagnostics per machine -- SD(coef) across runs relative to mean within-run
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from label_instability import analyze  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HARDWARE_DIR = ROOT / "results_hardware"
+HARDWARE_DIR = ROOT / "data" / "protocol_results" / "gemma_hardware"
 OUT_DIR = ROOT / "data" / "crosscheck"
 RNG_SEED = 0
 TEMPERATURES = [0.0, 1.5]

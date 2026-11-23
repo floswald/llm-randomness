@@ -86,10 +86,20 @@ Pinning the revision guarantees byte-identical weights for every download from H
 - URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit
 - Access: public, no registration or cost
 - License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms)
-- Download method: automatic
+- Download method: automatic, into `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` (gitignored), by `scripts/download_models.py` or on first use
 - Original data included: yes
 
-- [ ] Just use the deposited model from Zenodo in the code instead of downloading it from HF. 
+All models the code loads are pinned in `src/llm_randomness/models.py` and stored in `data/models/<name>/`, each with a `REVISION` file recording the commit:
+
+| Model | Size | Used by |
+|---|---|---|
+| `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit` | 16 GB | Gemma runs on Apple Silicon (Figure 3 right), prompt engineering, next-token figure, token counts |
+| `unsloth/gemma-4-26B-A4B-it` | 52 GB | optional: Gemma runs on NVIDIA GPUs (`--backend cuda`), not the paper's default path |
+| `mlx-community/gemma-2-2b-it-4bit` | 1.5 GB | Gemma 2 figures (`it_topk_figure.py`, `instruction_tuning_figure.py`, `sentence_variants.py`) |
+| `mlx-community/gemma-2-2b-4bit` | 1.5 GB | base model in `instruction_tuning_figure.py` |
+| `mlx-community/Qwen3-0.6B-4bit` | 0.35 GB | token counts in `build_10k_corpus.py` (tokenizer only) |
+
+`python scripts/download_models.py` downloads the four models of the default Apple Silicon path (~19 GB). The 52 GB checkpoint for the alternative NVIDIA/CUDA backend is only downloaded with `--with-cuda`. Any script downloads a missing model on first use. A model folder holding a different revision is refused.
 
 ### Dataset list
 
@@ -149,7 +159,7 @@ The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro 
 
 | Part | Entry point | Figures in the paper | Needs |
 |---|---|---|---|
-| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | free OpenAlex API key (see [API keys](#api-keys)) |
+| **1. LLM mentions in the academic literature** | `scripts/run_papers.py` | 1, A1, A2 | free OpenAlex API key (see [Environment variables](#environment-variables)) |
 | **2. Sentiment protocol: output variability** | `scripts/run_protocol_{deepseek,openai_gpt,gemma}.py` | Figure 3 left, Figure 2, Figure 3 right | API key (DeepSeek/OpenAI GPT), or a working Gemma-4 install (local) |
 
 ### Part 1 — LLM mentions in the academic literature
@@ -175,8 +185,7 @@ Three scripts cover three access modes:
 | `run_protocol_gemma.py` | Gemma, **run locally** | two — `temperature` `0.0` vs `1.5` | A working Gemma-4 installation |
 
 ```
-export DEEPSEEK_API_KEY=...
-python scripts/run_protocol_deepseek.py
+python scripts/run_protocol_deepseek.py   # DEEPSEEK_API_KEY from .env, see Environment variables
 ```
 
 Each script reads the firm excerpts shipped in `data/sec_filings/item1_and_item1a_excerpts/`. To rebuild them, from the Zenodo filings or from scratch via SEC EDGAR, see [10-K corpus reproduction](#10-k-corpus-reproduction-optional).
@@ -291,26 +300,26 @@ pytest tests/
 
 The suite is offline and free by default (network/paid-API/MLX-marked tests are deselected automatically — see `tests/conftest.py`). Covers the papers-matching logic, the journal list, 10-K extraction heuristics, and all three providers' sentiment digitization, resumability, mocked-payload request shape, and regression code.
 
-### API keys
+### Environment variables
 
-**Part 1 needs a free OpenAlex API key.** OpenAlex is free and open, but as of late 2026 it requires a key to page past the first 200 results of any query (`cursor=` paging returns `401 Unauthorized` without one) — and most journals in scope have far more than 200 matching works over 2020-2026, so Part 1 silently truncates per-journal totals without a key. Get one in under a minute at [openalex.org/settings/api](https://openalex.org/settings/api) (no cost, no approval wait), then:
-
-```
-export OPENALEX_API_KEY=...
-export OPENALEX_MAILTO=you@example.com   # optional: contact email OpenAlex asks API users to send
-```
-
-**Part 2 requires you to supply your own key, one per provider you run.** Set it as an environment variable — never paste a key into a script or notebook:
+Keys and paths are read from environment variables. Copy the template and fill in what you need; the scripts load `.env` from the repository root automatically, and variables set in the shell take precedence. `.env` is gitignored, so never paste a key into a script, notebook or tracked file.
 
 ```
-export DEEPSEEK_API_KEY=...
-export OPENAI_API_KEY=...
+cp .env.example .env
 ```
 
-- **DeepSeek** — [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)
-- **OpenAI** — [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+| Variable | Needed for | Required? | Where to get it |
+|---|---|---|---|
+| `OPENALEX_API_KEY` | Part 1 (`run_papers.py`) | yes, see below | [openalex.org/settings/api](https://openalex.org/settings/api), free |
+| `OPENALEX_MAILTO` | Part 1 | optional | your contact email, sent to OpenAlex with each request |
+| `DEEPSEEK_API_KEY` | Part 2, `run_protocol_deepseek.py` | for that script, or pass `--api-key` | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys), billed |
+| `OPENAI_API_KEY` | Part 2, `run_protocol_openai_gpt.py` | for that script, or pass `--api-key` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys), billed |
+| `HF_TOKEN` | model downloads into `data/models/` | optional, for faster, less rate-limited downloads | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), free, read access |
+| `PYTORCH_CUDA_ALLOC_CONF` | Gemma on NVIDIA GPUs (`--backend cuda`) | recommended there: `expandable_segments:True` | — |
 
-You only need the key for the script you intend to run; providers are independent. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings. A key can also be passed directly with `--api-key` instead of the environment variable.
+**Part 1 needs the OpenAlex key.** OpenAlex is free and open, but as of late 2026 it requires a key to page past the first 200 results of any query (`cursor=` paging returns `401 Unauthorized` without one), and most journals in scope have far more than 200 matching works over 2020-2026, so Part 1 silently truncates per-journal totals without a key. Getting one takes under a minute, with no cost and no approval wait.
+
+**Part 2 needs your own key for each provider you run.** Providers are independent, so you only need the key for the script you intend to run. All bill per token, so **running Part 2 will charge your own account**: 40,000 calls for DeepSeek, 20,000 for OpenAI at the shipped settings.
 
 ---
 
@@ -320,7 +329,7 @@ Every exhibit can be reproduced two ways: **fast**, from the canonical protocol 
 
 ### Fast: regenerate the exhibit files from the canonical data
 
-Requires `LLM_RANDOMNESS_PROTOCOL_DATA_ROOT` set to wherever the three `protocol_results_*` folders live (see `scripts/protocol_data.py`) and the returns file `data/yahoo_returns_annual.csv` (ships in the repo). Firms missing from that file (EA) are dropped from the regressions; nothing is downloaded. 
+Reads the protocol data shipped in `data/protocol_results/` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette)) and the returns file `data/yahoo_returns_annual.csv`. Firms missing from that file (EA) are dropped from the regressions; nothing is downloaded. 
 
 | Exhibit | Script | Output | Runtime on Macbook Pro M1 |
 |---|---|---|---|
@@ -332,7 +341,6 @@ Requires `LLM_RANDOMNESS_PROTOCOL_DATA_ROOT` set to wherever the three `protocol
 **How to obtain all exhibits:**
 
 ```
-export LLM_RANDOMNESS_PROTOCOL_DATA_ROOT=/path/to/protocol_results
 python scripts/reconstruct_gpt_plot.py
 python scripts/reconstruct_original_deepseek_plot.py
 python scripts/reconstruct_gemma_plot.py
@@ -341,7 +349,7 @@ python scripts/variance_diagnostics.py
 
 ### From scratch: regenerate the raw model outputs, then the exhibit
 
-These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter model locally (Gemma) — see [API keys](#api-keys) and [Running Gemma locally](#running-gemma-locally) below. Runtimes marked "measured" are from an actual timed run (see the relevant section); the API scripts' runtimes are **not yet measured end-to-end** — rough arithmetic from call count ÷ `MAX_WORKERS` concurrency at a typical ~1–2s/call API latency.
+These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter model locally (Gemma) — see [Environment variables](#environment-variables) and [Running Gemma locally](#running-gemma-locally) below. Runtimes marked "measured" are from an actual timed run (see the relevant section); the API scripts' runtimes are **not yet measured end-to-end** — rough arithmetic from call count ÷ `MAX_WORKERS` concurrency at a typical ~1–2s/call API latency.
 
 | Exhibit | Script | Platform | Runtime (rough, unless noted) |
 |---|---|---|---|
@@ -349,7 +357,7 @@ These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter mode
 | Figure 3, left (DeepSeek) | `scripts/run_protocol_deepseek.py` | any (API) | ~3–4.5h for the full 40,000-call run (`--n-runs 1` for a smoke test) |
 | Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA, bare-metal venv (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-m1-pro--32gb)). **Linux/CUDA**: verified live on real hardware — see [Running Gemma locally](#running-gemma-locally) |
 
-The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data (`LLM_RANDOMNESS_PROTOCOL_DATA_ROOT`) — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
+The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data in `data/protocol_results/` — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
 
 ### Quickstart for full run on MacOS
 
@@ -368,39 +376,39 @@ pip install -r requirements.txt   # mlx/mlx-vlm/huggingface_hub install automati
 # 3. sanity check -- offline, free, no GPU/API needed
 pytest tests/
 
-# 4. Part 1 -- LLM mentions (OpenAlex, free key required for paging -- see API keys)
-export OPENALEX_API_KEY=...
-export OPENALEX_MAILTO=you@example.com   # optional
+# 4. keys and paths -- fill in what you need (see Environment variables);
+#    the scripts load .env automatically
+cp .env.example .env
+
+# 5. Part 1 -- LLM mentions (OpenAlex, needs OPENALEX_API_KEY in .env)
 python scripts/run_papers.py
 
-# 5. Part 2 -- API providers (need your own keys, these bill your account --
-#    run with --n-runs 1 first as a smoke test before committing to a full run)
-export DEEPSEEK_API_KEY=...
-export OPENAI_API_KEY=...
+# 6. Part 2 -- API providers (need DEEPSEEK_API_KEY / OPENAI_API_KEY in .env; these
+#    bill your account -- run with --n-runs 1 first as a smoke test)
 python scripts/run_protocol_deepseek.py
 python scripts/run_protocol_openai_gpt.py
 
-# 6. Part 2 -- Gemma, local, no key (auto-picks the mlx backend on Apple Silicon,
-#    downloads ~15GB of weights on first run)
+# 7. Part 2 -- Gemma, local, no key (auto-picks the mlx backend on Apple Silicon,
+#    loads the weights from data/models/, downloading ~16GB on first run;
+#    `python scripts/download_models.py` fetches them up front)
 python scripts/run_protocol_gemma.py
 
-# 7. Regenerate the exhibit figures/table -- from the CANONICAL protocol data
-#    (LLM_RANDOMNESS_PROTOCOL_DATA_ROOT), not from what steps 5-6 just wrote --
-#    these scripts have no flag to point at your own results_* output instead
-export LLM_RANDOMNESS_PROTOCOL_DATA_ROOT=/path/to/protocol_results
+# 8. Regenerate the exhibit figures/table -- from the CANONICAL protocol data
+#    shipped in data/protocol_results/, not from what steps 6-7 just
+#    wrote -- these scripts have no flag to point at your own results_* output
 python scripts/reconstruct_gpt_plot.py
 python scripts/reconstruct_original_deepseek_plot.py
 python scripts/reconstruct_gemma_plot.py
 python scripts/variance_diagnostics.py
 
-# 8. To check your OWN fresh run (steps 5-6) against the canonical data instead
+# 9. To check your OWN fresh run (steps 6-7) against the canonical data instead
 #    of just regenerating the published exhibit -- deepseek and gemma only,
 #    no equivalent script exists for GPT
 python scripts/crosscheck_deepseek.py
 python scripts/crosscheck_gemma.py
 ```
 
-Step 5 is slow and billed against your API (~3–4.5h / ~1.5–2.5h total, rough estimate — see the table above); step 6 is ~3.5h, free, but is a one-time ~15GB download.
+Step 6 is slow and billed against your API (~3–4.5h / ~1.5–2.5h total, rough estimate — see the table above); step 7 is ~3.5h, free, but is a one-time ~16GB download.
 
 ---
 
@@ -413,9 +421,9 @@ Step 5 is slow and billed against your API (~3–4.5h / ~1.5–2.5h total, rough
 - **`mlx`, `mlx-vlm>=0.6.4`, `huggingface_hub`** — already in `requirements.txt`, platform-marked so they only install on Apple Silicon. 0.6.4 is the minimum, since the prefix caching relies on prompt-cache support that earlier versions lack. Reference versions: `mlx` 0.31.2, `mlx-vlm` 0.6.4, `huggingface_hub` 1.11.0.
 - **`src/llm_randomness/providers/gemma_cache.py`** prefills each prompt once and reuses the KV cache across repeats — roughly 1 minute per firm instead of 52. This file does not ship with the original notebook as distributed (see its own docstring).
 
-The model itself downloads automatically on first run from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
+The model loads from `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/`. If the folder is missing, it downloads automatically from a **pinned revision** of `unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit`, so every replicator gets byte-identical weights. It is the **MLX 4-bit build, not a GGUF** — if you already have Gemma-4 via LM Studio or Ollama, do not point the script at it; that is a different quantization on a different runtime and will not reproduce these numbers.
 
-**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but `providers/gemma.py` will need to point to the right install path.**
+**You can of course install Gemma-4 on other devices (PCs), either via huggingface/unsloth or with tools such as LM Studio; but the scripts only load the pinned snapshots in `data/models/` (see `src/llm_randomness/models.py`).**
 
 ### Running time (M1 Pro / 32GB)
 
@@ -449,11 +457,12 @@ Gemma is the one exhibit that needs a specific accelerator, which is why it alon
 python3 -m venv .venv && source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cu128   # pick the cu1xx matching your driver
 pip install -r requirements.txt -r requirements-cuda.txt
+python scripts/download_models.py --with-cuda   # ~52GB into data/models/; otherwise fetched on first run
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python scripts/run_protocol_gemma.py --backend cuda
 ```
 
-**Running Gemma as a reported hardware test** (one machine, one run ID, START/END comments, a `results: <run-id>` PR into `results_hardware/`): follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md), which also lists the known platform issues.
+**Running Gemma as a reported hardware test** (one machine, one run ID, START/END comments, a `results: <run-id>` PR into `data/protocol_results/gemma_hardware/`): follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md), which also lists the known platform issues.
 
 `manifest.json` is written next to the results on every run (either backend) — git commit, OS/arch, resolved package versions, model repo + revision, device, seed — so any output directory is self-describing (see `src/llm_randomness/manifest.py`).
 
@@ -465,7 +474,7 @@ A third script, `scripts/run_protocol_gemma_cuda.py`, is not about reproducing F
 
 **Reference machine: `PTL11077-M1Pro10c-gemma-2026-11-13`** (Florian's MacBook Pro, Apple M1 Pro, MLX backend). This is the run behind the paper's published Gemma results and figures (`figures/Gemma_4_tstat_distribution_reconstruction.*`). Every other hardware run below is a reproducibility check against it, not a replacement for it.
 
-All machines with a Gemma hardware-reproducibility run so far (`results_hardware/`, campaign tracked in PR #25/#28/#33, HARDWARE-GEMMA-REPORTING.md):
+All machines with a Gemma hardware-reproducibility run so far (`data/protocol_results/gemma_hardware/`, campaign tracked in PR #25/#28/#33, HARDWARE-GEMMA-REPORTING.md):
 
 | Run folder | Hardware | Backend |
 |---|---|---|
@@ -550,18 +559,16 @@ Underlying CSVs: `data/crosscheck/hardware_variance_diagnostics.csv`, `data/cros
 
 ## Cross-checking against the paper's data, and regenerating figures in a new palette
 
-The `run_protocol_*.py` scripts above write to local `results_*/` folders — your own rerun. The **data actually behind the published figures** lives in a separate canonical location, referenced from `scripts/protocol_data.py`:
+The `run_protocol_*.py` scripts above write to local `results_*/` folders — your own rerun. The **data actually behind the published figures** ships in `data/protocol_results/`, referenced from `scripts/protocol_data.py`:
 
-```python
-PROTOCOL_DATA_ROOT = Path(
-    "/Users/.../llm_randomness_replication/results"
-)  # a shared Google Drive folder
-PROTOCOL_DEEPSEEK_DIR = PROTOCOL_DATA_ROOT / "protocol_results_deepseek_v4pro_sentiment"
-PROTOCOL_GEMMA_DIR = PROTOCOL_DATA_ROOT / "protocol_results_gemma_sentiment"
-PROTOCOL_GPT_DIR = PROTOCOL_DATA_ROOT / "protocol_results_gpt56luna_sentiment"
-```
+| Folder | Content |
+|---|---|
+| `protocol_results_deepseek_v4pro_sentiment/` | DeepSeek V4 Pro, one CSV per firm, 40,000 rows (Figure 3 left) |
+| `protocol_results_gpt56luna_sentiment/` | OpenAI `gpt-5.6-luna`, one CSV per firm, 20,000 rows (Figure 2) |
+| `gemma_hardware/<run-id>/` | Gemma runs on 8 machines, each with `gemma_200runs_2temps_combined.csv` and the run's logs (see [Local Gemma Reproducibility](#local-gemma-reproducibility-macos--linuxcuda)) |
+| `gemma_hardware/PTL11077-M1Pro10c-gemma-2026-11-13/` | the reference run (MacBook Pro M1 Pro) behind Figure 3 right, `PROTOCOL_GEMMA_DIR` |
 
-**This path is machine-specific** (it points at a local Google Drive mount) and is not portable to another replicator's machine as shipped — edit `PROTOCOL_DATA_ROOT` to point at wherever you keep the paper's original per-firm CSVs before running any script in this section. All scripts below import from `protocol_data.py` rather than hardcoding the path, so it only needs to change in one place.
+All scripts below read these through `protocol_data.py`, so nothing needs configuring.
 
 ### Cross-checking a local rerun (`crosscheck_deepseek.py`, `crosscheck_gemma.py`)
 
@@ -657,7 +664,7 @@ cd ../..
 python scripts/build_10k_corpus.py --skip-fetch
 ```
 
-This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step downloads two small pinned tokenizers from Hugging Face. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`.
+This rewrites the 100 shipped excerpts in `data/sec_filings/item1_and_item1a_excerpts/` byte for byte, so `git status` shows no change. The token-counting step loads two pinned tokenizers from `data/models/`, or only their tokenizer files from Hugging Face if the models are not there. To (re)fetch single firms from EDGAR, pass `--tickers`, e.g. `--tickers SNA TXT`.
 
 Pipeline: fetch full 10-Ks (`fetch_full_10k.py`) → flag Item 1A presence → extract Item 1A (`extract_item1a.py`) → extract Item 1 + prepend it (`extract_item1_item1a.py`) → token-count with pinned Qwen/Gemma tokenizers → select the `--subset-n` shortest filings by Gemma token count. Only the last three mechanical steps (presence flag, token counting, subset selection) live in `build_10k_corpus.py` itself; the three extraction steps are the validated modules in `src/llm_randomness/filings/`.
 

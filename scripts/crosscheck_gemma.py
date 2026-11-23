@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check results_gemma (freshly generated, LOCAL AND PARTIAL) against the
 canonical protocol data behind the paper's Gemma_4_tstat_distribution.pdf (see
-protocol_data.py -- shared Google Drive folder, not the local protocol_* dirs).
+protocol_data.py -- the M1 Pro reference run in data/protocol_results/gemma_hardware/).
 
 CAVEAT: results_gemma is an incomplete run (as of writing, far fewer than 100 firms).
 Its regressions use whatever firms are present -- a much smaller cross-section than
@@ -26,7 +26,7 @@ from scipy import stats as scipy_stats
 
 from llm_randomness.providers import gemma as gm
 from llm_randomness.returns import fetch_returns
-from protocol_data import PROTOCOL_GEMMA_DIR
+from protocol_data import PROTOCOL_GEMMA_DIR, load_results
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "crosscheck"
@@ -38,8 +38,7 @@ SOURCES = {
 
 
 def load_source(results_dir: Path) -> pd.DataFrame:
-    csv_files = sorted(p for p in results_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = load_results(results_dir)
     df["tone"] = df["output"].map(gm.digitize_sentiment)
     return df
 

@@ -14,7 +14,7 @@ the paper's numbers were pulled) and the rest of the output should not be truste
 
 Usage:
     python scripts/label_instability.py
-    python scripts/label_instability.py --gemma-dir results_hardware/RUN/results_gemma
+    python scripts/label_instability.py --gemma-dir data/protocol_results/gemma_hardware/RUN
 """
 import argparse
 import sys
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import numpy as np
 import pandas as pd
 
-from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR
+from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR, load_results
 
 N_PAIR_SAMPLES = 2000
 RNG_SEED = 0
@@ -35,13 +35,12 @@ RNG_SEED = 0
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--gemma-dir", default=str(PROTOCOL_GEMMA_DIR),
-                   help="directory of per-firm Gemma CSVs (default: PROTOCOL_GEMMA_DIR on Drive)")
+                   help="Gemma run folder or folder of per-firm CSVs (default: the M1 Pro reference run)")
     return p.parse_args()
 
 
 def load_raw(protocol_dir: Path) -> pd.DataFrame:
-    csv_files = sorted(p for p in protocol_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = load_results(protocol_dir)
     df["output"] = df["output"].astype(str).str.strip().str.lower()
     return df
 

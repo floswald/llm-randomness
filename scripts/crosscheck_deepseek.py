@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check results_deepseek (freshly generated, local) against the canonical
-protocol data behind the published figure (see protocol_data.py -- shared Google
-Drive folder, not the local protocol_* dirs).
+protocol data behind the published figure (see protocol_data.py --
+data/protocol_results/).
 
 Both sources are regressed against the SAME returns (data/yahoo_returns_annual.csv), so any t-stat
 difference between them is attributable to LLM output drift alone -- not to returns

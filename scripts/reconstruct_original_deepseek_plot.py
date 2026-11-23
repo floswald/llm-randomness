@@ -8,8 +8,7 @@ match the published figure's actual style instead:
   - plain histogram bars, no KDE curve
   - "temperature > 0.0" / "temperature = 0.0" legend wording (the published labels)
 
-Built from the canonical protocol data (see protocol_data.py -- shared Google Drive folder, not
-the local protocol_* dirs), which produces the same PDF t-stat range as the published figure,
+Built from the canonical protocol data (see protocol_data.py -- data/protocol_results/), which produces the same PDF t-stat range as the published figure,
 confirming it's a plotting-code mismatch, not a data mismatch. See the GitHub issue filed against
 this repo for the underlying report.
 

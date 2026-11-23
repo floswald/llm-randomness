@@ -5,19 +5,16 @@ percentage histogram (left axis), temperature=0.0 as a single vertical line (rig
 0-100%) since greedy decoding collapses to one deterministic t-statistic -- confirmed
 in this data too (200/200 runs give the exact same t at temperature=0.0).
 
-Built from PROTOCOL_GEMMA_DIR by default (see protocol_data.py); pass --results-dir to
-point at any other directory of per-firm Gemma CSVs instead (e.g. a hardware-validation
-run's results_gemma/).
+Built from PROTOCOL_GEMMA_DIR by default: the M1 Pro reference run behind the paper's
+figure (see protocol_data.py). Pass --results-dir to use another Gemma run folder under
+data/protocol_results/gemma_hardware/, or any folder of per-firm Gemma CSVs.
 
-Only question=="sentiment" rows are used for the regression -- PROTOCOL_GEMMA_DIR also
-carries risk_topic/summary rows per firm/run (added after the original paper extraction),
-which must be filtered out before digitizing/regressing or firms get double/triple
-counted and the t-statistic is wrong. A hardware-validation run's results_gemma/ only
-ever has sentiment rows, so this filter is a no-op there.
+Only question=="sentiment" rows are used for the regression; other result sets may also
+carry risk_topic/summary rows per firm/run, which would double or triple count firms.
 
 Usage:
     python scripts/reconstruct_gemma_plot.py
-    python scripts/reconstruct_gemma_plot.py --results-dir results_hardware/RUN/results_gemma --out-dir figures/RUN
+    python scripts/reconstruct_gemma_plot.py --results-dir data/protocol_results/gemma_hardware/RUN --out-dir figures/RUN
 """
 import argparse
 import sys
@@ -29,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from llm_randomness.providers import gemma as gm
-from protocol_data import PROTOCOL_GEMMA_DIR
+from protocol_data import PROTOCOL_GEMMA_DIR, load_results
 from plot_style import (BLUE, ORANGE, GRIDLINE, TEXT_MUTED, TEXT_PRIMARY, SURFACE,
                          SIGNIFICANCE_LEVEL, FONT_SCALE, CRIT_LINEWIDTH,
                          apply_font_scale, style_axis, pct_ticks)
@@ -42,7 +39,7 @@ BIN_WIDTH = 0.25
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results-dir", default=str(PROTOCOL_GEMMA_DIR),
-                   help="directory of per-firm Gemma sentiment CSVs (default: PROTOCOL_GEMMA_DIR)")
+                   help="Gemma run folder or folder of per-firm CSVs (default: the M1 Pro reference run)")
     p.add_argument("--out-dir", default=str(ROOT / "figures"),
                    help="where to write the reconstruction PDF/PNG (default: figures/)")
     return p.parse_args()
@@ -58,8 +55,7 @@ def main():
 
     apply_font_scale(plt)
 
-    csv_files = sorted(p for p in results_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = load_results(results_dir)
     df = df[df["question"] == "sentiment"].copy()
     df["tone"] = df["output"].map(gm.digitize_sentiment)
 
