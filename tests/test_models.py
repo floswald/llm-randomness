@@ -45,3 +45,23 @@ def test_providers_use_the_pinned_revisions():
     from llm_randomness.providers import gemma, gemma_variants
     assert gemma.GEMMA_REVISION == M.MODELS[gemma.GEMMA_REPO]
     assert gemma_variants.GEMMA2_REVISION == M.MODELS[gemma_variants.GEMMA2_REPO]
+
+
+def test_every_pinned_model_has_license_files():
+    assert set(M.LICENSES) == set(M.MODELS)
+    for repo, files in M.LICENSES.items():
+        assert files, repo
+        assert all(url is not None or repo in M.NOTICE_TEXT for url in files.values())
+
+
+def test_download_licenses_writes_notice_and_skips_existing(models_dir, monkeypatch):
+    repo = "mlx-community/gemma-2-2b-it-4bit"
+    d = M.local_dir(repo)
+    d.mkdir(parents=True)
+    for name in M.LICENSES[repo]:
+        if name != "NOTICE":
+            (d / name).write_text("already here")
+    written = M.download_licenses(repo)   # offline: only NOTICE is missing, and it needs no URL
+    assert written == [d / "NOTICE"]
+    assert "ai.google.dev/gemma/terms" in (d / "NOTICE").read_text()
+    assert M.download_licenses(repo) == []

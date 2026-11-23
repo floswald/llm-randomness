@@ -4,6 +4,9 @@
 By default this fetches the models of the default path (Apple Silicon / MLX), ~19 GB.
 The full-precision weights for the alternative NVIDIA/CUDA backend (~52 GB) are only
 downloaded with --with-cuda. The scripts also download a missing model on first use.
+Each model folder also receives its license files (see LICENSES in
+src/llm_randomness/models.py); for models already downloaded, only missing license files
+are fetched.
 
 Usage:
     python scripts/download_models.py                 # MLX models and tokenizers
@@ -32,6 +35,8 @@ def main():
     for repo in repos:
         if M.is_downloaded(repo):
             print(f"{repo}: already in {M.local_dir(repo)}")
+            for f in M.download_licenses(repo):
+                print(f"  added {f.name}")
             continue
         print(f"{repo} @ {M.MODELS[repo][:12]} -> {M.local_dir(repo)}")
         M.download(repo)
