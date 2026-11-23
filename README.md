@@ -43,7 +43,7 @@ The end date is fixed in `src/llm_randomness/papers/fetch.py` (`END`), so a late
 - Download method: automatic (last retrieved on 2026-11-23)
 - Original data included: yes, in `data/llm_mentions.xlsx`. 
 
-We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. It also omits the 4 matches that the false-positive filter in `run_papers.py` drops after re-checking the abstract. Running `scripts/run_papers.py` on the shipped data reproduces Figures 1, A1 and A2.
+We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. It also omits the 4 matches that the false-positive filter in `run_papers.py` drops after re-checking the abstract. `make figures` (`scripts/run_papers.py --skip-fetch`) reproduces Figures 1, A1 and A2 from the shipped data without contacting OpenAlex.
 
 #### S&P 500 Constituents
 
@@ -225,12 +225,15 @@ src/llm_randomness/                  installable package
     openai_gpt.py                    single condition, no temperature exposed -> Figure 2
     gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
 
+Makefile                             all steps; `make` lists them
 scripts/                             CLI entry points
   run_papers.py                      Part 1
   run_protocol_deepseek.py           Part 2, DeepSeek
   run_protocol_openai_gpt.py         Part 2, OpenAI GPT
   run_protocol_gemma.py              Part 2, Gemma (local)
   build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
+  download_returns.py                download the Yahoo Finance prices again
+  promote_labels.py                  copy a finished model run into data/protocol_results/
   protocol_data.py                   shared config: canonical path to the paper's own protocol
                                      data -- not a CLI script, imported by the ones below
   plot_style.py                      shared new-palette plotting constants/helpers -- not a
@@ -255,9 +258,7 @@ tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
 
-Running the scripts creates `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code. `run_papers.py` also writes `data/llm_mentions.xlsx`; the repository ships a copy without abstracts, and the script reuses it instead of fetching while it exists.
-
-The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures/` — also not distributed here.
+The model runners write to `results_deepseek/`, `results_openai/` and `results_gemma/`, which are not distributed; see [Reproducing the paper's exhibits](#reproducing-the-papers-exhibits) for how a finished run reaches `data/`.
 
 ### Installation
 
@@ -309,90 +310,43 @@ cp .env.example .env
 
 ## Reproducing the paper's exhibits
 
-Every exhibit can be reproduced two ways: **fast**, from the canonical protocol data already collected for the paper (seconds, no API cost, no local GPU), or **from scratch**, by re-running the model calls yourself. 
+The `Makefile` runs every step. `make` without a target lists them. Each path ends with the paper's figures and tables:
 
-### Fast: regenerate the exhibit files from the canonical data
-
-Reads the protocol data shipped in `data/protocol_results/` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette)) and the returns file `data/yahoo_returns_annual.csv`. Firms missing from that file (EA) are dropped from the regressions; nothing is downloaded. 
-
-| Exhibit | Script | Output | Runtime on Macbook Pro M1 |
+| Path | Command | Needs | Time |
 |---|---|---|---|
-| Figure 2 (OpenAI GPT) | `scripts/reconstruct_gpt_plot.py` | `figures/gpt_56_luna_tstat_distribution_reconstruction.pdf` | ~26s |
-| Figure 3, left (DeepSeek) | `scripts/reconstruct_original_deepseek_plot.py` | `figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf` | ~7s |
-| Figure 3, right (Gemma) | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | ~5s |
-| Variance diagnostics table (referee #11/#13) | `scripts/variance_diagnostics.py` | `data/crosscheck/variance_diagnostics.csv`, `data/crosscheck/deepseek_temp0_distinct_values.csv` | ~20s |
+| (i) Exhibits from the deposited data | `make exhibits` | nothing; offline | < 1 min |
+| (ii) Regenerate the labels, then the exhibits | `make labels exhibits` | Apple Silicon or NVIDIA GPU (Gemma); `DEEPSEEK_API_KEY`, `OPENAI_API_KEY` (billed) | Gemma ~3 h; DeepSeek ~3–4.5 h and GPT ~1.5–2.5 h (rough estimates) |
+| (iii) Re-download all inputs, then (ii) | `make download prepare labels exhibits` | as (ii), plus `OPENALEX_API_KEY` and network access | (ii) plus a few hours for EDGAR |
 
-**How to obtain all exhibits:**
+Pass the Python interpreter with `PY`, e.g. `make exhibits PY=.venv/bin/python`. The steps:
+
+| Target | What it does | Scripts |
+|---|---|---|
+| `download` | models from Hugging Face, articles from OpenAlex, 10-Ks from EDGAR, prices from Yahoo Finance | `download_models.py`, `run_papers.py --fetch-only`, `build_10k_corpus.py --fetch-only`, `download_returns.py` |
+| `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
+| `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
+| `labels-remote` | DeepSeek and OpenAI GPT through their APIs | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
+| `figures` | Figures 1, 2, 3, A1 and A2 into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
+| `tables` | variance diagnostics, label instability, the response-letter table (`overleaf/MS_submission/R1-comment8.tex`), the hardware tables, the slide tables | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
+| `slides-figures` | Gemma-2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
+| `test` | the test suite | `pytest` |
+
+**Every step overwrites the deposited files in `data/`.** The exhibits always read `data/`, so a regenerated input flows into every exhibit without a switch. Git, or the archived package, keeps the deposited originals; `git diff` shows what a run changed.
+
+**Model runs replace the labels only when complete.** The runners write to `results_deepseek/`, `results_openai/` and `results_gemma/`, so an interrupted run resumes where it stopped. Once every firm is done, `promote_labels.py` copies the DeepSeek and GPT labels over `data/protocol_results/protocol_results_*`. A Gemma run lands in its own folder, `data/protocol_results/gemma_hardware/<host>-gemma-<date>/` (set the name with `GEMMA_RUN=...`), and `data/protocol_results/gemma_hardware/REFERENCE_RUN` then names it as the run the exhibits read. The deposited Gemma runs of the other machines stay in place. Before replacing the labels, `crosscheck_deepseek.py` and `crosscheck_gemma.py` compare the new run with the deposit (results in `data/crosscheck/`).
+
+**Downloads start afresh.** The OpenAlex and EDGAR fetches resume from their existing output, so on their own they would skip what the deposit already holds. `make download-openalex` and `make download-sec` therefore remove that state on their first call and leave a marker (`data/.download-*`); a call after an interruption finds the marker and resumes.
+
+The figures carry a fixed timestamp (`SOURCE_DATE_EPOCH=0`), so a rerun on the same data leaves them byte-identical.
+
+### Smoke tests
+
+The API runs bill your account. Try each runner on one run per firm first:
 
 ```
-python scripts/reconstruct_gpt_plot.py
-python scripts/reconstruct_original_deepseek_plot.py
-python scripts/reconstruct_gemma_plot.py
-python scripts/variance_diagnostics.py
+python scripts/run_protocol_deepseek.py --n-runs 1 --results-dir /tmp/smoke_deepseek
+python scripts/run_protocol_openai_gpt.py --n-runs 1 --results-dir /tmp/smoke_openai
 ```
-
-### From scratch: regenerate the raw model outputs, then the exhibit
-
-These make real, billed API calls (DeepSeek, OpenAI) or run a 26B-parameter model locally (Gemma) — see [Environment variables](#environment-variables) and [Running Gemma locally](#running-gemma-locally) below. Runtimes marked "measured" are from an actual timed run (see the relevant section); the API scripts' runtimes are **not yet measured end-to-end** — rough arithmetic from call count ÷ `MAX_WORKERS` concurrency at a typical ~1–2s/call API latency.
-
-| Exhibit | Script | Platform | Runtime (rough, unless noted) |
-|---|---|---|---|
-| Figure 2 (OpenAI GPT) | `scripts/run_protocol_openai_gpt.py` | any (API) | ~1.5–2.5h for the full 20,000-call run (`--n-runs 1` for a ~1min smoke test) |
-| Figure 3, left (DeepSeek) | `scripts/run_protocol_deepseek.py` | any (API) | ~3–4.5h for the full 40,000-call run (`--n-runs 1` for a smoke test) |
-| Figure 3, right (Gemma) | `scripts/run_protocol_gemma.py` | macOS/Apple Silicon (`--backend mlx`, default there) or Linux/CUDA, bare-metal venv (`--backend cuda`) | **macOS, measured**: ~3.5h (see [Running time](#running-time-m1-pro--32gb)). **Linux/CUDA**: verified live on real hardware — see [Running Gemma locally](#running-gemma-locally) |
-
-The `reconstruct_*.py` scripts and `variance_diagnostics.py` only ever read the canonical protocol data in `data/protocol_results/` — they have no flag to point at your own fresh `results_*` output instead. To compare your own rerun against the canonical data use `crosscheck_deepseek.py` / `crosscheck_gemma.py` (see [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) below); there is no equivalent crosscheck script for GPT.
-
-### Quickstart for full run on MacOS
-
-> We show only MacOS quickstart because the alternative CUDA setup is more involved. We show a comprehensive benchmark across Mac (MLX) and CUDA below.
-
-```
-# 1. clone + enter repo
-git clone git@github.com:floswald/llm-randomness.git
-cd llm-randomness
-
-# 2. Python env
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt   # mlx/mlx-vlm/huggingface_hub install automatically (Apple Silicon marker)
-
-# 3. sanity check -- offline, free, no GPU/API needed
-pytest tests/
-
-# 4. keys and paths -- fill in what you need (see Environment variables);
-#    the scripts load .env automatically
-cp .env.example .env
-
-# 5. Part 1 -- LLM mentions (OpenAlex, needs OPENALEX_API_KEY in .env)
-python scripts/run_papers.py
-
-# 6. Part 2 -- API providers (need DEEPSEEK_API_KEY / OPENAI_API_KEY in .env; these
-#    bill your account -- run with --n-runs 1 first as a smoke test)
-python scripts/run_protocol_deepseek.py
-python scripts/run_protocol_openai_gpt.py
-
-# 7. Part 2 -- Gemma, local, no key (auto-picks the mlx backend on Apple Silicon,
-#    loads the weights from data/models/, downloading ~16GB on first run;
-#    `python scripts/download_models.py` fetches them up front)
-python scripts/run_protocol_gemma.py
-
-# 8. Regenerate the exhibit figures/table -- from the CANONICAL protocol data
-#    shipped in data/protocol_results/, not from what steps 6-7 just
-#    wrote -- these scripts have no flag to point at your own results_* output
-python scripts/reconstruct_gpt_plot.py
-python scripts/reconstruct_original_deepseek_plot.py
-python scripts/reconstruct_gemma_plot.py
-python scripts/variance_diagnostics.py
-
-# 9. To check your OWN fresh run (steps 6-7) against the canonical data instead
-#    of just regenerating the published exhibit -- deepseek and gemma only,
-#    no equivalent script exists for GPT
-python scripts/crosscheck_deepseek.py
-python scripts/crosscheck_gemma.py
-```
-
-Step 6 is slow and billed against your API (~3–4.5h / ~1.5–2.5h total, rough estimate — see the table above); step 7 is ~3.5h, free, but is a one-time ~16GB download.
 
 ---
 

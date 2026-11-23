@@ -6,7 +6,9 @@ in the same order). Needs OPENALEX_API_KEY (free) to page past 200 results per q
 The query covers publications from 2020-01-01 to the fixed end date 2026-10-31.
 
 Usage:
-    python scripts/run_papers.py
+    python scripts/run_papers.py                 # fetch (resumable), then plot
+    python scripts/run_papers.py --fetch-only    # fetch only, no figures
+    python scripts/run_papers.py --skip-fetch    # plot from the shipped data/llm_mentions.xlsx, offline
     python scripts/run_papers.py --sleep 0.1
 """
 import argparse
@@ -28,6 +30,10 @@ def parse_args():
     p.add_argument("--sleep", type=float, default=0.2, help="seconds between OpenAlex requests. Default: 0.2")
     p.add_argument("--start-date", default=F.START, help=f"OpenAlex publication-date window start. Default: {F.START}")
     p.add_argument("--end-date", default=F.END, help=f"OpenAlex publication-date window end (fixed). Default: {F.END}")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--fetch-only", action="store_true", help="query OpenAlex and stop before the figures")
+    mode.add_argument("--skip-fetch", action="store_true",
+                      help="make no OpenAlex request; plot from the existing workbook")
     return p.parse_args()
 
 
@@ -47,7 +53,15 @@ def main():
     print("workbook ->", wb_path)
 
     # fetch -- resumable, safe to interrupt and re-run; writes ONLY the xlsx workbook
-    F.fetch_workbook(wb_path, sleep=args.sleep, start_date=args.start_date, end_date=args.end_date)
+    if args.skip_fetch:
+        if not os.path.exists(wb_path):
+            raise SystemExit(f"--skip-fetch: {wb_path} does not exist")
+        print("Skipping the OpenAlex fetch (--skip-fetch)")
+    else:
+        F.fetch_workbook(wb_path, sleep=args.sleep, start_date=args.start_date, end_date=args.end_date)
+    if args.fetch_only:
+        print("Stopping after the fetch (--fetch-only)")
+        return
 
     # load, compute the denominator, and drop near-certain false positives
     xl = pd.read_excel(wb_path, sheet_name=None)

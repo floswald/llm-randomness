@@ -3,8 +3,10 @@
 run 3, T=1.5) from the base Gemma experiment, showing that one firm's label
 changes while the rest don't -- and that firm carries a sizeable return.
 
-Source data (not checked into git -- raw per-run outputs are gitignored):
-  results_gemma/<FIRM>.csv       -- one file per firm, all runs, both temps
+Source data (shipped):
+  data/gemma_200runs_2temps_combined.csv   -- an earlier Gemma run on the M1 Pro, all
+                                              firms, runs and temperatures; NOT the
+                                              reference run behind the paper's figure
   data/yahoo_returns_annual.csv
 
 Output (committed, six rows, so the slide never needs the raw folder):
@@ -20,7 +22,7 @@ import pandas as pd
 from jinja2 import Template
 
 ROOT = Path(__file__).resolve().parent.parent
-RESULTS_DIR = ROOT / "results_gemma"
+GEMMA_CSV = ROOT / "data" / "gemma_200runs_2temps_combined.csv"
 RETURNS_CSV = ROOT / "data" / "yahoo_returns_annual.csv"
 OUT_CSV = ROOT / "data" / "prompteng" / "two_runs_example.csv"
 OUT_TEX = ROOT / "data" / "prompteng" / "table_two_runs.tex"
@@ -50,9 +52,10 @@ firm & 2025 return & Run {{ run_a_label }} label & Run {{ run_b_label }} label \
 def main() -> None:
     returns = pd.read_csv(RETURNS_CSV, index_col=0)["return"]
 
+    gemma = pd.read_csv(GEMMA_CSV)
     recs = []
     for firm in FIRMS:
-        df = pd.read_csv(RESULTS_DIR / f"{firm}.csv")
+        df = gemma[gemma["firm"] == firm]
         df = df[(df["temperature"] == 1.5) & (df["run"].isin([RUN_A, RUN_B]))]
         labels = df.set_index("run")["output"].str.strip().str.lower()
         ret = returns.get(firm)

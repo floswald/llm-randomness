@@ -19,6 +19,7 @@ on when this runs -- a later run can pick up newer filings.
 Usage:
     python scripts/build_10k_corpus.py
     python scripts/build_10k_corpus.py --subset-n 50 --skip-fetch   # rerun extraction+filter only
+    python scripts/build_10k_corpus.py --fetch-only                 # download the filings only
     python scripts/build_10k_corpus.py --tickers SNA TXT            # (re)fetch only these firms
 """
 import argparse
@@ -103,6 +104,8 @@ def parse_args():
     p.add_argument("--subset-start", type=int, default=0, help="rank to start the subset at (for a later slice)")
     p.add_argument("--skip-fetch", action="store_true",
                     help="skip step 1 (EDGAR fetch) -- reuse an existing manifest")
+    p.add_argument("--fetch-only", action="store_true",
+                   help="run only step 1 (EDGAR fetch) and stop before the extraction")
     p.add_argument("--tickers", nargs="+", metavar="TICKER",
                    help="fetch only these tickers (re-fetching them even if already in the manifest)")
     return p.parse_args()
@@ -116,6 +119,9 @@ def main():
         fetch_full_10k.main(args.tickers)
     else:
         print("Skipping step 1 (--skip-fetch)")
+    if args.fetch_only:
+        print("Stopping after step 1 (--fetch-only)")
+        return
 
     print("\nSteps 2-3: flagging Item 1A presence, extracting Item 1A...")
     flag_item1a_presence(DATA / "item1a_presence_check.csv")
