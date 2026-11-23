@@ -37,9 +37,11 @@ OpenAlex is an open index of more than 300 million scholarly works, run by the n
 - Data source: OpenAlex API
 - URL: https://help.openalex.org/api/
 - Access: free; an API key (free registration) is required to page beyond 200 results per query
-- License: CC0
+- License: CC0, except abstracts. OpenAlex does not distribute abstracts as plain text "for legal reasons": publishers usually hold their copyright.
 - Download method: automatic
-- Original data included: yes, in `data/llm_mentions.xlsx` (for the last run on 2026-11-23).
+- Original data included: yes, in `data/llm_mentions.xlsx` (for the last run on 2026-11-23). 
+
+We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. It also omits the 4 matches that the false-positive filter in `run_papers.py` drops after re-checking the abstract. Running `scripts/run_papers.py` on the shipped data reproduces Figures 1, A1 and A2.
 
 #### S&P 500 Constituents
 
@@ -98,7 +100,7 @@ Pinning the revision guarantees byte-identical weights for every download from H
 | Data source | File | Content | Format | Location |
 |---|---|---|---|---|
 | AJG, OpenAlex | `data/journals.xlsx` | 145 journals rated 4* or 4 in the AJG 2024 | Excel | Repository |
-| OpenAlex | `data/llm_mentions.xlsx` | Articles in the 145 journals of `data/journals.xlsx`, 2020-2026, matched to LLM mentions | Excel | Zenodo |
+| OpenAlex | `data/llm_mentions.xlsx` | Articles from `data/journals.xlsx` matched to LLM mentions between 2020-2026 | Excel | Repository |
 | S&P 500 constituents | `data/replication_10k_corpus/data/sp500_constituents.csv` | 503 tickers with CIK, sector, date added | CSV | Repository |
 | SEC EDGAR | `item1_and_item1a_excerpts/<TICKER>.txt` | Item 1 and Item 1A text, one file per firm, 100 firms | Text (UTF-8) | Repository |
 | SEC EDGAR | `full_filings/raw_html/`, `full_filings/text/` | Full fiscal-year-2025 10-Ks of the 100 firms | HTML, text | Zenodo |
@@ -264,7 +266,7 @@ tests/                               pytest suite -- see Running tests below
 requirements.txt
 ```
 
-Running the scripts creates `data/llm_mentions_4.xlsx`, `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code.
+Running the scripts creates `results_deepseek/`, `results_openai/`, `results_gemma/`, and a `figures/` folder. None of these are distributed here — they are produced by the code. `run_papers.py` also writes `data/llm_mentions.xlsx`; the repository ships a copy without abstracts, and the script reuses it instead of fetching while it exists.
 
 The cross-checking/regeneration scripts described in [Cross-checking against the paper's data](#cross-checking-against-the-papers-data-and-regenerating-figures-in-a-new-palette) additionally create `data/crosscheck/` and `figures/` — also not distributed here.
 

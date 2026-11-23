@@ -172,7 +172,10 @@ def flag_matches(df):
         pat = pats.get(q)
         title, ab = str(r.get("title") or ""), str(r.get("abstract") or "")
         yr = str(r.get("year") or "")
-        stale = not (pat and (pat.search(title) or pat.search(ab)))
+        if r.get("location") == "abstract" and not ab.strip():
+            stale = False   # abstract not stored (shipped workbook omits them): cannot re-check
+        else:
+            stale = not (pat and (pat.search(title) or pat.search(ab)))
         pre = (q in rel) and yr.isdigit() and int(yr) < rel[q]
         amb = q in AMBIGUOUS
         snip = _snippet(title, pat) or _snippet(ab, pat)
@@ -223,6 +226,7 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
 
     journals = load_journals()
 
+    n_cached = len(srccache)
     for j in journals:                                  # resolve journals -> source ids
         if j["journal"] in srccache:
             continue
@@ -249,7 +253,8 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
                           {"journal": name, "source_id": "", "resolved_name": "NOT FOUND",
                            "issn_l": "", "match": "notfound"})
         time.sleep(sleep)
-    save()
+    if len(srccache) > n_cached:                      # new journals resolved
+        save()
 
     sources = {}
     for j in journals:
@@ -302,7 +307,8 @@ def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
                 save(); print(f"  {si}/{len(todo)}  {jname}: {npapers} papers")
     except QuotaBlocked as e:
         print(f"STOPPED: rate-limited (~{e.secs/3600:.1f}h). Saved; re-run to resume.")
-    save()
+    if todo:                                          # nothing fetched -> leave the workbook untouched
+        save()
     print(f"workbook -> {wb_path}")
 
 
