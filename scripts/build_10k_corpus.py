@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the 10-K Item 1 + Item 1A corpus from SEC EDGAR, and apply the token-size
-filter. Ported from notebooks/reproduce_corpus.ipynb.
+filter. Ported from the original notebook (no longer shipped).
 
 The heavy, validated extraction logic lives in three sibling modules
 (fetch_full_10k.py, extract_item1a.py, extract_item1_item1a.py) that this script

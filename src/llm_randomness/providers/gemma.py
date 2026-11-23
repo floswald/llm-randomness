@@ -1,6 +1,6 @@
 """Sentiment protocol -- Gemma, run locally via MLX, two temperature conditions.
 
-Lifted near-verbatim from notebooks/run_protocol_gemma.ipynb. Reproduces
+Lifted near-verbatim from the original notebook (no longer shipped). Reproduces
 Figure 3 (right) of the paper.
 
 Notebook-cell globals become explicit function parameters where the notebook

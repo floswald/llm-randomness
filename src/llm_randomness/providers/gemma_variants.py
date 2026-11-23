@@ -1,8 +1,6 @@
 """Sampled-continuation variety -- Gemma-2-2B run locally via MLX.
 
-Companion to gemma_nexttoken.py (which runs the much larger pinned Gemma-4
-MoE checkpoint). That module asks "what's the single most likely next
-token"; this one asks the follow-up: "if I actually sample from that
+Asks the follow-up to "what's the single most likely next token": "if I actually sample from that
 distribution (temperature > 0) and keep going for a few words, how
 different do the resulting sentences look?" It's the book-figure trick of
 showing one sentence stem fanning out into N independently-sampled
@@ -13,7 +11,7 @@ ported from the same demo in stephencwelch/ai_book's mech-interp notebook
 (there: Gemma-2-2B via transformer_lens; here: the MLX port
 mlx-community/gemma-2-2b-it-4bit, run via mlx_lm). Gemma-2-2B is used
 deliberately rather than this repo's much larger pinned Gemma-4 MoE instruct
-checkpoint (see gemma_nexttoken.py): that checkpoint does not raw-complete
+checkpoint (see gemma.py): that checkpoint does not raw-complete
 this stem at all, even with the frequency penalty -- it degenerates into
 token salad. Gemma-2-2B raw-completes it fine, matching the notebook.
 
@@ -29,7 +27,7 @@ often degenerated into token salad -- "dueoe guarded", CJK glyphs mid-word).
 scratch rather than forcing the first token; raise --temperature by hand if
 using that path and the output collapses onto one token.
 
-Uses mlx_lm (text-only), not mlx_vlm (the multimodal wrapper gemma_nexttoken
+Uses mlx_lm (text-only), not mlx_vlm (the multimodal wrapper gemma.py
 needs for the VLM checkpoint) -- simpler API, and all that's needed here.
 
 Requires mlx + mlx-lm + huggingface_hub -- Apple Silicon only.
@@ -153,8 +151,7 @@ def plot_variants(text: str, continuations: list, temperature: float,
 
 def next_token_topk(model, tokenizer, text: str = DEFAULT_TEXT, k: int = 10) -> list:
     """Top-k next tokens after `text` (raw continuation), as
-    [(token_str, token_id, prob)], best first -- the mlx_lm equivalent of
-    gemma_nexttoken.top_k(). `token_id` is the raw vocabulary id (not just
+    [(token_str, token_id, prob)], best first. `token_id` is the raw vocabulary id (not just
     the decoded string), so callers can force-feed it as the first token of
     a continuation -- see sample_continuations_seeded()."""
     import mlx.core as mx

@@ -1,6 +1,6 @@
 """Sentiment protocol -- DeepSeek, two temperature conditions.
 
-Lifted near-verbatim from notebooks/run_protocol_deepseek.ipynb. Reproduces
+Lifted near-verbatim from the original notebook (no longer shipped). Reproduces
 Figure 3 (left) of the paper.
 
 Notebook-cell globals become explicit function parameters (`client`, `df`,

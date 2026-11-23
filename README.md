@@ -189,13 +189,13 @@ Parameter counts and vocabulary size for the two Gemma checkpoints were **confir
 
 | Model | Role here | Parameters | Vocab size | Training tokens | Training compute (FLOPs) |
 |---|---|---|---|---|---|
-| Gemma-2-2B-it (4-bit, MLX) | illustrative figures (`next_token_figure.py`-style demos, slides) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
+| Gemma-2-2B-it (4-bit, MLX) | illustrative slide figures (`it_topk_figure.py`, `sentence_variants.py`) | **2.6B** — confirmed from local weights | **256,000** — confirmed from local `config.json` | ~2T (Gemma 2 technical report) | ~3×10²² (estimated) |
 | Gemma-4-26B-A4B-it (4-bit, MLX) | Part 2 protocol, local, Figure 3 (right) | **25.2B total / 3.8B active** — confirmed from local weights + Google's model card | **262,144** — confirmed from local `config.json` | not disclosed | not estimable (tokens undisclosed) |
 | DeepSeek-V4-Pro (API) | Part 2 protocol, Figure 3 (left) | 1.6T total / 49B active (DeepSeek technical report) | ~128K (129,280 incl. special tokens) | ~33T | ~1×10²⁵ (estimated) |
 | GPT-5.6-luna (API) | Part 2 protocol, Figure 2 | not disclosed | not disclosed | not disclosed | not disclosed |
 
 Notes:
-- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_nexttoken.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
+- "Confirmed from local weights" means: the pinned revision in this repo's code (`gemma.py`, `gemma_variants.py`) was downloaded, and parameter/vocab figures were cross-checked against its actual `config.json` and `.safetensors.index.json` — not just quoted from a release blog post.
 - DeepSeek and OpenAI do not ship local weights for these models, so their numbers come entirely from published technical reports (DeepSeek) or are simply unpublished (OpenAI) — treat any parameter-count figure you see for GPT-5.6 elsewhere online as unverified speculation, not vendor-confirmed.
 - The compute estimate uses *active* params for the MoE models (Gemma-4, DeepSeek-V4), since that's what's actually multiplied against each training token; total-param figures (25.2B, 1.6T) describe storage/capacity, not training FLOPs.
 
@@ -225,15 +225,12 @@ src/llm_randomness/                  installable package
     deepseek.py                      two temperature conditions -> Figure 3 (left)
     openai_gpt.py                    single condition, no temperature exposed -> Figure 2
     gemma.py + gemma_cache.py        local via MLX, two temperatures -> Figure 3 (right)
-    gemma_nexttoken.py               illustrative, not part of the paper: one forward pass,
-                                     per-position next-token probability vectors
 
 scripts/                             CLI entry points
   run_papers.py                      Part 1
   run_protocol_deepseek.py           Part 2, DeepSeek
   run_protocol_openai_gpt.py         Part 2, OpenAI GPT
   run_protocol_gemma.py              Part 2, Gemma (local)
-  next_token_figure.py               illustrative next-token diagram / top-5 predictions
   build_10k_corpus.py                rebuild the 10-K excerpt corpus from scratch (optional)
   protocol_data.py                   shared config: canonical path to the paper's own protocol
                                      data -- not a CLI script, imported by the ones below
@@ -252,7 +249,6 @@ scripts/                             CLI entry points
   label_instability.py               counting exercise: how many firms change label across
                                      repeated runs (see below)
 
-notebooks/                           original notebooks -- historical reference, not maintained
 data/journals.xlsx                   145 AJG 2024 4*/4 journals with ISSNs
 data/sp500_constituents.csv          S&P 500 firm list, the input of the 10-K corpus pipeline
 data/sec_filings/item1_and_item1a_excerpts/  Item 1 and Item 1A excerpts, one file per firm, 100 firms (Part 2 input)
@@ -584,7 +580,7 @@ python scripts/reconstruct_gemma_plot.py                # -> Figure 3 (right)
 
 Each reads raw per-firm CSVs straight from `protocol_data.py`'s canonical paths (not from any locally cached regression output), regresses against the cached returns series, and plots in the shared style defined in `plot_style.py` (colors, font scale, tick formatting — one definition, so all three stay visually consistent).
 
-**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `overleaf/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the notebooks/scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
+**Why these scripts exist as a *reconstruction*, not just a recolor.** The provider modules' own `plot_tstat_distribution` (in `src/llm_randomness/providers/{deepseek,openai_gpt}.py`, lifted near-verbatim from the corresponding notebook cell) draws a single-axis density histogram with a KDE overlay. That is **not** what the published PDFs in `overleaf/figures/` actually look like — those are dual-axis (or single-axis for GPT) plain percentage-of-runs histograms with no KDE curve. Confirmed the underlying t-statistics match exactly between the two rendering styles, so this is a plotting-code mismatch, not a data mismatch — filed as [issue #6](https://github.com/floswald/llm-randomness/issues/6) on this repo. `reconstruct_*.py` matches the *published* chart style (what a reader of the paper actually sees); `replot_new_palette.py` matches the *shipped provider-module* chart style (what running the scripts as-is actually produces). Both exist because they answer different questions — regenerate from whichever one you actually want to compare against.
 
 The GPT protocol folder's name is a known historical misnomer: it was named `...gpt56sol...` (suggesting the Sol/flagship tier) but its contents are `gpt-5.6-luna`, the model actually cited in the paper text and behind `gpt_56_luna_tstat_distribution.pdf`. `protocol_data.py` points at the corrected folder name (`...gpt56luna...`) and sets `GPT_MODEL_ID` accordingly.
 
@@ -605,31 +601,6 @@ python scripts/label_instability.py
 Includes a built-in check: the paper (`overleaf/MS_submission/MS_revision.tex:328`) states that exactly 2 of the 100 firms get different DeepSeek sentiment classifications across repeated requests at `temperature=0.0`. The script asserts this on every run and prints PASS/FAIL — if it fails, treat the rest of its output with caution (bug, or the protocol data has drifted since the paper's numbers were pulled).
 
 Output: `data/crosscheck/label_instability.csv`.
-
----
-
-## Illustration: what "next token" actually means (`next_token_figure.py`)
-
-Not part of the paper. A teaching diagram for the mechanism everything else in this package measures the variability of: a short sentence is tokenized, run through Gemma in one forward pass, and each token's full output probability vector (262,144 entries, abbreviated) is drawn next to it, with the top-5 continuations of the last position called out.
-
-```
-python scripts/next_token_figure.py                              # -> figures/gemma_next_token_predictions.png
-python scripts/next_token_figure.py "The capital of France is"   # -> top-5 next tokens on stdout, no figure
-```
-
-Same Apple-Silicon/MLX requirements and same pinned weights as `run_protocol_gemma.py`; `--model` (with `--revision none`) swaps in a smaller MLX model for a quicker look.
-
-By default the prompt is **not** run through the chat template — unlike every other Gemma path here — because the point is raw continuation of the literal text. That default is wrong for instruction-shaped prompts: raw, the model has no reason to obey an instruction, it just continues the sentence containing it. Pass `--chat` to ask the instruction-tuned model instead:
-
-```
-python scripts/next_token_figure.py "reply with a weekday: the second day of the week is"
-  1. ' the'  p = 0.4344    2. ' looking'  p = 0.2325    3. ' typically'  p = 0.0626
-
-python scripts/next_token_figure.py --chat "reply with a weekday: the second day of the week is"
-  1. 'Tuesday'  p = 0.9924    2. 'Monday'  p = 0.0076    (rest ~0)
-```
-
-Also: BOS is prepended even though the tokenizer omits it, because without it this checkpoint degenerates into echoing the token it was just shown ("The capital of France is" continues " is is is is"). The chat template supplies its own BOS, so `--chat` finds one rather than adding another. Probabilities come from the 4-bit-quantized checkpoint, so the ranking of the top few tokens is meaningful and the third decimal is not.
 
 ---
 

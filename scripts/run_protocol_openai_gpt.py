@@ -2,7 +2,7 @@
 """Part 2 -- Sentiment protocol, OpenAI GPT (single condition, no temperature
 parameter exposed). Reproduces Figure 2.
 
-Ported from notebooks/run_protocol_openai_gpt.ipynb. Makes paid API calls -- at the
+Ported from the original notebook (no longer shipped). Makes paid API calls -- at the
 default settings that's N_RUNS * (firm count) calls, billed to your OpenAI account.
 See README.md.
 

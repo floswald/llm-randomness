@@ -235,7 +235,7 @@ As of 2026-11-12 (PR #25/#28). Check the reporting thread (PR #33) for newer one
 |---|---|---|---|
 | 1 | Linux, old `pip` (e.g. 23.1 bundled with Python 3.11.4) | Installing `torch` from the PyTorch index fails on `typing-extensions`; the requirements install then quietly pulls a **different torch from PyPI** (wrong CUDA, no kernels for older GPUs) | `python -m pip install --upgrade pip` before installing torch, and stop if torch was replaced |
 | 2 | Linux/CUDA | `torchvision` from PyPI was built for a different CUDA version than `torch` (`Detected that PyTorch and torchvision were compiled with different CUDA major versions`) | Install `torch torchvision` together from the same `--index-url` |
-| 3 | Linux | `pytest tests/` errors at collection: `tests/test_gemma_cache.py` and `tests/test_gemma_nexttoken.py` import `mlx` before their skip guard | Report it, then re-run with `--ignore` on those two files |
+| 3 | Linux | `pytest tests/` errors at collection: `tests/test_gemma_cache.py` imports `mlx` before its skip guard | Report it, then re-run with `--ignore` on that file |
 | 4 | Linux/CUDA | `tests/test_cli.py::test_gemma_cli_recomputes_total_per_firm_with_n_runs` fails (it mocks the MLX path, but `--backend auto` picks CUDA) and loads the real model (~4.5 min) | Known failure; report it |
 | 5 | Pre-Ampere GPUs (compute capability < 8.0: P100, V100, T4, RTX 20xx) | CUDA OOM during prefill on every firm: there is no flash/memory-efficient SDPA kernel for bf16, so attention falls back to the full L×L math kernel | **Not supported.** Skip these machines |
 | 6 | CUDA, code before PR #28 | ~10–20x slower than MLX per firm (no KV-cache reuse), and T=1.5 samples with the checkpoint's `top_k`/`top_p` | Use code that includes PR #28 |

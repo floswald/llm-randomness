@@ -28,7 +28,7 @@ matching that figure's top-10 instruction-tuned bars in order.
 
 Apple Silicon only -- MLX is Mac-only. Requires mlx, mlx-lm, huggingface_hub.
 Downloads the pinned mlx-community/gemma-2-2b-it-4bit weights on first run
-(~1.5GB) -- much smaller than next_token_figure.py's Gemma-4 checkpoint.
+(~1.5GB) -- much smaller than the paper's Gemma-4 checkpoint.
 """
 import argparse
 import sys

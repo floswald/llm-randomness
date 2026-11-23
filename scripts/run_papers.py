@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Part 1 -- LLM mentions in the academic literature. Reproduces Figures 1, A1, A2.
 
-Ported from notebooks/fetch_papers_local.ipynb (the config/setup/fetch/QA/plot cells,
+Ported from the original notebook, no longer shipped (the config/setup/fetch/QA/plot cells,
 in the same order). Needs OPENALEX_API_KEY (free) to page past 200 results per query.
 The query covers publications from 2020-01-01 to the fixed end date 2026-10-31.
 

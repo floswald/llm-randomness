@@ -2,7 +2,7 @@
 """Part 2 -- Sentiment protocol, DeepSeek (two temperature conditions).
 Reproduces Figure 3 (left).
 
-Ported from notebooks/run_protocol_deepseek.ipynb. Makes paid API calls -- at the
+Ported from the original notebook (no longer shipped). Makes paid API calls -- at the
 default settings that's N_RUNS * 2 conditions * (firm count) calls, billed to your
 DeepSeek account. See README.md.
 

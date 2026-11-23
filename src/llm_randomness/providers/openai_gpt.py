@@ -1,6 +1,6 @@
 """Sentiment protocol -- OpenAI GPT, single condition (no temperature parameter exposed).
 
-Lifted near-verbatim from notebooks/run_protocol_openai_gpt.ipynb. Reproduces
+Lifted near-verbatim from the original notebook (no longer shipped). Reproduces
 Figure 2 of the paper.
 
 Notebook-cell globals become explicit function parameters (`client`, `df`,

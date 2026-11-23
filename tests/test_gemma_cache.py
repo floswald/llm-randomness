@@ -115,7 +115,7 @@ def test_fresh_cache_deep_copies_snapshot_arrays():
 
 @pytest.mark.mlx
 def test_generate_reuses_prefill_across_repeated_calls():
-    """Requires real MLX weights -- see notebooks/run_protocol_gemma.ipynb setup section
+    """Requires real MLX weights -- see src/llm_randomness/models.py
     for the pinned model/revision. Not runnable in this environment/CI."""
     pytest.skip("needs a real loaded Gemma model + processor; not available in CI")
 
