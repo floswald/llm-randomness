@@ -9,7 +9,6 @@ results_openai/
 results_gemma/
 results_anthropic/
 figures/*.png
-data/llm_mentions_*.xlsx
 *.log
 
 # olcli local state/credentials (overleaf/ -- synced via olcli)
@@ -47,3 +46,4 @@ slides/slides.pdf
 
 results_gemma_prompteng/
 data/prompteng/returns_2025.csv
+.env
