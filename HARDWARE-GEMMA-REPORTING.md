@@ -57,34 +57,29 @@ Post this **before** step 2 of the run:
 
 ## Step 2 — Environment (Quickstart step 2)
 
-Always start from a **fresh venv**. Record what was installed: `pip freeze > data/protocol_results/gemma_hardware/<run-id>/pip-freeze.txt`, or the lock file you used.
+Always start from a **fresh environment** (remove `.venv` first). Record what was installed: `uv pip freeze > data/protocol_results/gemma_hardware/<run-id>/pip-freeze.txt`.
 
 **macOS / MLX:**
 
 ```
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+uv sync
 ```
 
 **Linux / CUDA:**
 
 ```
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install --upgrade pip                     # see pitfall 1
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   # both from the same index; see pitfall 2
-pip install -r requirements.txt -r requirements-cuda.txt
-python -c "import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.version.cuda)"
+uv sync --extra cuda
+uv run python -c "import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.version.cuda)"
 ```
 
-Afterwards, check that `torch` still comes from the CUDA index you picked (version suffix `+cu128` or similar). If the requirements install replaced it, **stop**: see pitfall 1.
+Check that `torch` reports `+cu128`. `uv` takes `torch` and `torchvision` from PyTorch's CUDA 12.8 index, which avoids pitfalls 1 and 2 below.
 
 ## Step 3 — Tests (Quickstart step 3)
 
-Run `pytest tests/` **exactly as documented first** and save the output. If it fails because of a known platform issue (see [Known issues](#known-issues)), re-run with the narrowest workaround (for example, `--ignore` on the specific files) and save that output too. Report both results (`N passed, M failed, K skipped`).
+Run `uv run pytest tests/` **exactly as documented first** and save the output. If it fails because of a known platform issue (see [Known issues](#known-issues)), re-run with the narrowest workaround (for example, `--ignore` on the specific files) and save that output too. Report both results (`N passed, M failed, K skipped`).
 
 ```
-pytest tests/ 2>&1 | tee data/protocol_results/gemma_hardware/<run-id>/step3-pytest.txt
+uv run pytest tests/ 2>&1 | tee data/protocol_results/gemma_hardware/<run-id>/step3-pytest.txt
 ```
 
 ## Step 4 — Protocol run (Quickstart step 6)
@@ -123,7 +118,7 @@ When step 6 finishes (or the run is stopped), `data/protocol_results/gemma_hardw
 | `README.md` | Summary of the run; see the [template](#run-directory-readmemd-template) | yes |
 | `hardware.json` | Machine specs, collected **on the machine that ran step 6** (see [below](#hardwarejson)) | yes |
 | `PROMPT.md` | The prompt or instructions that launched the agent | yes |
-| `pip-freeze.txt` (or lock file) | Exact package versions from step 2 | yes |
+| `pip-freeze.txt` | Exact package versions from step 2 | yes |
 | `step2-*.txt`, `step3-*.txt`, `step6-*.txt` | Step logs | yes |
 | `timeline.txt` | Wall-clock timestamps | yes |
 | `job.sbatch` / `run_steps.sh` | The script that was run, if there was one | yes |
@@ -233,8 +228,8 @@ As of 2026-11-12 (PR #25/#28). Check the reporting thread (PR #33) for newer one
 
 | # | Platform | Symptom | Handling |
 |---|---|---|---|
-| 1 | Linux, old `pip` (e.g. 23.1 bundled with Python 3.11.4) | Installing `torch` from the PyTorch index fails on `typing-extensions`; the requirements install then quietly pulls a **different torch from PyPI** (wrong CUDA, no kernels for older GPUs) | `python -m pip install --upgrade pip` before installing torch, and stop if torch was replaced |
-| 2 | Linux/CUDA | `torchvision` from PyPI was built for a different CUDA version than `torch` (`Detected that PyTorch and torchvision were compiled with different CUDA major versions`) | Install `torch torchvision` together from the same `--index-url` |
+| 1 | Linux, old `pip` (e.g. 23.1 bundled with Python 3.11.4); does not occur with `uv sync` | Installing `torch` from the PyTorch index fails on `typing-extensions`; the requirements install then quietly pulls a **different torch from PyPI** (wrong CUDA, no kernels for older GPUs) | `python -m pip install --upgrade pip` before installing torch, and stop if torch was replaced |
+| 2 | Linux/CUDA; does not occur with `uv sync` | `torchvision` from PyPI was built for a different CUDA version than `torch` (`Detected that PyTorch and torchvision were compiled with different CUDA major versions`) | Install `torch torchvision` together from the same `--index-url` |
 | 3 | Linux | `pytest tests/` errors at collection: `tests/test_gemma_cache.py` imports `mlx` before its skip guard | Report it, then re-run with `--ignore` on that file |
 | 4 | Linux/CUDA | `tests/test_cli.py::test_gemma_cli_recomputes_total_per_firm_with_n_runs` fails (it mocks the MLX path, but `--backend auto` picks CUDA) and loads the real model (~4.5 min) | Known failure; report it |
 | 5 | Pre-Ampere GPUs (compute capability < 8.0: P100, V100, T4, RTX 20xx) | CUDA OOM during prefill on every firm: there is no flash/memory-efficient SDPA kernel for bf16, so attention falls back to the full L×L math kernel | **Not supported.** Skip these machines |

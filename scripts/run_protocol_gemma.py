@@ -5,10 +5,10 @@ conditions). Reproduces Figure 3 (right).
 Cross-platform entry point -- dispatches to one of two backends so the same
 command works on macOS/Apple Silicon and Linux/CUDA (see #17):
   - mlx  (gemma.py + gemma_cache.py): Apple Silicon only, MLX/Metal.
-    Requires mlx, mlx-vlm>=0.6.4, huggingface_hub (platform-marked in
-    requirements.txt so they're a no-op to install elsewhere).
-  - cuda (gemma_cuda.py): Linux/CUDA, plain venv + pip, transformers +
-    bitsandbytes + accelerate (see README's Reproducibility section).
+    Requires mlx and mlx-vlm>=0.6.4 (platform-marked in pyproject.toml, so
+    they install only on Apple Silicon).
+  - cuda (gemma_cuda.py): Linux/CUDA, `uv sync --extra cuda` (torch,
+    transformers, bitsandbytes, accelerate; see README, Gemma on NVIDIA GPUs).
     Verified live on a real CUDA box (2x RTX 3060 12GB) by @larsvilhuber,
     PR #18 -- bare metal, no Docker needed; CUDA/cuDNN come from the pip
     wheels (torch's own cu12x build, bitsandbytes' prebuilt binaries), not

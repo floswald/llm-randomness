@@ -126,7 +126,7 @@ Qwen is an open-weight LLM family released by Alibaba. We use only the tokenizer
 
 All code is in Python. The paper's results were produced with Python 3.13.5 on macOS 15.7.7 (Apple Silicon). 
 
-`requirements-lock.txt` pins every package at the version of the reference machine. `requirements.txt` lists the direct dependencies with minimum versions, for installation on other platforms. The Linux/CUDA backend for Gemma additionally needs `torch`, `torchvision`, `accelerate` and `bitsandbytes`, which we pin in `requirements-cuda.txt`.
+The core packages are `pandas` (3.1.1), `statsmodels` (0.15.0), `matplotlib` (3.11.2), `openai` (3.50.0), `transformers` (5.22.2) and, on Apple Silicon, `mlx` (0.32.4) and `mlx-vlm` (0.7.12). The Python version is pinned in `.python-version`, and all dependencies and their exact versions are recorded in `pyproject.toml` and `uv.lock`, for macOS, Linux and Windows; on the reference Mac, `uv.lock` reproduces the exact package versions behind the paper's results. The optional `cuda` extra adds the NVIDIA backend for Gemma: `torch` (2.11.0, CUDA 12.8), `accelerate` (1.15.0) and `bitsandbytes` (0.50.2), the versions of the paper's CUDA runs, plus `torchvision`.
 
 ### Controlled Randomness
 
@@ -145,7 +145,7 @@ The `Makefile` offers three paths of increasing depth (see [Instructions for Rep
 | Path | Command | Hardware | Runtime | Storage | Cost |
 |---|---|---|---|---|---|
 | (i) Exhibits from the deposited data | `make exhibits` | any machine, 2 CPU cores, 8 GB RAM | < 1 min | ~400 MB | none |
-| (ii) Regenerate the labels, then (i) | `make labels exhibits` | Gemma: Apple Silicon with ≥ 32 GB unified memory, or NVIDIA GPUs with ≥ 18 GB memory in total; DeepSeek and OpenAI GPT: any machine | Gemma 2 h 39 min on the M1 Pro; DeepSeek ~3–4.5 h; OpenAI GPT ~1.5–2.5 h | + ~19 GB model weights in `data/models/` (+52 GB for the CUDA backend) | 40,000 DeepSeek and 20,000 OpenAI API calls, TBD USD |
+| (ii) Regenerate the labels, then (i) | `make labels exhibits` | Gemma: Apple Silicon with ≥ 32 GB unified memory, or NVIDIA GPUs with ≥ 18 GB memory in total; DeepSeek and OpenAI GPT: any machine | Gemma 2 h 39 min on the M1 Pro; DeepSeek ~3–4.5 h; OpenAI GPT ~1.5–2.5 h | + ~19 GB model weights in `data/models/` (+52 GB for the CUDA backend) | 40,000 DeepSeek (3.7 USD) and 20,000 OpenAI API calls (49 USD) |
 | (iii) Re-download all inputs, then (ii) | `make all` | as (ii), plus network access | (ii) plus up to a few hours for EDGAR | + ~2.3 GB of 10-K filings | as (ii) |
 
 The code was last run on 13 November 2026 on a MacBook Pro with an Apple M1 Pro chip (10 cores), 32 GB unified memory and macOS 15.7.7. Between 13 and 16 November 2026 the Gemma protocol also ran on Apple M4 and M4 Max machines and on NVIDIA RTX 3060, A40 and RTX 6000 Ada GPUs; [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md) documents these runs, and the appendix of the paper reports their results.
@@ -180,14 +180,12 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
 
 ## Instructions for Replicators
 
-1. Install Python 3.13 (the reference machine used 3.13.5).
-2. Create the virtual environment `.venv` in the project root and install the dependencies. On Apple Silicon macOS, install the exact reference environment:
+1. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+2. Install Python 3.13.5 (pinned in `.python-version`) and all dependencies at their locked versions into `.venv`:
    ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements-lock.txt
+   uv sync
    ```
-   On other platforms, run `pip install -r requirements.txt` instead. `mlx`, `mlx-vlm` and `huggingface_hub` install only on Apple Silicon. For Gemma on NVIDIA GPUs, see [Gemma on NVIDIA GPUs](#gemma-on-nvidia-gpus).
+   `mlx` and `mlx-vlm` install only on Apple Silicon. For Gemma on NVIDIA GPUs, see [Gemma on NVIDIA GPUs](#gemma-on-nvidia-gpus).
 3. Copy the template for the environment variables `.env.example` and fill in the keys your path needs. The scripts load `.env` from the project root; variables set in the shell take precedence.
    ```bash
    cp .env.example .env
@@ -235,22 +233,18 @@ python scripts/run_protocol_openai_gpt.py --n-runs 1 --results-dir /tmp/smoke_op
 The paper's Gemma results come from the MLX backend on Apple Silicon. `run_protocol_gemma.py` also has a CUDA backend, selected automatically off Apple Silicon. It loads the full-precision weights and quantizes them to 4 bit on load with `bitsandbytes`, a different quantization from the MLX build, so its labels differ (see the appendix of the paper). It needs an NVIDIA GPU, or several with `--device auto`, with about 18 GB memory in total and about 52 GB of disk for the weights. Use `bf16`, not `fp16`: Gemma overflows in float16.
 
 ```bash
-pip install torch --index-url https://download.pytorch.org/whl/cu128
+uv sync --extra cuda
 ```
 
 ```bash
-pip install -r requirements.txt -r requirements-cuda.txt
-```
-
-```bash
-python scripts/download_models.py --with-cuda
+uv run python scripts/download_models.py --with-cuda
 ```
 
 ```bash
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True make labels-local
 ```
 
-Pick the `cu1xx` index that matches your driver. Do not point the scripts at Gemma 4 from LM Studio or Ollama: those are different quantizations and will not reproduce the results. To report a run on new hardware, follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
+`uv` installs `torch` and `torchvision` from PyTorch's CUDA 12.8 index; CUDA itself ships inside the wheels, so the host needs only a recent NVIDIA driver. Do not point the scripts at Gemma 4 from LM Studio or Ollama: those are different quantizations and will not reproduce the results. To report a run on new hardware, follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
 
 ## List of Tables and Figures
 

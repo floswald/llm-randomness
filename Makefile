@@ -9,10 +9,10 @@
 # write to results_*/ first, so an interrupted run resumes, and replace the labels 
 # in data/ only once they are complete.
 
-# Every step runs in the project's virtual environment (see README, Instructions)
+# Every step runs in the project's virtual environment, created by `uv sync`
 PYTHON := .venv/bin/python
 ifeq ($(wildcard $(PYTHON)),)
-$(error $(PYTHON) not found. Create the environment first: python3 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt)
+$(error $(PYTHON) not found. Create the environment first: uv sync)
 endif
 
 # Fixed timestamp in the PDF metadata, so re-running a figure leaves the file unchanged
