@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Quick smoke test: 2 cheap calls against each configured paid provider (DeepSeek,
-OpenAI GPT, Anthropic Claude Opus). Calls call_one() directly -- no results saved,
+OpenAI GPT). Calls call_one() directly -- no results saved,
 no threading, no resumability. Just confirms each key + client actually works.
 
 Usage:
     python smoke_test_apis.py
-    python smoke_test_apis.py --providers deepseek anthropic
+    python smoke_test_apis.py --providers deepseek
 """
 import argparse
 import os
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+import llm_randomness  # noqa: E402,F401  -- loads .env
 
 FIRMS = ["CPT", "CSX"]  # 2 smallest excerpts by file size
 FILINGS_DIR = Path(__file__).resolve().parent / "data" / "sec_filings" / "item1_and_item1a_excerpts"
@@ -48,22 +49,7 @@ def test_openai():
         print(f"[openai] {firm}: {output!r}")
 
 
-def test_anthropic():
-    # Pinned to the JPE account only, on purpose (2 Claude accounts on this
-    # machine) -- not falling back to ANTHROPIC_API_KEY.
-    key = os.environ.get("ANTHTROPIC_API_KEY_JPE")
-    if not key:
-        print("[anthropic] SKIP -- set ANTHTROPIC_API_KEY_JPE")
-        return
-    from llm_randomness.providers import anthropic as claude
-    client = claude.build_client(key)
-    for firm, excerpt in _excerpts().items():
-        prompt = claude.build_prompt(excerpt, "sentiment")
-        output = claude.call_one(client, prompt)
-        print(f"[anthropic] {firm}: {output!r}")
-
-
-ALL = {"deepseek": test_deepseek, "openai": test_openai, "anthropic": test_anthropic}
+ALL = {"deepseek": test_deepseek, "openai": test_openai}
 
 
 def main():

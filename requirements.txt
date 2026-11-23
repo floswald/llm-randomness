@@ -3,9 +3,8 @@ pandas>=1.5
 openpyxl>=3.0
 matplotlib>=3.5
 
-# sentiment-protocol notebooks (DeepSeek / OpenAI / Anthropic)
+# sentiment protocol (DeepSeek / OpenAI)
 openai>=1.40
-anthropic>=0.120
 numpy>=1.24
 scipy>=1.10
 statsmodels>=0.14

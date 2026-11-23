@@ -89,28 +89,3 @@ def test_deepseek_cli_requires_api_key(tmp_path, monkeypatch):
         _run_script_main(SCRIPTS / "run_protocol_deepseek.py", ["--filings-dir", str(filings)])
 
 
-def test_anthropic_cli_sets_n_runs_directly_no_derived_total(tmp_path):
-    filings = tmp_path / "filings"
-    filings.mkdir()
-    (filings / "AAPL.txt").write_text("excerpt")
-    results = tmp_path / "results"
-
-    from llm_randomness.providers import anthropic as claude
-    with patch.object(claude, "build_client", return_value=MagicMock()), \
-         patch.object(claude, "run_all", return_value=[]) as mock_run_all, \
-         patch.object(claude, "combine_results", return_value=None):
-        argv = ["--api-key", "fake-key", "--filings-dir", str(filings),
-                "--results-dir", str(results), "--n-runs", "3", "--skip-regression"]
-        _run_script_main(SCRIPTS / "run_protocol_anthropic.py", argv)
-
-    assert mock_run_all.called
-    assert claude.N_RUNS == 3
-
-
-def test_anthropic_cli_requires_api_key(tmp_path, monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    filings = tmp_path / "filings"
-    filings.mkdir()
-    import pytest
-    with pytest.raises(SystemExit):
-        _run_script_main(SCRIPTS / "run_protocol_anthropic.py", ["--filings-dir", str(filings)])
