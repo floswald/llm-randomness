@@ -47,4 +47,7 @@ results_gemma_prompteng/
 .env
 data/sec_filings/*
 !data/sec_filings/item1_and_item1a_excerpts/
+!data/sec_filings/raw_html/
+!data/sec_filings/text/
+!data/sec_filings/full_10k_filings_manifest.csv
 data/models/
