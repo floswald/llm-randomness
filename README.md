@@ -195,11 +195,11 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
    | `OPENALEX_API_KEY` | path (iii), `download-openalex` | [openalex.org/settings/api](https://openalex.org/settings/api), free |
    | `DEEPSEEK_API_KEY` | path (ii), `labels-deepseek` | [platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys), billed |
    | `OPENAI_API_KEY` | path (ii), `labels-gpt` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys), billed |
+   | `SEC_USER_AGENT` | path (iii), `download-sec` | your name and email, e.g. `Jane Doe jane.doe@example.edu`, as [EDGAR's fair-access policy](https://www.sec.gov/os/accessing-edgar-data) requires |
    | `HF_TOKEN` | optional, faster model downloads | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), free |
 
    Without the OpenAlex key, OpenAlex returns only the first 200 results per query and silently truncates the per-journal counts.
-4. For path (iii) only: EDGAR requires a descriptive `User-Agent`. Set yours in `HEADERS` at the top of `src/llm_randomness/filings/fetch_full_10k.py`.
-5. Run one of the three paths:
+4. Run one of the three paths:
    ```bash
    make exhibits
    ```
@@ -210,7 +210,7 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
    make all
    ```
    The `Makefile` runs every step with the Python of `.venv`. Run single providers with `make labels-local`, `make labels-deepseek` or `make labels-gpt`.
-6. Optionally, run the tests with `make test`.
+5. Optionally, run the tests with `make test`.
 
 The API runs bill your own account. Try each runner on one run per firm first:
 

@@ -10,8 +10,7 @@ are defined here, same as in the original notebook.
 This makes ~500 live requests to SEC EDGAR and writes ~2.3 GB of raw filings under
 data/sec_filings/ (gitignored). Budget disk space and time (up to a
 few hours). EDGAR is public (no API key), but its policy requires a descriptive
-User-Agent -- set yours at the top of
-src/llm_randomness/filings/fetch_full_10k.py (HEADERS).
+User-Agent -- set yours in SEC_USER_AGENT (see .env.example).
 
 Determinism: EDGAR serves each firm's LATEST 10-K, so the exact filing set depends
 on when this runs -- a later run can pick up newer filings.

@@ -34,6 +34,7 @@ Output (data/sec_filings/):
 
 import hashlib
 import json
+import os
 import re
 import time
 import warnings
@@ -54,7 +55,6 @@ RAW_DIR = SEC_DIR / "raw_html"
 TEXT_DIR = SEC_DIR / "text"
 MANIFEST_PATH = SEC_DIR / "full_10k_filings_manifest.csv"
 
-HEADERS = {"User-Agent": "cascad-research contact@hec.fr"}
 FISCAL_YEAR = 2025
 FORM_TYPE = "10-K"  # exact match only — excludes 10-K/A, 10-K405, 10-KSB, NT 10-K
 REQUEST_DELAY = (
@@ -63,15 +63,30 @@ REQUEST_DELAY = (
 MAX_RETRIES = 4
 
 
+def sec_headers() -> dict:
+    """EDGAR's fair-access policy requires a User-Agent naming who is asking, e.g.
+    "Jane Doe jane.doe@example.edu". Read from SEC_USER_AGENT (set it in .env)
+    only when a request is made, so rebuilding from shipped filings needs none."""
+    user_agent = os.environ.get("SEC_USER_AGENT", "").strip()
+    if not user_agent:
+        raise RuntimeError(
+            "SEC_USER_AGENT is not set. EDGAR requires a descriptive User-Agent with "
+            'your name and email, e.g. SEC_USER_AGENT="Jane Doe jane.doe@example.edu". '
+            "Set it in .env (see .env.example)."
+        )
+    return {"User-Agent": user_agent}
+
+
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
 def get_with_retry(url: str, **kwargs) -> requests.Response:
+    headers = sec_headers()
     last_exc = None
     for attempt in range(MAX_RETRIES):
         try:
-            r = requests.get(url, headers=HEADERS, timeout=60, **kwargs)
+            r = requests.get(url, headers=headers, timeout=60, **kwargs)
             if r.status_code == 200:
                 return r
             if r.status_code == 429 or r.status_code >= 500:

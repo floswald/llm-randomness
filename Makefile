@@ -42,7 +42,7 @@ download-openalex: # needs OPENALEX_API_KEY
 	$(PYTHON) scripts/run_papers.py --fetch-only
 	@rm -f data/.download-openalex
 
-download-sec:
+download-sec: # needs SEC_USER_AGENT
 	@test -f data/.download-sec || { rm -f data/sec_filings/full_10k_filings_manifest.csv; touch data/.download-sec; }
 	$(PYTHON) scripts/build_10k_corpus.py --fetch-only
 	@rm -f data/.download-sec
