@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+message: >-
+  If you use this replication package, please cite it as below, and cite the paper
+  (preferred-citation).
+type: dataset
+title: >-
+  Replication package for "Randomness in large language models: what researchers
+  need to know (and report)"
+authors:
+  - family-names: Coqueret
+    given-names: Guillaume
+  - family-names: Llull
+    given-names: Joan
+  - family-names: Oswald
+    given-names: Florian
+    orcid: "https://orcid.org/0000-0001-7737-2038"
+  - family-names: Pérignon
+    given-names: Christophe
+  - family-names: Scheuch
+    given-names: Christoph
+  - family-names: Vilhuber
+    given-names: Lars
+    orcid: "https://orcid.org/0000-0001-5733-8932"
+doi: 10.5281/zenodo.24198290
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24198290
+    description: Replication package (Zenodo)
+  - type: url
+    value: "https://github.com/floswald/llm-randomness"
+    description: Development repository (GitHub)
+repository-code: "https://github.com/floswald/llm-randomness"
+# Dual license, see LICENSE.txt: BSD-3-Clause for code, CC BY-SA 4.0 for data and other
+# non-code materials; third-party materials (incl. model weights) keep their own licenses.
+license:
+  - BSD-3-Clause
+  - CC-BY-SA-4.0
+keywords:
+  - large language models
+  - randomness
+  - reproducibility
+  - replication package
+preferred-citation:
+  type: article
+  title: >-
+    Randomness in large language models: what researchers need to know (and report)
+  authors:
+    - family-names: Coqueret
+      given-names: Guillaume
+    - family-names: Llull
+      given-names: Joan
+    - family-names: Oswald
+      given-names: Florian
+      orcid: "https://orcid.org/0000-0001-7737-2038"
+    - family-names: Pérignon
+      given-names: Christophe
+    - family-names: Scheuch
+      given-names: Christoph
+    - family-names: Vilhuber
+      given-names: Lars
+      orcid: "https://orcid.org/0000-0001-5733-8932"
+  doi: 10.48550/arXiv.2607.24372
+  url: "https://arxiv.org/abs/2607.24372"
+  year: 2026

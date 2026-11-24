@@ -1,0 +1,70 @@
+{
+  "title": "Supplementary data for: Randomness in large language models: what researchers need to know (and report) (MLX models)",
+  "upload_type": "dataset",
+  "description": "<p>Archival copies of the open-weight models, in Apple MLX format, used by the replication package for the paper \"Randomness in large language models: what researchers need to know (and report)\" by Guillaume Coqueret, Joan Llull, Florian Oswald, Christophe P&eacute;rignon, Christoph Scheuch and Lars Vilhuber. Each zip holds one Hugging Face snapshot at the revision pinned in the replication package:</p><ul><li><code>gemma-4-26b-a4b-it-UD-MLX-4bit.zip</code>: <code>unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit</code> @ <code>6b06e97d84a334c3ec934d61d4f5c80fb2b889d6</code>, the Gemma 4 model of the sentiment protocol (Apache License 2.0).</li><li><code>gemma-2-2b-it-4bit.zip</code>: <code>mlx-community/gemma-2-2b-it-4bit</code> @ <code>2c715097ff9c081a6ac1e5cd239e2ac756b5bd99</code>, used for the next-token figure (Gemma Terms of Use).</li><li><code>Qwen3-0.6B-4bit.zip</code>: <code>mlx-community/Qwen3-0.6B-4bit</code> @ <code>73e3e38d981303bc594367cd910ea6eb48349da8</code>, the tokenizer for the token counts (Apache License 2.0).</li></ul><p>The replication package downloads these models from Hugging Face at the pinned revisions (<code>python scripts/download_models.py</code>). This deposit is a fallback in case an upstream repository is renamed, gated or removed. To use it, unzip each file into <code>data/models/</code> of the replication package. Each model folder contains a REVISION file with the Hugging Face commit and the model's license files. The models are deposited unchanged; each keeps its own license, which applies instead of the license shown for this record.</p>",
+  "access_right": "open",
+  "license": "other-at",
+  "creators": [
+    {
+      "name": "Gemma Team, Google DeepMind",
+      "affiliation": "Google DeepMind"
+    },
+    {
+      "name": "Unsloth AI",
+      "affiliation": null
+    },
+    {
+      "name": "MLX Community",
+      "affiliation": null
+    },
+    {
+      "name": "Qwen Team",
+      "affiliation": "Alibaba Cloud"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Vilhuber, Lars",
+      "affiliation": "Cornell University",
+      "orcid": "0000-0001-5733-8932",
+      "type": "DataCurator"
+    }
+  ],
+  "keywords": [
+    "large language models",
+    "Gemma 4",
+    "Gemma 2",
+    "Qwen3",
+    "MLX",
+    "model weights",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit/tree/6b06e97d84a334c3ec934d61d4f5c80fb2b889d6",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/mlx-community/gemma-2-2b-it-4bit/tree/2c715097ff9c081a6ac1e5cd239e2ac756b5bd99",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/mlx-community/Qwen3-0.6B-4bit/tree/73e3e38d981303bc594367cd910ea6eb48349da8",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    },
+    {
+      "identifier": "{{deposit:replication-package:doi}}",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.48550/arXiv.2607.24372",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    }
+  ]
+}
