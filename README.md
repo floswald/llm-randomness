@@ -11,7 +11,7 @@ All data used in this project are publicly available. The repository ships all d
 ### Statement about Rights
 
 - We certify that the authors of the manuscript have legitimate access to and permission to use the data used in this manuscript.
-- We certify that the authors of the manuscript have documented permission to redistribute/publish the data contained within this replication package. 
+- We certify that the authors of the manuscript have documented permission to redistribute/publish the data contained within this replication package.
 
 ### Data license
 
@@ -34,14 +34,14 @@ The Chartered Association of Business Schools maintains a list of academic journ
 
 OpenAlex is an open index of more than 300 million scholarly works, run by the nonprofit OurResearch. We use OpenAlex to fetch the titles and abstracts of the articles of AJG journals of `data/journals.xlsx` published from 1 January 2020 to 31 October 2026.
 
-We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. We do not ship the abstracts of the papers for copyright reasons. The end date is fixed in `src/llm_randomness/papers/fetch.py` (`END`), so a later run asks for the same publication window instead of a window that grows with the run date. OpenAlex might still add and correct records for past dates, so a later run might differ from the shipped data. 
+We ship every matched article with its OpenAlex ID, title, the matched term and whether the match was in the title or the abstract. We do not ship the abstracts of the papers for copyright reasons. The end date is fixed in `src/llm_randomness/papers/fetch.py` (`END`), so a later run asks for the same publication window instead of a window that grows with the run date. OpenAlex might still add and correct records for past dates, so a later run might differ from the shipped data.
 
 - Data source: OpenAlex API
 - URL: https://help.openalex.org/api/
 - Access: free; an API key (free registration) is required to page beyond 200 results per query
-- License: CC0, except abstracts. 
+- License: CC0, except abstracts
 - Download method: automatic (last retrieved on 2026-11-23)
-- Original data included: yes, in `data/llm_mentions.xlsx`. 
+- Original data included: yes, in `data/llm_mentions.xlsx`
 
 #### S&P 500 Constituents
 
@@ -58,7 +58,7 @@ The S&P 500 index comprises roughly 500 large US companies listed on US exchange
 
 US public companies file an annual report on Form 10-K with the Securities and Exchange Commission (SEC), which publishes it on its EDGAR system. Item 1 (Business) describes the firm's operations, while Item 1A (Risk Factors) lists the risks management considers material. We use the combined Item 1 and Item 1A text of the 100 S&P 500 firms as the input documents for the sentiment protocol. We select the 100 firms with the shortest excerpts by token count.
 
-The package includes the full 10-Ks of the 100 firms as retrieved (`raw_html/`), their extracted text (`text/`), the manifest recording which filing was selected for each firm and its SHA-256 hashes (`full_10k_filings_manifest.csv`), and the Item 1 and Item 1A excerpts that Part 2 reads (`item1_and_item1a_excerpts/`). `scripts/build_10k_corpus.py --skip-fetch` rebuilds the excerpts from the filings (see [10-K corpus reproduction](#10-k-corpus-reproduction)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026, so the pipeline therefore counts a fiscal year ending in the first week of January towards the previous year.
+The package includes the full 10-Ks of the 100 firms as retrieved (`raw_html/`), their extracted text (`text/`), the manifest recording which filing was selected for each firm and its SHA-256 hashes (`full_10k_filings_manifest.csv`), and the Item 1 and Item 1A excerpts that Part 2 reads (`item1_and_item1a_excerpts/`). `scripts/build_10k_corpus.py --skip-fetch` rebuilds the excerpts from the filings (see `prepare` in [Description of Programs](#description-of-programs)). Snap-on (SNA) and Textron (TXT) end fiscal 2025 on 3 January 2026, so the pipeline counts a fiscal year ending in the first week of January towards the previous year.
 
 - Data source: U.S. Securities and Exchange Commission, EDGAR
 - URL: https://www.sec.gov/edgar/search/ (filings); https://data.sec.gov/submissions/ (filing metadata)
@@ -78,11 +78,11 @@ The package includes only the small sample of daily prices for the 100 firms in 
 - Access: public, no registration
 - License: Yahoo terms of service; personal, non-commercial use
 - Download method: automatic (last retrieved on 2026-11-13)
-- Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm. 
+- Original data included: yes, `data/yahoo_prices_raw.csv` holds the daily prices and `data/yahoo_returns_annual.csv` the calendar-2025 return per firm
 
 #### Gemma LLM Weights
 
-Gemma is an open-weight LLM family released by Google. We use two generations, both run locally and both downloaded from Hugging Face in conversions by third parties. The revisions are pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package. 
+Gemma is an open-weight LLM family released by Google. We use two generations, both run locally and both downloaded from Hugging Face in conversions by third parties. The revisions are pinned in `src/llm_randomness/models.py`. Pinning the revision guarantees byte-identical weights for every download from Hugging Face. It does not protect against a third-party repository being renamed, gated or removed, which is why we include the models in the replication package.
 
 **Gemma 4.** The main model of the paper is the 26B mixture-of-experts instruction-tuned Gemma 4, in conversions published by Unsloth. The 4-bit MLX conversion runs on Apple Silicon and produces all Gemma results in the paper. The full-precision weights serve only the optional NVIDIA/CUDA backend.
 
@@ -91,16 +91,16 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
   - `unsloth/gemma-4-26B-A4B-it`, revision `60941ad6341d0b7af91277ff25c4175f08b56819` (52 GB, optional)
 - URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit and https://huggingface.co/unsloth/gemma-4-26B-A4B-it
 - Access: public, no registration or cost
-- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy).
-- Download method: automatic (last retrieved on 2026-11-13).
-- Original data included: yes, in `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/` 
+- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)
+- Download method: automatic (last retrieved on 2026-11-13)
+- Original data included: yes, in `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/`
 
 **Gemma 2.** The small 2B instruction-tuned Gemma 2, in the 4-bit MLX conversion published by the MLX Community, produces figures used for illustration.
 
 - Data source: MLX Community, via Hugging Face (`mlx-community/gemma-2-2b-it-4bit`, revision `2c715097ff9c081a6ac1e5cd239e2ac756b5bd99`, 1.5 GB)
 - URL: https://huggingface.co/mlx-community/gemma-2-2b-it-4bit
 - Access: public, no registration or cost
-- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy).
+- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)
 - Download method: automatic (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/models/gemma-2-2b-it-4bit/`
 
@@ -119,11 +119,11 @@ Qwen is an open-weight LLM family released by Alibaba. We use only the tokenizer
 
 ### Software Requirements
 
-All code is in Python. The paper's results were produced with Python 3.13.5 on macOS 15.7.7 (Apple Silicon). 
+All code is in Python. The paper's results were produced with Python 3.13.5 on macOS 15.7.7 (Apple Silicon).
 
-The core packages are `pandas` (3.1.1), `statsmodels` (0.15.0), `matplotlib` (3.11.2), `openai` (3.50.0), `transformers` (5.22.2) and, on Apple Silicon, `mlx` (0.32.4) and `mlx-vlm` (0.7.12). The Python version is pinned in `.python-version`, and all dependencies and their exact versions are recorded in `pyproject.toml` and `uv.lock`.  On the reference Mac, `uv.lock` reproduces the exact package versions behind the paper's results. The packages can be installed via `uv sync`.
+The core packages are `pandas` (3.1.1), `statsmodels` (0.15.0), `matplotlib` (3.11.2), `openai` (3.50.0), `transformers` (5.22.2) and, on Apple Silicon, `mlx` (0.32.4) and `mlx-vlm` (0.7.12). The Python version is pinned in `.python-version`, and all dependencies and their exact versions are recorded in `pyproject.toml` and `uv.lock`. On the reference Mac, `uv.lock` reproduces the exact package versions behind the paper's results. The packages can be installed via `uv sync`.
 
-The optional `cuda` extra adds the NVIDIA backend for Gemma: `torch` (2.11.0, CUDA 12.8), `accelerate` (1.15.0) and `bitsandbytes` (0.50.2), the versions of the paper's CUDA runs, plus `torchvision`. The packages can be installed via `uv sync --cuda`
+The optional `cuda` extra adds the NVIDIA backend for Gemma: `torch` (2.11.0, CUDA 12.8), `accelerate` (1.15.0) and `bitsandbytes` (0.50.2), the versions of the paper's CUDA runs, plus `torchvision`. The packages can be installed via `uv sync --extra cuda`.
 
 ### Controlled Randomness
 
@@ -154,14 +154,14 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 |---|---|---|
 | `download` | models from Hugging Face, articles from OpenAlex, 10-Ks from EDGAR, prices from Yahoo Finance | `download_models.py`, `run_papers.py --fetch-only`, `build_10k_corpus.py --fetch-only`, `download_returns.py` |
 | `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
-| `labels-local` | Gemma on local machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
+| `labels-local` | Gemma on the local machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
 | `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
 | `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py`, `hardware_audit_table.py` |
 | `slides-figures` | Gemma 2 illustrations for the slides | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |
 
-`labels` runs `labels-local` and `labels-remote`. `exhibits` runs `figures` and `tables`. `all` runs `download prepare labels exhibits`. 
+`labels` runs `labels-local` and `labels-remote`. `exhibits` runs `figures` and `tables`. `all` runs `download prepare labels exhibits`.
 
 The repository is organized as follows:
 
@@ -216,7 +216,7 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
 
 ### Gemma on NVIDIA GPUs
 
-The paper's Gemma results come from the MLX backend on Apple Silicon. `run_protocol_gemma.py` also has a CUDA backend, selected automatically off Apple Silicon. It loads the full-precision weights and quantizes them to 4 bit on load with `bitsandbytes`, a different quantization from the MLX build, so its labels differ (see the appendix of the paper). It needs an NVIDIA GPU, or several with `--device auto`, with about 18 GB memory in total and about 52 GB of disk for the weights. Use `bf16`, not `fp16` since Gemma overflows in float16.
+The paper's Gemma results come from the MLX backend on Apple Silicon. `run_protocol_gemma.py` also has a CUDA backend, selected automatically off Apple Silicon. It loads the full-precision weights and quantizes them to 4 bit on load with `bitsandbytes`, a different quantization from the MLX build, so its labels differ (see the appendix of the paper). It needs an NVIDIA GPU, or several with `--device auto`, with about 18 GB memory in total and about 52 GB of disk for the weights. Use `bf16`, not `fp16`, since Gemma overflows in float16.
 
 ```bash
 uv sync --extra cuda
