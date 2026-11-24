@@ -92,6 +92,7 @@ tables:
 	$(PYTHON) scripts/label_instability.py
 	$(PYTHON) scripts/build_variance_diagnostics_table.py
 	$(PYTHON) scripts/hardware_summary_tables.py
+	$(PYTHON) scripts/hardware_audit_table.py
 	$(PYTHON) scripts/build_two_runs_table.py
 
 slides-figures:

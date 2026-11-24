@@ -161,7 +161,7 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 | `labels-local` | Gemma on this machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
 | `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
-| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py` |
+| `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py`, `hardware_audit_table.py` |
 | `slides-figures` | Gemma 2 illustrations for the slides (Apple Silicon only) | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |
 
@@ -259,7 +259,7 @@ The package reproduces all figures and tables with computed results in the paper
 | Figure 3, right | `scripts/reconstruct_gemma_plot.py` | `figures/Gemma_4_tstat_distribution_reconstruction.pdf` | reads the run named in `REFERENCE_RUN` |
 | Table 2 | — | — | conceptual, no data |
 | Table A1 | `scripts/hardware_summary_tables.py` | `tables/hardware_results.tex` | from each run's `gemma_sentiment_regressions.csv` |
-| Table A2 | — | — | audit of the M1 Pro and M4 runs, typed in the paper |
+| Table A2 | `scripts/hardware_audit_table.py` | `tables/hardware_audit.tex` | audit of the M1 Pro and M4 runs; stops if a check fails |
 | Table A3 | `scripts/hardware_summary_tables.py` | `tables/hardware_variance_diagnostics.tex` | |
 | Table A4 | `scripts/hardware_summary_tables.py` | `tables/hardware_label_instability.tex` | |
 | Figure A1 | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |

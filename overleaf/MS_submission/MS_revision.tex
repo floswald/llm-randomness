@@ -512,18 +512,7 @@ Two findings stand out. First, at $T=0$ every machine returns a point estimate w
 \TABLE
 {Audit of the reference (M1 Pro) vs.\ M4 disagreement.\label{tab:audit}}
 {\small
-\begin{tabular}{@{}L{0.32\textwidth}L{0.58\textwidth}@{}}
-\toprule
-Check & Result \\
-\midrule
-Input filings (NSC.txt, VRSN.txt) & Identical, single shared file --- not duplicated per run \\
-Yahoo returns data & Identical, single shared file --- not duplicated per run \\
-Model weights/revision & Identical (\texttt{6b06e97d84a3}) \\
-Firm count, $T{=}0$ row count & Identical: 100 firms, 20{,}000 rows each \\
-Internal consistency (200 runs/firm at $T{=}0$) & Perfect: each firm's output is 100\% stable across all 200 runs on a given machine \\
-Actual divergence & Exactly 2 firms, NSC and VRSN --- deterministic 100\%-consistent flip in opposite directions on each machine \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_audit.tex}}
 {}
 \end{table}
 
