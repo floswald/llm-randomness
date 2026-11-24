@@ -91,7 +91,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
   - `unsloth/gemma-4-26B-A4B-it`, revision `60941ad6341d0b7af91277ff25c4175f08b56819` (52 GB, optional)
 - URL: https://huggingface.co/unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit and https://huggingface.co/unsloth/gemma-4-26B-A4B-it
 - Access: public, no registration or cost
-- License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)
+- License: Apache 2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license))
 - Download method: automatic (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/`
 
