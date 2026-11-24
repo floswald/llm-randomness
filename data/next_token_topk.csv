@@ -1,0 +1,21 @@
+model,repo,revision,stem,prompt,rank,token,token_id,prob
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,1,much,1683,0.48363620042800903
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,2,important,2845,0.13118985295295715
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,3,often,3695,0.054688069969415665
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,4,questionable,65990,0.03240160644054413
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,5,debatable,189720,0.0290446188300848
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,6,controversial,38357,0.026652831584215164
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,7,dependent,17322,0.02011861465871334
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,8,high,1536,0.019347887486219406
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,9,debated,98177,0.01775461621582508
+gemma2,mlx-community/gemma-2-2b-it-4bit,2c715097ff9c081a6ac1e5cd239e2ac756b5bd99,The reliability of Wikipedia is very,raw continuation,10,subjective,45927,0.0128884706646204
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',1,much,1623,0.6017374992370605
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',2,high,1494,0.20795492827892303
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',3,important,2132,0.1429252028465271
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',4,...,1390,0.01934281922876835
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',5,controversial,31332,0.011021208018064499
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',6,often,3187,0.00711582787334919
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',7,different,1607,0.0021702051162719727
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',8,similar,3361,0.0014011891325935721
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',9,low,2708,0.0009046758059412241
+gemma4,unsloth/gemma-4-26b-a4b-it-UD-MLX-4bit,6b06e97d84a334c3ec934d61d4f5c80fb2b889d6,The reliability of Wikipedia is very,reply to 'Continue this sentence.',10,well,1388,0.000798373541329056

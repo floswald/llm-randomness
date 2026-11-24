@@ -95,7 +95,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
 - Download method: automatic (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/`
 
-**Gemma 2.** The small 2B instruction-tuned Gemma 2, in the 4-bit MLX conversion published by the MLX Community, produces figures used for illustration.
+**Gemma 2.** The small 2B instruction-tuned Gemma 2, in the 4-bit MLX conversion published by the MLX Community, illustrates next-token probabilities next to Gemma 4 and generates sampled sentence continuations.
 
 - Data source: MLX Community, via Hugging Face (`mlx-community/gemma-2-2b-it-4bit`, revision `2c715097ff9c081a6ac1e5cd239e2ac756b5bd99`, 1.5 GB)
 - URL: https://huggingface.co/mlx-community/gemma-2-2b-it-4bit
@@ -154,11 +154,10 @@ The `Makefile` is the single entry point. It runs every step in the correct orde
 |---|---|---|
 | `download` | models from Hugging Face, articles from OpenAlex, 10-Ks from EDGAR, prices from Yahoo Finance | `download_models.py`, `run_papers.py --fetch-only`, `build_10k_corpus.py --fetch-only`, `download_returns.py` |
 | `prepare` | Item 1 and Item 1A excerpts from the 10-Ks; abstracts removed from the OpenAlex workbook | `build_10k_corpus.py --skip-fetch`, `strip_abstracts.py` |
-| `labels-local` | Gemma on the local machine | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py` |
+| `labels-local` | Gemma on the local machine; next-token probabilities of Gemma 2 and Gemma 4; sampled Gemma 2 sentence continuations | `run_protocol_gemma.py`, `crosscheck_gemma.py`, `promote_labels.py`, `next_token_topk.py`, `sentence_variants.py` |
 | `labels-remote` | DeepSeek and OpenAI GPT through their APIs (`labels-deepseek`, `labels-gpt`) | `run_protocol_deepseek.py`, `run_protocol_openai_gpt.py`, `crosscheck_deepseek.py`, `promote_labels.py` |
-| `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py` |
+| `figures` | all figures into `figures/` | `run_papers.py --skip-fetch`, `reconstruct_*.py`, `plot_next_token_topk.py`, `plot_sentence_variants.py` |
 | `tables` | diagnostics into `data/crosscheck/`, all tables as LaTeX into `tables/` | `variance_diagnostics.py`, `label_instability.py`, `build_*_table.py`, `hardware_summary_tables.py`, `hardware_audit_table.py` |
-| `slides-figures` | Gemma 2 illustrations for the slides | `it_topk_figure.py`, `sentence_variants.py` |
 | `test` | the offline test suite | `pytest` |
 
 `labels` runs `labels-local` and `labels-remote`. `exhibits` runs `figures` and `tables`. `all` runs `download prepare labels exhibits`.
@@ -234,7 +233,7 @@ PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True make labels-local
 
 ## List of Tables and Figures
 
-The package reproduces all figures and tables with computed results in the paper. The paper compiles in two variants from the same source: the Management Science version holds Figures 1 to 3 and Tables 1 and 2, while the arXiv version adds an appendix with Tables A1 to A4 and Figures A1 to A3.
+The package reproduces all figures and tables with computed results in the paper. The paper compiles in two variants from the same source: the Management Science version holds Figures 1 to 3 and Tables 1 and 2, while the arXiv version adds an appendix with Tables A1 to A4 and Figures A1 to A4.
 
 | Exhibit | Program | Output file | Notes |
 |---|---|---|---|
@@ -251,6 +250,7 @@ The package reproduces all figures and tables with computed results in the paper
 | Figure A1 | `scripts/run_papers.py --skip-fetch` | `figures/open_vs_closed.pdf` | |
 | Figure A2 | `scripts/run_papers.py --skip-fetch` | `figures/provider_share.pdf` | |
 | Figure A3 | — | — | conceptual, no data |
+| Figure A4 | `scripts/plot_next_token_topk.py` | `figures/next_token_topk_gemma2.pdf`, `figures/next_token_topk_gemma4.pdf` | from `data/next_token_topk.csv`, written by `scripts/next_token_topk.py` |
 
 ## References
 

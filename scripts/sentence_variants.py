@@ -2,29 +2,31 @@
 """Sampled sentence continuations of Gemma-2-2B, run locally via MLX.
 
 Reproduces the book's Figure 7.5 -> 7.6 pipeline: take the top-k next tokens
-after a sentence stem (Figure 7.5/it_topk_figure.py), force each
+after a sentence stem (Figure 7.5/next_token_topk_gemma2.pdf), force each
 continuation to start with one of them, then sample the rest -- so the first
 word of each printed/plotted line lines up with a bar in
-gemma2_it_topk_169.png. E.g. "The reliability of Wikipedia is
+next_token_topk_gemma2.pdf. E.g. "The reliability of Wikipedia is
 very" fanning out into "...much...", "...important...", "...often...",
 matching that figure's top-10 instruction-tuned bars in order.
 
     python scripts/sentence_variants.py
-        -> seeds N continuations from the stem's own top-N next tokens and
-           prints each; also saves a figure to figures/.
+        -> seeds N continuations from the stem's own top-N next tokens, prints each
+           and saves them to data/sentence_variants.csv, from which
+           scripts/plot_sentence_variants.py draws figures/gemma_sentence_variants.pdf
+           offline.
 
     python scripts/sentence_variants.py "The reliability of Wikipedia is very" \\
-        --n 10 --temperature 1.3 --frequency-penalty 2.0 --max-tokens 50
+        --n 10 --temperature 0.8 --frequency-penalty 2.0 --max-tokens 50
         -> same, with explicit stem/sample count/temperature/penalty/length
            (these are the defaults -- see the gemma_variants module docstring
-           for why temperature is 1.3, not the notebook's 0.5).
+           for why temperature is 0.8).
 
     python scripts/sentence_variants.py "..." --free-sample
         -> old behaviour: every continuation sampled from scratch (first word
            not forced to a specific top-k token, so repeats are possible).
 
-    python scripts/sentence_variants.py "..." --no-plot
-        -> prints only, draws nothing.
+    python scripts/sentence_variants.py "..." --no-save
+        -> prints only, saves nothing.
 
 Apple Silicon only -- MLX is Mac-only. Requires mlx, mlx-lm, huggingface_hub.
 Downloads the pinned mlx-community/gemma-2-2b-it-4bit weights on first run
@@ -34,10 +36,14 @@ import argparse
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from llm_randomness.providers import gemma_variants as gv
+from llm_randomness.providers import gemma_variants as gv  # noqa: E402
+
+OUT_PATH = ROOT / "data" / "sentence_variants.csv"
 
 
 def parse_args():
@@ -60,9 +66,9 @@ def parse_args():
     p.add_argument("--free-sample", action="store_true",
                    help="sample every continuation from scratch instead of forcing its first "
                         "token to one of the stem's own top-k next tokens (default: forced, "
-                        "to match gemma2_it_topk_169.png's bars one-for-one)")
-    p.add_argument("--no-plot", action="store_true", help="print only, save no figure")
-    p.add_argument("--out", default=str(gv.DEFAULT_FIG_PATH), help="figure output path")
+                        "to match next_token_topk_gemma2.pdf's bars one-for-one)")
+    p.add_argument("--no-save", action="store_true", help="print only, save nothing")
+    p.add_argument("--out", default=str(OUT_PATH), help="CSV output path")
     return p.parse_args()
 
 
@@ -86,9 +92,14 @@ def main():
 
     print(gv.format_variants(text, continuations, args.temperature))
 
-    if not args.no_plot:
-        out_path = gv.plot_variants(text, continuations, args.temperature, args.out)
-        print(f"Saved figure to {out_path}")
+    if not args.no_save:
+        pd.DataFrame({
+            "model": args.model, "revision": revision or "", "stem": text,
+            "temperature": args.temperature, "frequency_penalty": args.frequency_penalty,
+            "seed": "" if args.free_sample else args.seed,
+            "rank": range(1, len(continuations) + 1), "continuation": continuations,
+        }).to_csv(args.out, index=False)
+        print(f"Saved {args.out}")
 
 
 if __name__ == "__main__":

@@ -232,7 +232,7 @@ We focus on the first category because it has the most direct implications for r
 
 A language model produces text one token at a time. A token can be a word, part of a word, a number, or another unit used by the model. At each step, the model assigns a \rev{so-called logit score} to every candidate token. These \rev{logits} are transformed into probabilities or used directly to select the next token. \rev{Given a certain \emph{context} (a set of preceding tokens), the model produces a probability distribution over potential next tokens -- in practice, a vector of length $|V|$, which stands for the size of the model's vocabulary $V$, i.e. all tokens known to the model.}
 
-Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to token "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined. LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{probability}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
+Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to token "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined.\footnote{\rev{\ifarxiv Figure \ref{fig:next_token} in the Appendix\else The appendix of the arXiv version of this paper (\url{https://arxiv.org/abs/2607.24372})\fi{} shows the actual probabilities that two open-weight models, Gemma 2 and Gemma 4, assign to the next token after the stem ``\textit{The reliability of Wikipedia is very}''.}} LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{probability}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
 
 This sequential structure matters. A small difference at one step can alter every later step because later \rev{logits} are conditional on the text already produced. Minor numerical variation can therefore lead to substantively different final answers.
 
@@ -620,6 +620,22 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 {\includegraphics[width=\textwidth]{figures/llm_temperature_timeline.pdf}}
 {LLM temperature timeline (mid-2024 to mid-2026).\label{fig:temperature}}
 {We chronologically represent the release of models from Anthropic, DeepSeek, Google and OpenAI. Each model is associated with a policy regarding temperature: whether it can be user-specified (green), or whether it is simply ignored (orange), or prohibited (red). When temperature can be set, the range columns provide the range of possible values. The information was gathered from the providers' websites directly (for 75\% of points), and, when not available, from API calls, or from Wikipedia.}
+\end{figure}
+
+\section{Next-token probabilities}\label{sec:next_token}
+
+\begin{figure}[!h]
+\FIGURE
+{\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/next_token_topk_gemma2.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/next_token_topk_gemma4.pdf}
+\end{minipage}}
+{Next-token probabilities of Gemma 2 and Gemma 4.\label{fig:next_token}}
+{The figure displays the ten most likely next tokens after the stem ``The reliability of Wikipedia is very'' and their probabilities at temperature one, for the instruction-tuned Gemma 2 2B (left) and Gemma 4 26B-A4B (right), both run locally. Gemma 2 continues the stem as raw text. Gemma 4, a chat model, receives the request ``Continue this sentence.'' and the stem as the start of its reply. Sampling draws the next token from this distribution, while greedy decoding selects ``much'' for both models.}
 \end{figure}
 \fi
 

@@ -26,7 +26,7 @@ GEMMA_RUN ?= $(shell hostname -s)-gemma-$(shell date +%Y-%m-%d)
 
 .PHONY: all download download-models download-openalex download-sec download-yahoo \
         prepare labels labels-local labels-remote labels-deepseek labels-gpt \
-        exhibits figures tables slides-figures test
+        exhibits figures tables test
 
 all: download prepare labels exhibits
 
@@ -65,6 +65,8 @@ labels-local:
 	    --output-dir data/protocol_results/gemma_hardware/$(GEMMA_RUN)
 	$(PYTHON) scripts/crosscheck_gemma.py
 	$(PYTHON) scripts/promote_labels.py gemma $(GEMMA_RUN)
+	$(PYTHON) scripts/next_token_topk.py
+	$(PYTHON) scripts/sentence_variants.py
 
 labels-remote: labels-deepseek labels-gpt
 
@@ -86,6 +88,8 @@ figures:
 	$(PYTHON) scripts/reconstruct_gpt_plot.py
 	$(PYTHON) scripts/reconstruct_original_deepseek_plot.py
 	$(PYTHON) scripts/reconstruct_gemma_plot.py
+	$(PYTHON) scripts/plot_next_token_topk.py
+	$(PYTHON) scripts/plot_sentence_variants.py
 
 tables:
 	$(PYTHON) scripts/variance_diagnostics.py
@@ -94,10 +98,6 @@ tables:
 	$(PYTHON) scripts/hardware_summary_tables.py
 	$(PYTHON) scripts/hardware_audit_table.py
 	$(PYTHON) scripts/build_two_runs_table.py
-
-slides-figures:
-	$(PYTHON) scripts/it_topk_figure.py
-	$(PYTHON) scripts/sentence_variants.py
 
 test:
 	$(PYTHON) -m pytest
