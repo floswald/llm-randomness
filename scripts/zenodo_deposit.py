@@ -60,6 +60,10 @@ HOSTS = {False: "https://zenodo.org", True: "https://sandbox.zenodo.org"}
 ZIP_EPOCH = (1980, 1, 1, 0, 0, 0)
 ALWAYS_EXCLUDE = [".DS_Store", "__MACOSX", "__pycache__", "*.pyc", ".pytest_cache", ".git"]
 PLACEHOLDER = re.compile(r"\{\{deposit:([\w.-]+):doi\}\}")
+# Zenodo's default size limit per record, in decimal bytes (measured on the sandbox: the
+# upload is cut off once a record passes 50e9 bytes). The API does not report it, so a
+# deposit granted more space sets "quota_bytes" in zenodo/deposits.json.
+DEFAULT_QUOTA = 50 * 10**9
 
 
 def log(msg: str = "") -> None:
@@ -409,6 +413,21 @@ def pick(cfg: dict, names: list[str]) -> list[dict]:
     return [cfg["deposits"][n] for n in names]
 
 
+def check_quota(dep: dict, local: list[dict], ignore: bool) -> None:
+    """Stop before uploading if the deposit's files would exceed its size limit."""
+    quota = dep.get("quota_bytes", DEFAULT_QUOTA)
+    total = sum(f["path"].stat().st_size for f in local if f["exists"])
+    if total <= quota:
+        return
+    msg = (f"{dep['name']}: files total {total / 1e9:.2f} GB, above the record limit of "
+           f"{quota / 1e9:.2f} GB. Ask Zenodo support for more space, then set "
+           f'"quota_bytes" for this deposit in the config.')
+    if ignore:
+        log(f"  warning: {msg}")
+    else:
+        sys.exit(msg + " (--ignore-quota uploads anyway)")
+
+
 def plan(local: list[dict], remote: dict[str, dict]) -> tuple[list, list, list, list]:
     upload, same, missing = [], [], []
     for f in local:
@@ -484,6 +503,7 @@ def cmd_push(cfg, args, root):
         local = resolve_files(dep, cfg, root, build=True)
         if any(not f["exists"] for f in local) and not args.allow_missing:
             sys.exit(f"{dep['name']}: local files are missing; build them or pass --allow-missing")
+        check_quota(dep, local, args.ignore_quota)
         d = api.create(load_metadata(dep, cfg, root, api, key))
         dep[key] = d["id"]
         save_ids(args.config, dep["name"], key, d["id"])
@@ -494,6 +514,7 @@ def cmd_push(cfg, args, root):
         log(f"{dep['name']}:")
         local = resolve_files(dep, cfg, root, build=True)
         md = load_metadata(dep, cfg, root, api, key)
+        check_quota(dep, local, args.ignore_quota)
 
         if not dep.get(key):  # only reached in a dry run
             upload, same, missing, extra = plan(local, {})
@@ -601,6 +622,8 @@ def main(argv=None):
     s.add_argument("--dry-run", action="store_true")
     s.add_argument("--prune", action="store_true", help="delete remote files not in the config")
     s.add_argument("--allow-missing", action="store_true", help="push even if local files are missing")
+    s.add_argument("--ignore-quota", action="store_true",
+                   help="upload even if the files exceed the record's size limit")
     s = sub.add_parser("pull-metadata"); s.add_argument("name")
     s.add_argument("--force", action="store_true")
     s = sub.add_parser("publish"); s.add_argument("name")

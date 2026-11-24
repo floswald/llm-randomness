@@ -99,3 +99,13 @@ def test_md5_cache_stays_out_of_source_dirs(tmp_path, monkeypatch):
     monkeypatch.setattr(zd, "MD5_CACHE_DIR", tmp_path / "build" / ".md5")
     assert zd.md5(f) == zd.md5(f) == "900150983cd24fb0d6963f7d28e17f72"
     assert [p.name for p in f.parent.iterdir()] == ["x.bin"]
+
+
+def test_quota_check(tmp_path):
+    f = tmp_path / "big"
+    f.write_bytes(b"0" * 100)
+    local = [{"name": "big", "path": f, "exists": True}]
+    zd.check_quota({"name": "d", "quota_bytes": 100}, local, ignore=False)  # at the limit: fine
+    with pytest.raises(SystemExit):
+        zd.check_quota({"name": "d", "quota_bytes": 99}, local, ignore=False)
+    zd.check_quota({"name": "d", "quota_bytes": 99}, local, ignore=True)  # only warns
