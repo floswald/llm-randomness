@@ -112,7 +112,7 @@ Qwen is an open-weight LLM family released by Alibaba. We use only the tokenizer
 - URL: https://huggingface.co/mlx-community/Qwen3-0.6B-4bit
 - Access: public, no registration or cost
 - License: Apache 2.0
-- Download method: automatic
+- Download method: automatic (last retrieved on 2026-11-13)
 - Original data included: yes, in `data/models/Qwen3-0.6B-4bit/`
 
 ## Computational Requirements
