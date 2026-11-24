@@ -13,11 +13,11 @@ All data used in this project are publicly available. The repository ships all d
 - We certify that the authors of the manuscript have legitimate access to and permission to use the data used in this manuscript.
 - We certify that the authors of the manuscript have documented permission to redistribute/publish the data contained within this replication package.
 
-### Data license
+### Data License
 
 Our own data, figures and tables are distributed under a Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) license, the license of the S&P 500 constituents from Wikipedia. Third-party data and model weights keep their original licenses, listed for each source below and in `LICENSE.txt`: the journal list (proprietary, redistributed with permission), OpenAlex metadata (CC0), the SEC filings (public records), the Yahoo Finance prices (Yahoo terms of service), Gemma 4 and Qwen 3 (Apache 2.0) and Gemma 2 (Gemma Terms of Use).
 
-### Details for each data source
+### Details for Each Data Source
 
 #### Academic Journal Guide
 
@@ -171,7 +171,7 @@ The repository is organized as follows:
 - `tables/`: LaTeX tables.
 - `tests/`: `pytest` suite. Network, paid-API and MLX tests are deselected by default (see `tests/conftest.py`).
 
-## Code license
+### Code License
 
 The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE.txt` for details.
 
