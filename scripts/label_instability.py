@@ -18,7 +18,6 @@ Usage:
 """
 import argparse
 import sys
-from itertools import combinations
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -27,9 +26,6 @@ import numpy as np
 import pandas as pd
 
 from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR, load_results
-
-N_PAIR_SAMPLES = 2000
-RNG_SEED = 0
 
 
 def parse_args():
@@ -45,27 +41,25 @@ def load_raw(protocol_dir: Path) -> pd.DataFrame:
     return df
 
 
-def mean_pairwise_agreement(sub: pd.DataFrame, n_runs: int, rng: np.random.Generator) -> float:
-    """Sample run pairs; for each pair, the fraction of firms with the identical
-    label. This is what a replicator actually experiences on rerun."""
-    wide = sub.pivot(index="firm", columns="run", values="output")
-    runs = wide.columns.to_numpy()
-    if len(runs) < 2:
+def mean_pairwise_agreement(sub: pd.DataFrame) -> float:
+    """Average, over all run pairs, of the fraction of firms with the identical
+    label. This is what a replicator actually experiences on rerun.
+
+    Computed exactly rather than by sampling pairs: a firm whose label l appears
+    in c_l of the n_runs runs agrees in sum_l c_l * (c_l - 1) / 2 of the
+    n_runs * (n_runs - 1) / 2 pairs. A firm missing from a run agrees in no pair
+    involving that run, just as a missing label never matches in a pairwise
+    comparison."""
+    n_runs = sub["run"].nunique()
+    if n_runs < 2:
         return float("nan")
-    n_pairs = min(N_PAIR_SAMPLES, len(runs) * (len(runs) - 1) // 2)
-    agreements = []
-    seen = set()
-    while len(agreements) < n_pairs:
-        a, b = rng.choice(runs, size=2, replace=False)
-        key = (min(a, b), max(a, b))
-        if key in seen:
-            continue
-        seen.add(key)
-        agreements.append((wide[a] == wide[b]).mean())
-    return float(np.mean(agreements))
+    n_firms = sub["firm"].nunique()
+    counts = sub.groupby(["firm", "output"]).size()
+    agreeing_pairs = (counts * (counts - 1) / 2).sum()
+    return float(agreeing_pairs / (n_firms * n_runs * (n_runs - 1) / 2))
 
 
-def analyze(name: str, sub: pd.DataFrame, n_runs: int, rng: np.random.Generator) -> dict:
+def analyze(name: str, sub: pd.DataFrame, n_runs: int) -> dict:
     n_firms = sub["firm"].nunique()
     per_firm = sub.groupby("firm")["output"]
     n_distinct = per_firm.nunique()
@@ -80,7 +74,7 @@ def analyze(name: str, sub: pd.DataFrame, n_runs: int, rng: np.random.Generator)
         disagree_counts.append(k)
     typical_k = float(np.mean(disagree_counts))
 
-    agreement = mean_pairwise_agreement(sub, n_runs, rng)
+    agreement = mean_pairwise_agreement(sub)
 
     return {
         "condition": name,
@@ -96,7 +90,6 @@ def analyze(name: str, sub: pd.DataFrame, n_runs: int, rng: np.random.Generator)
 
 def main():
     args = parse_args()
-    rng = np.random.default_rng(RNG_SEED)
     rows = []
 
     # --- deepseek: two conditions, "default" and "0.0" ---
@@ -105,7 +98,7 @@ def main():
     for cond in ["default", "0.0"]:
         sub = df[df["temperature"] == cond]
         n_runs = sub["run"].nunique()
-        rows.append(analyze(f"deepseek-v4-pro (temperature={cond})", sub, n_runs, rng))
+        rows.append(analyze(f"deepseek-v4-pro (temperature={cond})", sub, n_runs))
 
     # --- unit test: paper says exactly 2 firms disagree at deepseek temp=0.0 ---
     ds_zero_row = rows[-1]
@@ -122,7 +115,7 @@ def main():
     # --- gpt: single condition, no temperature axis ---
     df = load_raw(PROTOCOL_GPT_DIR)
     n_runs = df["run"].nunique()
-    rows.append(analyze("gpt-5.6-luna", df, n_runs, rng))
+    rows.append(analyze("gpt-5.6-luna", df, n_runs))
 
     # --- gemma: filter to the two real conditions, dedupe (firm, temperature, run) --
     # raw folder has leftover 0.5/1.0 rows, non-sentiment questions (risk_topic/summary,
@@ -136,7 +129,7 @@ def main():
     for cond in [0.0, 1.5]:
         sub = df[df["temperature"] == cond]
         n_runs = sub["run"].nunique()
-        rows.append(analyze(f"gemma-4-26b (temperature={cond})", sub, n_runs, rng))
+        rows.append(analyze(f"gemma-4-26b (temperature={cond})", sub, n_runs))
 
     result = pd.DataFrame(rows)
     pd.set_option("display.width", 160)

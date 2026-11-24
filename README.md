@@ -136,7 +136,7 @@ Randomness is the subject of the paper, so the package separates randomness we c
 - **Gemma, MLX backend.** `mx.random.seed(0)` is set once before the first generation, in `src/llm_randomness/providers/gemma.py:190`. Outputs at temperature 0 are deterministic on a given machine. With the seed fixed, outputs at temperature 1.5 also repeat on the same machine and software. Different hardware gives different outputs even with the same seed.
 - **Gemma, CUDA backend.** `torch.manual_seed(seed)` with `seed = 0` by default, in `src/llm_randomness/providers/gemma_cuda.py:429`.
 - **Gemma 2, slide figures.** The seed is set for each continuation in `src/llm_randomness/providers/gemma_variants.py` (`DEFAULT_SEED = 1`).
-- **Label instability.** `RNG_SEED = 0` in `scripts/label_instability.py:32`.
+- **Label instability.** `scripts/label_instability.py` needs no seed: run-pair agreement is computed over all pairs of runs, not a random sample.
 
 ### Memory, Runtime, Storage Requirements
 

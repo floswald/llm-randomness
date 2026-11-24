@@ -38,7 +38,6 @@ ROOT = Path(__file__).resolve().parent.parent
 HARDWARE_DIR = ROOT / "data" / "protocol_results" / "gemma_hardware"
 OUT_DIR = ROOT / "data" / "crosscheck"
 TABLES_DIR = ROOT / "tables"
-RNG_SEED = 0
 TEMPERATURES = [0.0, 1.5]
 
 # run-id -> short display label used in the tables
@@ -103,7 +102,7 @@ def variance_row(run_id: str, run_dir: Path) -> dict:
     return row
 
 
-def label_rows(run_id: str, run_dir: Path, rng: np.random.Generator) -> list:
+def label_rows(run_id: str, run_dir: Path) -> list:
     df = load_combined(run_dir)
     rows = []
     for t in TEMPERATURES:
@@ -111,7 +110,7 @@ def label_rows(run_id: str, run_dir: Path, rng: np.random.Generator) -> list:
         if sub.empty:
             continue
         n_runs = sub["run"].nunique()
-        result = analyze(f"{run_id} (T={t})", sub, n_runs, rng)
+        result = analyze(f"{run_id} (T={t})", sub, n_runs)
         result["run_id"] = run_id
         result["label"] = MACHINES.get(run_id, run_id)
         result["temperature"] = t
@@ -227,7 +226,6 @@ def build_label_tex(rows: list) -> str:
 
 
 def main():
-    rng = np.random.default_rng(RNG_SEED)
     variance_rows, label_rows_all, headline_rows = [], [], []
 
     for run_id in MACHINES:
@@ -237,7 +235,7 @@ def main():
             continue
         variance_rows.append(variance_row(run_id, run_dir))
         headline_rows.append(headline_row(run_id, run_dir))
-        label_rows_all.extend(label_rows(run_id, run_dir, rng))
+        label_rows_all.extend(label_rows(run_id, run_dir))
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(variance_rows).to_csv(OUT_DIR / "hardware_variance_diagnostics.csv", index=False)
