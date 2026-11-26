@@ -6,7 +6,22 @@ The paper shows that LLM outputs can vary across repeated, identical requests an
 
 ## Data Availability Statement
 
-All data used in this project are publicly available. The repository ships all data in `data/`, including the model weights. We provide details below for each data set.
+All data used in this project are publicly available. The repository ships all data in `data/` except the model weights, which `make download` fetches from Hugging Face; a Zenodo deposit of the weights (below) is the fallback if an upstream repository is renamed, gated or removed. We provide details below for each data set.
+
+### Zenodo Deposits
+
+This replication package is archived on Zenodo across three linked deposits:
+
+| Deposit | DOI | Contents |
+|---|---|---|
+| Replication package | [10.5281/zenodo.24198290](https://doi.org/10.5281/zenodo.24198290) | This README, `CITATION.cff`, and the code and data zips (everything in this repository except the model weights) |
+| Supplementary data: MLX models | [10.5281/zenodo.24555340](https://doi.org/10.5281/zenodo.24555340) | Gemma 4 MLX, Gemma 2 and Qwen 3 weights, for the default Apple Silicon/MLX backend |
+| Supplementary data: CUDA model weights | [10.5281/zenodo.24556928](https://doi.org/10.5281/zenodo.24556928) | The full-precision Gemma 4 snapshot, for the optional Linux/NVIDIA CUDA backend |
+
+The model weight deposits are optional: `make download` gets the same weights straight
+from Hugging Face, and the code works without ever touching Zenodo. The two weight
+deposits exist so the exact bytes used in the paper stay citable and retrievable even if
+the Hugging Face repositories disappear.
 
 ### Statement about Rights
 
@@ -93,7 +108,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
 - Access: public, no registration or cost
 - License: Apache 2.0 ([Gemma 4 license](https://ai.google.dev/gemma/docs/gemma_4_license))
 - Download method: automatic (last retrieved on 2026-11-13)
-- Original data included: yes, in `data/models/gemma-4-26b-a4b-it-UD-MLX-4bit/` and `data/models/gemma-4-26B-A4B-it/`
+- Original data included: not in this repository; archived in the [Zenodo MLX models](https://doi.org/10.5281/zenodo.24555340) and [Zenodo CUDA weights](https://doi.org/10.5281/zenodo.24556928) deposits (see Zenodo Deposits above)
 
 **Gemma 2.** The small 2B instruction-tuned Gemma 2, in the 4-bit MLX conversion published by the MLX Community, illustrates next-token probabilities next to Gemma 4 and generates sampled sentence continuations.
 
@@ -102,7 +117,7 @@ Gemma is an open-weight LLM family released by Google. We use two generations, b
 - Access: public, no registration or cost
 - License: [Gemma Terms of Use](https://ai.google.dev/gemma/terms) and [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy)
 - Download method: automatic (last retrieved on 2026-11-13)
-- Original data included: yes, in `data/models/gemma-2-2b-it-4bit/`
+- Original data included: not in this repository; archived in the [Zenodo MLX models](https://doi.org/10.5281/zenodo.24555340) deposit (see Zenodo Deposits above)
 
 #### Qwen LLM Weights
 
@@ -113,7 +128,7 @@ Qwen is an open-weight LLM family released by Alibaba. We use only the tokenizer
 - Access: public, no registration or cost
 - License: Apache 2.0
 - Download method: automatic (last retrieved on 2026-11-13)
-- Original data included: yes, in `data/models/Qwen3-0.6B-4bit/`
+- Original data included: not in this repository; archived in the [Zenodo MLX models](https://doi.org/10.5281/zenodo.24555340) deposit (see Zenodo Deposits above)
 
 ## Computational Requirements
 
