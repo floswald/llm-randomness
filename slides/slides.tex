@@ -178,8 +178,8 @@
 Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (HEC Paris), C. Scheuch (Humboldt) and L. Vilhuber (Cornell) \vspace{5mm}
 
 \large
-\textbf{\color{sciblue}Bocconi AISS Bytes} \\
-\color{sciblue}26 October 2026
+\textbf{\color{sciblue}This Institution} \\
+\color{sciblue}\today
 \end{center}
 
 
@@ -782,6 +782,20 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %---------------------------------------------------------------------
+\begin{frame}{Local Gemma: \emph{Deterministic} means  \emph{machine-specific}}
+  Same weights and prompt but across eight machines:
+  \begin{table}
+  \centering\footnotesize
+  \adjustbox{max width=\linewidth}{\input{../tables/hardware_results.tex}}
+  \end{table}
+  \vspace{2mm}
+  \begin{block}{Lesson}
+    $T=0$ point estimates machine-consistent, not across machines/backends. Exactly 2 firms, NSC and VRSN, flip label depending on the
+    machine. 
+  \end{block}
+\end{frame}
+
+%---------------------------------------------------------------------
 \begin{frame}{Reading the second result}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
@@ -810,16 +824,33 @@ Joint work with G. Coqueret (EMLYON), J. Llull (IAE-CSIC + BSE), C. Pérignon (H
 \end{frame}
 
 %---------------------------------------------------------------------
-\begin{frame}{``But my accuracy is 99\%, why should I care?''}
-  \textbf{Accuracy is not the point.} Your regression sees labels, not
-  accuracy. Two actual draws ($T=1.5$), two flips among 100 firms:
+\begin{frame}{``But 99\% of runs agree, why should I care?''}
+
+  Running Gemma on reference machine. Firm \texttt{VRSN} changes labels in 103/200 runs.
   \begin{table}
   \centering\footnotesize
-  \input{../tables/two_runs.tex}
+  \input{../tables/gemma_reference_flip.tex}
+  \end{table}
+\begin{itemize}
+  \item There are 25 firms like that.
+  \item Each run implies a different point estimate.
+\end{itemize}
+
+\end{frame}
+
+%---------------------------------------------------------------------
+\begin{frame}{Same Pattern across Hardware}
+  Gemma, run locally on eight machines: agreement \% looks reassuring, but
+  $K$ (distinct label-flip events over 200 runs) says otherwise.
+  \begin{table}
+  \centering\footnotesize
+  \adjustbox{max width=\linewidth}{\input{../tables/hardware_label_instability.tex}}
   \end{table}
   \vspace{2mm}
   \begin{block}{Lesson}
-    Same 98/100 agreement either run, but result depends on \emph{identity} of firms.
+    97.6--98.3\% pairwise agreement at $T{=}1.5$ on every machine, yet 25--58
+    distinct flip events -- and \emph{which} firm flips is run- and
+    machine-dependent. High agreement \% is not the same as no churn.
   \end{block}
 \end{frame}
 
