@@ -52,3 +52,6 @@ data/sec_filings/*
 data/models/
 data/.DS_Store
 .DS_Store
+
+# Zenodo deposit builds (scripts/zenodo_deposit.py)
+zenodo/build/

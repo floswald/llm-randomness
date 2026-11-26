@@ -1,0 +1,137 @@
+{
+  "build_dir": "zenodo/build",
+  "deposits": {
+    "replication-package": {
+      "id": 24198290,
+      "sandbox_id": 648261,
+      "metadata": "zenodo/metadata/replication-package.json",
+      "files": [
+        {
+          "name": "README.md",
+          "source": "README.md"
+        },
+        {
+          "name": "CITATION.cff",
+          "source": "CITATION.cff"
+        },
+        {
+          "name": "llm-randomness-code.zip",
+          "zip": {
+            "prefix": "llm-randomness/",
+            "include": [
+              "README.md",
+              "LICENSE.txt",
+              "CITATION.cff",
+              "HARDWARE-GEMMA-REPORTING.md",
+              "Makefile",
+              "pyproject.toml",
+              "uv.lock",
+              ".python-version",
+              "src",
+              "scripts",
+              "tests",
+              "figures",
+              "tables"
+            ],
+            "exclude": [
+              "*.egg-info"
+            ]
+          }
+        },
+        {
+          "name": "llm-randomness-data.zip",
+          "zip": {
+            "prefix": "llm-randomness/",
+            "include": [
+              "data"
+            ],
+            "exclude": [
+              "data/models",
+              "data/.download-*"
+            ]
+          }
+        }
+      ]
+    },
+    "gemma4-mlx-models": {
+      "id": null,
+      "sandbox_id": 648263,
+      "metadata": "zenodo/metadata/gemma4-mlx-models.json",
+      "files": [
+        {
+          "name": "README.md",
+          "source": "zenodo/README-gemma4-mlx-models.md"
+        },
+        {
+          "name": "gemma-4-26b-a4b-it-UD-MLX-4bit.zip",
+          "zip": {
+            "root": "data/models",
+            "include": [
+              "gemma-4-26b-a4b-it-UD-MLX-4bit"
+            ],
+            "exclude": [
+              ".cache"
+            ],
+            "compress": false
+          }
+        },
+        {
+          "name": "gemma-2-2b-it-4bit.zip",
+          "zip": {
+            "root": "data/models",
+            "include": [
+              "gemma-2-2b-it-4bit"
+            ],
+            "exclude": [
+              ".cache"
+            ],
+            "compress": false
+          }
+        },
+        {
+          "name": "Qwen3-0.6B-4bit.zip",
+          "zip": {
+            "root": "data/models",
+            "include": [
+              "Qwen3-0.6B-4bit"
+            ],
+            "exclude": [
+              ".cache"
+            ],
+            "compress": false
+          }
+        }
+      ]
+    },
+    "gemma4-cuda-weights": {
+      "id": null,
+      "sandbox_id": 648267,
+      "metadata": "zenodo/metadata/gemma4-cuda-weights.json",
+      "files": [
+        {
+          "name": "README.md",
+          "source": "zenodo/README-gemma4-cuda-weights.md"
+        },
+        {
+          "dir": "data/models/gemma-4-26B-A4B-it",
+          "exclude": [
+            ".cache",
+            "dry_run_logs"
+          ],
+          "rename": {
+            "README.md": "MODEL_CARD.md"
+          }
+        },
+        {
+          "name": "dry_run_logs.zip",
+          "zip": {
+            "root": "data/models/gemma-4-26B-A4B-it",
+            "include": [
+              "dry_run_logs"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

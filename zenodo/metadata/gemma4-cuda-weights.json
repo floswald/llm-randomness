@@ -1,0 +1,49 @@
+{
+  "title": "Supplementary data for: Randomness in large language models: what researchers need to know (and report) (CUDA model weights)",
+  "upload_type": "dataset",
+  "description": "<p>Archival copy of the open-weight model <code>unsloth/gemma-4-26B-A4B-it</code> at Hugging Face revision <code>60941ad6341d0b7af91277ff25c4175f08b56819</code>, the full-precision checkpoint loaded (and quantized to 4 bit on load with bitsandbytes) by the Linux/NVIDIA CUDA backend of the replication package for the paper \"Randomness in large language models: what researchers need to know (and report)\" by Guillaume Coqueret, Joan Llull, Florian Oswald, Christophe P&eacute;rignon, Christoph Scheuch and Lars Vilhuber.</p><p>The replication package downloads these weights from Hugging Face at the pinned revision (<code>python scripts/download_models.py --with-cuda</code>). This deposit is a fallback in case the upstream repository is renamed, gated or removed. To use it, place all files of this deposit except README.md in <code>data/models/gemma-4-26B-A4B-it/</code> of the replication package, rename MODEL_CARD.md (the Hugging Face model card) to README.md and unzip dry_run_logs.zip there (Unsloth's quantization logs, part of the upstream snapshot but not used by the package). The REVISION file records the Hugging Face commit.</p><p>The weights are by Google DeepMind (Gemma 4), redistributed by Unsloth AI, and are licensed under the Apache License 2.0 (see the LICENSE file). They are deposited unchanged by the authors of the paper.</p>",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Gemma Team, Google DeepMind",
+      "affiliation": "Google DeepMind"
+    },
+    {
+      "name": "Unsloth AI",
+      "affiliation": null
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Vilhuber, Lars",
+      "affiliation": "Cornell University",
+      "orcid": "0000-0001-5733-8932",
+      "type": "DataCurator"
+    }
+  ],
+  "keywords": [
+    "large language models",
+    "Gemma 4",
+    "model weights",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it/tree/60941ad6341d0b7af91277ff25c4175f08b56819",
+      "relation": "isDerivedFrom",
+      "scheme": "url"
+    },
+    {
+      "identifier": "{{deposit:replication-package:doi}}",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.48550/arXiv.2607.24372",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    }
+  ]
+}

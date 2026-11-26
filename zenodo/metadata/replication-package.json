@@ -1,0 +1,60 @@
+{
+  "title": "Replication package for \"Randomness in large language models: what researchers need to know (and report)\"",
+  "description": "<div>\n<div>This repository contains code and data for the paper \"Randomness in large language models: what researchers need to know (and report)\" by Guillaume Coqueret, Joan Llull, Florian Oswald, Christophe P&eacute;rignon, Christoph Scheuch and Lars Vilhuber.</div>\n<br>\n<div>The paper shows that LLM outputs can vary across repeated, identical requests and proposes what researchers should report about it. The package reproduces its two empirical parts. Part 1 counts how often economics and business journals mention LLMs, using OpenAlex records of the 145 journals rated 4* or 4 in the Academic Journal Guide. Part 2 asks DeepSeek, OpenAI GPT and a locally run Gemma 4 to classify the sentiment of 10-K excerpts of 100 S&amp;P 500 firms, repeats each request 200 times, and regresses 2025 stock returns on the labels of each run to show how much the t-statistic moves. Gemma runs on eight machines show how hardware alone changes the labels. The package ships all inputs and model outputs, so `make` rebuilds every exhibit offline in under a minute. The same `Makefile` can also rerun the models, with the API runs billed to your own account, and re-download all inputs.</div>\n</div>",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Coqueret, Guillaume",
+      "affiliation": null
+    },
+    {
+      "name": "Llull, Joan",
+      "affiliation": null
+    },
+    {
+      "name": "Oswald, Florian",
+      "affiliation": null,
+      "orcid": "0000-0001-7737-2038"
+    },
+    {
+      "name": "Pérignon, Christophe",
+      "affiliation": null
+    },
+    {
+      "name": "Scheuch, Christoph",
+      "affiliation": null
+    },
+    {
+      "name": "Vilhuber, Lars",
+      "affiliation": null,
+      "orcid": "0000-0001-5733-8932"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.48550/arXiv.2607.24372",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/floswald/llm-randomness",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "{{deposit:gemma4-cuda-weights:doi}}",
+      "relation": "isSupplementedBy",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "{{deposit:gemma4-mlx-models:doi}}",
+      "relation": "isSupplementedBy",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    }
+  ],
+  "license": "other-at",
+  "imprint_publisher": "Zenodo",
+  "upload_type": "dataset"
+}

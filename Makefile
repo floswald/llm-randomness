@@ -65,8 +65,12 @@ labels-local:
 	    --output-dir data/protocol_results/gemma_hardware/$(GEMMA_RUN)
 	$(PYTHON) scripts/crosscheck_gemma.py
 	$(PYTHON) scripts/promote_labels.py gemma $(GEMMA_RUN)
-	$(PYTHON) scripts/next_token_topk.py
-	$(PYTHON) scripts/sentence_variants.py
+	@if [ "$$(uname -s)" = "Darwin" ] && [ "$$(uname -m)" = "arm64" ]; then \
+		$(PYTHON) scripts/next_token_topk.py; \
+		$(PYTHON) scripts/sentence_variants.py; \
+	else \
+		echo "Skipping next_token_topk.py and sentence_variants.py (Apple Silicon/MLX only)"; \
+	fi
 
 labels-remote: labels-deepseek labels-gpt
 
