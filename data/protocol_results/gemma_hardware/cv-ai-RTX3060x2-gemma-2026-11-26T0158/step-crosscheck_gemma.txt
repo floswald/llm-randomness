@@ -1,0 +1,20 @@
+results: 100 firm(s)
+protocol: 100 firm(s)
+  using Yahoo Finance returns from /home/vilhuber/Workspace/Github/llm-randomness/data/yahoo_returns_annual.csv (no download); no data for ['EA']
+results: 141 regressions -> /home/vilhuber/Workspace/Github/llm-randomness/data/crosscheck/results_gemma_sentiment_regressions.csv
+protocol: 400 regressions -> /home/vilhuber/Workspace/Github/llm-randomness/data/crosscheck/protocol_gemma_sentiment_regressions.csv
+
+=== summary (t-stat of tone coefficient, per temperature) ===
+
+-- results --
+ temperature  n_regressions    t_mean    t_std  pct_significant  pct_positive_sign
+         1.5            141 -0.213272 0.555862         0.035461            0.22695
+
+-- protocol --
+ temperature  n_regressions    t_mean        t_std  pct_significant  pct_positive_sign
+         0.0            200 -0.889581 3.330669e-16            0.000              0.000
+         1.5            200 -0.886390 2.166940e-01            0.015              0.005
+
+=== KS test: results vs protocol, per temperature (alpha=0.1) ===
+  temp=0.0: too few valid regressions to test (results n=0, protocol n=200)
+  temp=1.5: D=0.8465, p=0.0000

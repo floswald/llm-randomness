@@ -1,0 +1,4 @@
+2026-11-26T01:58:44Z start (branch zenodo-mlx-deposit commit 5f8b00193b91a375efae63bc23192869597b662e; dirty: 0 files)
+2026-11-26T02:03:55Z end download_models --with-cuda (exit=0)
+2026-11-26T07:38:58Z end run_protocol_gemma (exit=0)
+2026-11-26T07:39:01Z end crosscheck_gemma (exit=0)
