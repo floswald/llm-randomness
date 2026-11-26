@@ -54,7 +54,7 @@
       ]
     },
     "gemma4-mlx-models": {
-      "id": null,
+      "id": 24555340,
       "sandbox_id": 648263,
       "metadata": "zenodo/metadata/gemma4-mlx-models.json",
       "files": [
@@ -104,8 +104,9 @@
       ]
     },
     "gemma4-cuda-weights": {
-      "id": null,
+      "id": 24556928,
       "sandbox_id": 648267,
+      "quota_bytes": 60000000000,
       "metadata": "zenodo/metadata/gemma4-cuda-weights.json",
       "files": [
         {

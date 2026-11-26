@@ -251,7 +251,7 @@ class Zenodo:
         self.dry_run = dry_run
 
     def request(self, method: str, url: str, body=None, headers=None, length=None,
-                timeout: float = 120) -> dict | None:
+                timeout: float = 120, raise_errors: bool = False) -> dict | None:
         if not url.startswith("http"):
             url = self.base + url
         hdrs = {"Authorization": f"Bearer {self.token}", "Accept": "application/json"}
@@ -277,11 +277,15 @@ class Zenodo:
                 if retry:
                     time.sleep(5 * 2 ** attempt)
                     continue
+                if raise_errors:
+                    raise
                 sys.exit(f"Zenodo {method} {url} -> HTTP {e.code}\n{msg}")
             except urllib.error.URLError as e:
                 if attempt < 3 and not hasattr(body, "read"):
                     time.sleep(5 * 2 ** attempt)
                     continue
+                if raise_errors:
+                    raise
                 sys.exit(f"Zenodo {method} {url} failed: {e}")
         return None
 
@@ -311,13 +315,24 @@ class Zenodo:
     def upload(self, bucket: str, name: str, path: Path) -> dict:
         size = path.stat().st_size
         q = urllib.parse.quote(name, safe="")
-        with open(path, "rb") as f:
-            body = Progress(f, size, name)
-            # generous timeout: the server checksums large files before it answers
-            res = self.request("PUT", f"{bucket}/{q}", body=body, length=size,
-                               timeout=max(600, size / 2e6))
-        body.done()
-        return res
+        last_err = None
+        for attempt in range(4):
+            with open(path, "rb") as f:
+                body = Progress(f, size, name)
+                try:
+                    # generous timeout: the server checksums large files before it answers
+                    res = self.request("PUT", f"{bucket}/{q}", body=body, length=size,
+                                        timeout=max(600, size / 2e6), raise_errors=True)
+                    return res
+                except (urllib.error.HTTPError, urllib.error.URLError) as e:
+                    last_err = e
+                    if attempt < 3:
+                        log(f"\n  upload of {name} dropped ({e}); retrying from the start "
+                            f"(attempt {attempt + 2}/4)")
+                        time.sleep(10 * 2 ** attempt)
+                finally:
+                    body.done()
+        sys.exit(f"Zenodo PUT {name} failed after retries: {last_err}")
 
 
 class Progress:
