@@ -2,14 +2,14 @@
 """Part 2 -- Sentiment protocol, OpenAI GPT (single condition, no temperature
 parameter exposed). Reproduces Figure 2.
 
-Ported from notebooks/run_protocol_openai_gpt.ipynb. Makes paid API calls -- at the
+Ported from the original notebook (no longer shipped). Makes paid API calls -- at the
 default settings that's N_RUNS * (firm count) calls, billed to your OpenAI account.
 See README.md.
 
 Usage:
     export OPENAI_API_KEY=sk-...
     python scripts/run_protocol_openai_gpt.py
-    python scripts/run_protocol_openai_gpt.py --n-runs 5 --filings-dir ./item1_and_item1a_excerpts
+    python scripts/run_protocol_openai_gpt.py --n-runs 5 --filings-dir data/sec_filings/item1_and_item1a_excerpts
 """
 import argparse
 import os
@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from llm_randomness.paths import NO_EXCERPTS_HINT
 from llm_randomness.providers import openai_gpt as oa
 
 
@@ -51,7 +52,7 @@ def main():
     print(f"{n_files} firm excerpts found at {oa.FILINGS_DIR.resolve()}")
     print(f"Results will be written to {oa.RESULTS_DIR.resolve()}")
     if n_files == 0:
-        raise SystemExit(f"No excerpts found at {oa.FILINGS_DIR.resolve()}")
+        raise SystemExit(f"No excerpts found at {oa.FILINGS_DIR.resolve()}. {NO_EXCERPTS_HINT}")
 
     client = oa.build_client(args.api_key)
     oa.run_all(client)

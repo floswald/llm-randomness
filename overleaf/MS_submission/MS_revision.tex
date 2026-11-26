@@ -104,7 +104,10 @@ urlcolor=blue}
   }
   \newcommand{\TABLE}[3]{\caption{#1}#2\par\smallskip\noindent{\footnotesize #3}}
   \newcommand{\FIGURE}[3]{\centering#1\caption{#2}\par\smallskip\noindent{\footnotesize #3}}
-  \newenvironment{APPENDICES}{\appendix}{}
+  % Appendix exhibits are numbered Table A1, Figure A1, ... across all appendix sections
+  \newenvironment{APPENDICES}{\appendix
+    \setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}%
+    \setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}}{}
   \newcommand{\ACKNOWLEDGMENT}[1]{\par\bigskip\noindent\textbf{Acknowledgments.} #1}
 \else
   %% Setup of the equation numbering system. Outcomment only one.
@@ -206,7 +209,7 @@ Figure \ref{fig:term_freq} shows the share of articles in our sample of 101,892 
 
 \begin{figure}
 \FIGURE
-{\includegraphics[width=0.8\textwidth]{figures/umbrella_adoption_jaisfix.pdf}}
+{\includegraphics[width=0.8\textwidth]{figures/umbrella_adoption.pdf}}
 {Use of LLMs in economics and business journals.\label{fig:term_freq}}
 {We plot the share of articles whose titles or abstracts feature a set of keywords associated with the use of LLMs. The sample consists of the 145 journals ranked 4 or 4* in the Academic Journal Guide ranking list. "Any model name" means that papers are flagged whenever they mention a specific LLM in their title or in their abstract. The total number of articles published in the 145 journals are 15,545 (2020), 15,615 (2021), 14,573 (2022), 13,700 (2023), 14,185 (2024), 14,664 (2025), and 13,610 (2026).}
 \end{figure}
@@ -229,7 +232,7 @@ We focus on the first category because it has the most direct implications for r
 
 A language model produces text one token at a time. A token can be a word, part of a word, a number, or another unit used by the model. At each step, the model assigns a \rev{so-called logit score} to every candidate token. These \rev{logits} are transformed into probabilities or used directly to select the next token. \rev{Given a certain \emph{context} (a set of preceding tokens), the model produces a probability distribution over potential next tokens -- in practice, a vector of length $|V|$, which stands for the size of the model's vocabulary $V$, i.e. all tokens known to the model.}
 
-Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to token "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined. LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{probability}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
+Consider the incomplete sentence "\textit{John Maynard Keynes lived}". Suppose the LLM assigns probability 0.70 to token "\textit{from}", probability 0.15 to "\textit{in}", probability 0.10 to "\textit{during}", and probability 0.05 to all other candidates combined.\footnote{\rev{\ifarxiv Figure \ref{fig:next_token} in the Appendix\else The appendix of the arXiv version of this paper (\url{https://arxiv.org/abs/2607.24372})\fi{} shows the actual probabilities that two open-weight models, Gemma 2 and Gemma 4, assign to the next token after the stem ``\textit{The reliability of Wikipedia is very}''.}} LLMs typically apply a sampling procedure over those potential candidates, so as to make the model output less dull and repetitive. A greedy procedure would select "\textit{from}" because it has the highest \rev{probability}. The selected token is then added to the context, and the model calculates a new set of \rev{logits} for the next token.
 
 This sequential structure matters. A small difference at one step can alter every later step because later \rev{logits} are conditional on the text already produced. Minor numerical variation can therefore lead to substantively different final answers.
 
@@ -355,7 +358,7 @@ This first experiment shows that repeated classifications can produce very diffe
 
 \begin{figure}
 \FIGURE
-{\includegraphics[width=0.8\textwidth]{figures/gpt_56_luna_tstat_distribution_new_palette.pdf}}
+{\includegraphics[width=0.8\textwidth]{figures/gpt_56_luna_tstat_distribution_reconstruction.pdf}}
 {Distribution of regression statistics across repeated OpenAI model draws.\label{fig:openai}}
 {The figure displays the distribution of test statistics from the regressions defined in Equation \eqref{eq:sentiment} over the 200 runs. The two dashed vertical lines mark the \rev{critical values of a two-sided test at the 10\% level}.}
 \end{figure}
@@ -366,11 +369,11 @@ Figure \ref{fig:deepseek} repeats exactly the same exercise but in four differen
 \FIGURE
 {\begin{minipage}{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/deepseek_v4_pro_tstat_distribution_new_palette.pdf}
+\includegraphics[width=\textwidth]{figures/deepseek_v4_pro_tstat_distribution_dualaxis_reconstruction.pdf}
 \end{minipage}%
 \begin{minipage}{0.505\textwidth}
 \centering
-\includegraphics[width=\textwidth]{figures/Gemma_4_tstat_distribution_new_palette.pdf}
+\includegraphics[width=\textwidth]{figures/Gemma_4_tstat_distribution_reconstruction.pdf}
 \end{minipage}}
 {Distribution of regression statistics across repeated DeepSeek and Gemma 4 model runs.\label{fig:deepseek}}
 {The figure displays the distribution of test statistics from the regressions defined in Equation \eqref{eq:sentiment} over the 200 runs. The two dashed vertical lines mark the \rev{critical values of a two-sided test at the 10\% level}. The bar color represents the chosen temperature. Light blue is used for $T>0$ (with frequencies reported on the left vertical axis) and green is used for $T=0$ (right vertical axis).}
@@ -499,20 +502,7 @@ Our metrics of interest are the ones from Section \ref{sec:illustration}: the se
 \TABLE
 {Gemma-4 results on different hardware.\label{tab:hardware}}
 {\small
-\begin{tabular}{llcc}
-\toprule
-Hardware & Backend & $T{=}0$ coefficient (SD) & $T{=}1.5$ mean coefficient (SD) \\
-\midrule
-PTL11077 (M1 Pro) --- reference & MLX & $-0.1224$ (0) & $-0.1245$ (0.0261) \\
-PCPEM52119 (M4) & MLX & $-0.1386$ (0) & $-0.1335$ (0.0351) \\
-il-lv39 (M4 Max) & MLX & $-0.1386$ (0) & $-0.1361$ (0.0315) \\
-cbsugpu06 (A40) & CUDA & $-0.0718$ (0) & $-0.104$ (0.113) \\
-cv-ai (RTX 3060 $\times$2) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.0505$ (0.129) \\
-cbsugpu06 (A40 $\times$2, split) & CUDA & $-0.0718$ (0)$^{b}$ & $-0.104$ (0.113) \\
-cbsugpu10 (RTX 6000 Ada) & CUDA & $-0.0718$ (0) & $-0.088$ (0.100) \\
-cv-ai (RTX 3060 $\times$2, re-run) & CUDA & \multicolumn{1}{c}{$^{a}$} & $-0.051$ (0.129) \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_results.tex}}
 {\footnotesize $^{a}$No estimate: all 20,000 $T{=}0$ outputs on this card are classified \textit{neutral}, so tone has zero variance and the regression is not identified. Reproduced byte-identically on a re-run, so this is a stable property of the card/driver, and not a fluke. $^{b}$Byte-identical to the single-A40 run; splitting the model across two cards is not the cause of the RTX 3060's zero variance.}
 \end{table}
 
@@ -522,18 +512,7 @@ Two findings stand out. First, at $T=0$ every machine returns a point estimate w
 \TABLE
 {Audit of the reference (M1 Pro) vs.\ M4 disagreement.\label{tab:audit}}
 {\small
-\begin{tabular}{@{}L{0.32\textwidth}L{0.58\textwidth}@{}}
-\toprule
-Check & Result \\
-\midrule
-Input filings (NSC.txt, VRSN.txt) & Identical, single shared file --- not duplicated per run \\
-Yahoo returns data & Identical, single shared file --- not duplicated per run \\
-Model weights/revision & Identical (\texttt{6b06e97d84a3}) \\
-Firm count, $T{=}0$ row count & Identical: 100 firms, 20{,}000 rows each \\
-Internal consistency (200 runs/firm at $T{=}0$) & Perfect: each firm's output is 100\% stable across all 200 runs on a given machine \\
-Actual divergence & Exactly 2 firms, NSC and VRSN --- deterministic 100\%-consistent flip in opposite directions on each machine \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_audit.tex}}
 {}
 \end{table}
 
@@ -545,20 +524,7 @@ We then extended the same two diagnostics used for the main-text models in Secti
 \TABLE
 {SD(coef) across runs relative to mean within-run SE, by machine.\label{tab:hardware-variance}}
 {\small
-\begin{tabular}{lcc}
-\toprule
-Machine & SD(coef)/mean SE, $T{=}0$ & SD(coef)/mean SE, $T{=}1.5$ \\
-\midrule
-PTL11077 (M1 Pro) --- reference & $<0.001$ & 0.183 \\
-PCPEM52119 (M4) & $<0.001$ & 0.247 \\
-il-lv39 (M4 Max) & $<0.001$ & 0.222 \\
-cbsugpu06 (A40) & $<0.001$ & 0.486 \\
-cv-ai (RTX 3060 $\times$2) & ---$^{a}$ & 0.550 \\
-cbsugpu06 (A40 $\times$2) & $<0.001$ & 0.486 \\
-cbsugpu10 (RTX 6000 Ada) & $<0.001$ & 0.424 \\
-cv-ai (RTX 3060 $\times$2, re-run) & ---$^{a}$ & 0.550 \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_variance_diagnostics.tex}}
 {\footnotesize $^{a}$No tone variance at $T{=}0$ on this card (all outputs \textit{neutral}), so the ratio is undefined.}
 \end{table}
 
@@ -566,20 +532,7 @@ cv-ai (RTX 3060 $\times$2, re-run) & ---$^{a}$ & 0.550 \\
 \TABLE
 {Label instability by machine: $K$ = firms ever taking more than one label across 200 runs (/100); $k$ = mean per-run disagreement with each firm's own majority-vote label; agreement = mean pairwise run agreement.\label{tab:hardware-label}}
 {\small
-\begin{tabular}{lcccccc}
-\toprule
-Machine & $K$ ($T{=}0$) & $k$ ($T{=}0$) & Agreement \% ($T{=}0$) & $K$ ($T{=}1.5$) & $k$ ($T{=}1.5$) & Agreement \% ($T{=}1.5$) \\
-\midrule
-PTL11077 (M1 Pro) --- reference & 0 & 0.0 & 100.0 & 25 & 1.69 & 97.8 \\
-PCPEM52119 (M4) & 0 & 0.0 & 100.0 & 31 & 0.99 & 98.3 \\
-il-lv39 (M4 Max) & 0 & 0.0 & 100.0 & 31 & 0.96 & 98.3 \\
-cbsugpu06 (A40) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
-cv-ai (RTX 3060 $\times$2) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.6 \\
-cbsugpu06 (A40 $\times$2) & 0 & 0.0 & 100.0 & 54 & 1.31 & 97.8 \\
-cbsugpu10 (RTX 6000 Ada) & 0 & 0.0 & 100.0 & 58 & 1.47 & 97.7 \\
-cv-ai (RTX 3060 $\times$2, re-run) & 0 & 0.0 & 100.0 & 52 & 1.48 & 97.7 \\
-\bottomrule
-\end{tabular}}
+\input{tables/hardware_label_instability.tex}}
 {}
 \end{table}
 
@@ -646,7 +599,7 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 
 \begin{figure}[!h]
 \FIGURE
-{\includegraphics[width=0.9\textwidth]{figures/open_vs_closed_jaisfix.pdf}}
+{\includegraphics[width=0.9\textwidth]{figures/open_vs_closed.pdf}}
 {Open versus closed LLM models.\label{fig:open_closed}}
 {We chronologically represent the proportion of models that are mentioned in titles and abstracts, grouped according to whether they are open or closed. The total number of articles published in the 145 journals are 15,545 (2020), 15,615 (2021), 14,573 (2022), 13,700 (2023), 14,185 (2024), 14,664 (2025), and 13,610 (2026).}
 \end{figure}
@@ -655,7 +608,7 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 
 \begin{figure}[!h]
 \FIGURE
-{\includegraphics[width=0.9\textwidth]{figures/provider_share_jaisfix.pdf}}
+{\includegraphics[width=0.9\textwidth]{figures/provider_share.pdf}}
 {LLM provider market shares.\label{fig:provider_share}}
 {We chronologically represent the share of models listed in titles and abstracts grouped by the organizations that develop them. In 2020, the lead from Google is due to the BERT model. Subsequently, academics have retrained BERT on domain-specific data, leading to specialized BERT versions, such as FinBERT, BioBERT, ClinicalBERT, Legal-BERT. These models fall under the umbrella of the "Academic" category in the legend.}
 \end{figure}
@@ -667,6 +620,22 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 {\includegraphics[width=\textwidth]{figures/llm_temperature_timeline.pdf}}
 {LLM temperature timeline (mid-2024 to mid-2026).\label{fig:temperature}}
 {We chronologically represent the release of models from Anthropic, DeepSeek, Google and OpenAI. Each model is associated with a policy regarding temperature: whether it can be user-specified (green), or whether it is simply ignored (orange), or prohibited (red). When temperature can be set, the range columns provide the range of possible values. The information was gathered from the providers' websites directly (for 75\% of points), and, when not available, from API calls, or from Wikipedia.}
+\end{figure}
+
+\section{Next-token probabilities}\label{sec:next_token}
+
+\begin{figure}[!h]
+\FIGURE
+{\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/next_token_topk_gemma2.pdf}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/next_token_topk_gemma4.pdf}
+\end{minipage}}
+{Next-token probabilities of Gemma 2 and Gemma 4.\label{fig:next_token}}
+{The figure displays the ten most likely next tokens after the stem ``The reliability of Wikipedia is very'' and their probabilities at temperature one, for the instruction-tuned Gemma 2 2B (left) and Gemma 4 26B-A4B (right), both run locally. Gemma 2 continues the stem as raw text. Gemma 4, a chat model, receives the request ``Continue this sentence.'' and the stem as the start of its reply. Sampling draws the next token from this distribution, while greedy decoding selects ``much'' for both models.}
 \end{figure}
 \fi
 

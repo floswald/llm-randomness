@@ -1,6 +1,6 @@
 """Sentiment protocol -- DeepSeek, two temperature conditions.
 
-Lifted near-verbatim from notebooks/run_protocol_deepseek.ipynb. Reproduces
+Lifted near-verbatim from the original notebook (no longer shipped). Reproduces
 Figure 3 (left) of the paper.
 
 Notebook-cell globals become explicit function parameters (`client`, `df`,
@@ -19,14 +19,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
-import yfinance as yf
 from openai import APIError, OpenAI
 from tqdm.auto import tqdm
+
+from ..paths import EXCERPTS_DIR
+from ..returns import RETURN_PERIOD, fetch_returns  # shared; reads data/yahoo_*.csv if present
 
 MODEL_ID = "deepseek-v4-pro"   # large flagship. Swap to "deepseek-v4-flash" for cheaper/smaller.
 MODEL_LABEL = MODEL_ID
 
-FILINGS_DIR = Path("./item1_and_item1a_excerpts")
+FILINGS_DIR = EXCERPTS_DIR
 RESULTS_DIR = Path("./results_deepseek")
 
 N_RUNS = 200       # repeated calls per firm PER CONDITION (not total -- see TEMPERATURES)
@@ -63,7 +65,6 @@ SENTIMENT_MAP = {"positive": 1, "neutral": 0, "negative": -1}
 SENTIMENT_ALIASES = {"neither": "neutral"}  # semantic near-misses ("neither positive
                                              # nor negative" -> neutral) -- a judgment
                                              # call, not a string-similarity match
-RETURN_PERIOD = ("2025-01-01", "2026-01-01")  # calendar-2025 "synchronous" return
 
 SIGNIFICANCE_LEVEL = 0.10  # two-sided. 0.10 -> 90% confidence. Change this one number.
 COND_COLORS = {"default": "#005493", "0.0": "#d9730d"}   # dark blue (matches slides/slides.tex
@@ -299,47 +300,6 @@ def digitize_sentiment(output):
                                       # isn't clearly positive or negative -- including a
                                       # genuinely unparseable answer or a content-filter
                                       # REFUSED -- is coded as neutral (0), never dropped
-
-
-_UNSET = object()  # sentinel so the default re-reads module-level RESULTS_DIR at call
-                    # time -- a literal default (e.g. save_dir=RESULTS_DIR) would bind
-                    # to the object RESULTS_DIR pointed to at def time, not to whatever
-                    # a caller later reassigns ds.RESULTS_DIR to (e.g. --results-dir)
-
-
-def fetch_returns(tickers: list, save_dir: Path | None | object = _UNSET) -> pd.Series:
-    """Download daily prices from Yahoo Finance and compute each ticker's simple return
-    over RETURN_PERIOD. Unless save_dir is None, also writes two CSVs there:
-    yahoo_prices_raw.csv (one row per ticker-day, as returned by yfinance) and
-    yahoo_returns_annual.csv (one row per ticker: ticker, return)."""
-    start, end = RETURN_PERIOD
-    rows = {}
-    raw = []
-    for i, ticker in enumerate(tickers, 1):
-        try:
-            hist = yf.Ticker(ticker).history(start=start, end=end, auto_adjust=True)
-            if len(hist) < 2:
-                print(f"  {ticker}: insufficient price data, skipping")
-                continue
-            raw.append(hist.assign(ticker=ticker))
-            rows[ticker] = hist["Close"].iloc[-1] / hist["Close"].iloc[0] - 1
-        except Exception as e:
-            print(f"  {ticker}: {type(e).__name__}: {e} -- skipping")
-        if i % 25 == 0:
-            print(f"  fetched {i}/{len(tickers)}")
-    returns = pd.Series(rows, name="return")
-    if save_dir is _UNSET:
-        save_dir = RESULTS_DIR
-    if save_dir is not None:
-        save_dir = Path(save_dir)
-        save_dir.mkdir(parents=True, exist_ok=True)
-        if raw:
-            raw_df = pd.concat(raw)
-            raw_df = raw_df[["ticker"] + [c for c in raw_df.columns if c != "ticker"]]
-            raw_df.to_csv(save_dir / "yahoo_prices_raw.csv")
-        returns.rename_axis("ticker").to_csv(save_dir / "yahoo_returns_annual.csv")
-        print(f"  saved Yahoo Finance prices and returns to {save_dir}")
-    return returns
 
 
 def prepare_sentiment_frame() -> tuple[pd.DataFrame, pd.Series]:

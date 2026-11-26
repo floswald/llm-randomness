@@ -27,7 +27,7 @@ Validated against known ground truth found during the full-corpus audit:
     ("...ca Corporation.\n11\nItem 1A: Risk Factors\nThe following
     represents...") not its own TOC entry.
 
-Output: data/item1a_excerpts/<ticker>.txt, plus data/item1a_extraction_log.csv
+Output: data/sec_filings/item1a_excerpts/<ticker>.txt, plus data/sec_filings/item1a_extraction_log.csv
 recording exactly which match was chosen and why, for auditability.
 """
 
@@ -36,8 +36,9 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[3] / "data" / "replication_10k_corpus"
-OUT_DIR = ROOT / "data" / "item1a_excerpts"
+from .fetch_full_10k import MANIFEST_PATH, SEC_DIR, text_file
+
+OUT_DIR = SEC_DIR / "item1a_excerpts"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 ITEM1A_PAT = re.compile(r"item\s*1a\b", re.IGNORECASE)
@@ -179,17 +180,17 @@ def extract_one(text: str) -> dict:
 
 
 def main():
-    presence = pd.read_csv(ROOT / "data" / "item1a_presence_check.csv")
+    presence = pd.read_csv(SEC_DIR / "item1a_presence_check.csv")
     eligible = presence[presence["has_item1a"]]["ticker"].tolist()
     print(f"{len(eligible)} firms eligible (have 'Item 1A' in some form)")
 
-    manifest = pd.read_csv(ROOT / "data" / "full_filings_manifest.csv")
+    manifest = pd.read_csv(MANIFEST_PATH)
     manifest = manifest.set_index("ticker")
 
     log_rows = []
     for i, ticker in enumerate(eligible):
         row = manifest.loc[ticker]
-        text = Path(row["extracted_text_path"]).read_text(encoding="utf-8")
+        text = text_file(row["extracted_text_path"]).read_text(encoding="utf-8")
         result = extract_one(text)
 
         if result["status"] == "ok":
@@ -200,11 +201,11 @@ def main():
             print(f"  {i+1}/{len(eligible)}")
 
     log = pd.DataFrame(log_rows)
-    log.to_csv(ROOT / "data" / "item1a_extraction_log.csv", index=False)
+    log.to_csv(SEC_DIR / "item1a_extraction_log.csv", index=False)
     print(f"\n{'='*70}")
     print(log["status"].value_counts().to_string())
-    print(f"\nSaved {sum(log['status']=='ok')} excerpts to data/item1a_excerpts/")
-    print(f"Log: data/item1a_extraction_log.csv")
+    print(f"\nSaved {sum(log['status']=='ok')} excerpts to {OUT_DIR}")
+    print(f"Log: {SEC_DIR / 'item1a_extraction_log.csv'}")
 
 
 if __name__ == "__main__":

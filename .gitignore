@@ -1,15 +1,12 @@
 __pycache__/
 *.pyc
-.python-version
 *.egg-info/
 .pytest_cache/
 
 results_deepseek/
 results_openai/
 results_gemma/
-results_anthropic/
 figures/*.png
-data/llm_mentions_*.xlsx
 *.log
 
 # olcli local state/credentials (overleaf/ -- synced via olcli)
@@ -45,5 +42,13 @@ slides/*.vrb
 slides/*.synctex.gz
 slides/slides.pdf
 
-results_gemma_prompteng/
-data/prompteng/returns_2025.csv
+data/.download-*
+.env
+data/sec_filings/*
+!data/sec_filings/item1_and_item1a_excerpts/
+!data/sec_filings/raw_html/
+!data/sec_filings/text/
+!data/sec_filings/full_10k_filings_manifest.csv
+data/models/
+data/.DS_Store
+.DS_Store

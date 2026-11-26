@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Part 1 -- LLM mentions in the academic literature. Reproduces Figures 1, A1, A2.
 
-Ported from notebooks/fetch_papers_local.ipynb (the config/setup/fetch/QA/plot cells,
-in the same order). No API key required -- OpenAlex's free daily allowance (100k
-calls/day) is ample for one run. Optionally set OPENALEX_API_KEY for a Premium key.
+Ported from the original notebook, no longer shipped (the config/setup/fetch/QA/plot cells,
+in the same order). Needs OPENALEX_API_KEY (free) to page past 200 results per query.
+The query covers publications from 2020-01-01 to the fixed end date 2026-10-31.
 
 Usage:
-    python scripts/run_papers.py --scope 4
-    python scripts/run_papers.py --scope ft50 --sleep 0.1
+    python scripts/run_papers.py                 # fetch (resumable), then plot
+    python scripts/run_papers.py --fetch-only    # fetch only, no figures
+    python scripts/run_papers.py --skip-fetch    # plot from the shipped data/llm_mentions.xlsx, offline
+    python scripts/run_papers.py --sleep 0.1
 """
 import argparse
 import os
@@ -25,10 +27,13 @@ from llm_randomness.papers import market_share as M
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--scope", default="4", help='"ft50" or an AJG rank: 4*, 4, 3, 2, 1 (cumulative). Default: 4')
     p.add_argument("--sleep", type=float, default=0.2, help="seconds between OpenAlex requests. Default: 0.2")
-    p.add_argument("--start-date", default="2020-01-01", help="OpenAlex publication-date window start")
-    p.add_argument("--end-date", default="2026-12-31", help="OpenAlex publication-date window end")
+    p.add_argument("--start-date", default=F.START, help=f"OpenAlex publication-date window start. Default: {F.START}")
+    p.add_argument("--end-date", default=F.END, help=f"OpenAlex publication-date window end (fixed). Default: {F.END}")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--fetch-only", action="store_true", help="query OpenAlex and stop before the figures")
+    mode.add_argument("--skip-fetch", action="store_true",
+                      help="make no OpenAlex request; plot from the existing workbook")
     return p.parse_args()
 
 
@@ -39,16 +44,24 @@ def main():
     data_dir.mkdir(exist_ok=True)
     fig_dir = ROOT / "figures"
     fig_dir.mkdir(exist_ok=True)
-    wb_path = str(data_dir / f"llm_mentions_{args.scope.replace('*', 'star')}.xlsx")
+    wb_path = str(data_dir / "llm_mentions.xlsx")
 
     print("OpenAlex Premium key:", "set (limit tied to key, not IP)" if M.API_KEY else "not set (free polite pool)")
-    selected = F.journals_in_scope(args.scope)
-    print(f"scope '{args.scope}': {len(selected)} journals | {len(M.MODELS)} models + {len(M.CONCEPTS)} concepts "
+    selected = F.load_journals()
+    print(f"{len(selected)} journals | {len(M.MODELS)} models + {len(M.CONCEPTS)} concepts "
           f"| years {M.YEARS[0]}-{M.YEARS[-1]}")
     print("workbook ->", wb_path)
 
     # fetch -- resumable, safe to interrupt and re-run; writes ONLY the xlsx workbook
-    F.fetch_workbook(args.scope, wb_path, sleep=args.sleep, start_date=args.start_date, end_date=args.end_date)
+    if args.skip_fetch:
+        if not os.path.exists(wb_path):
+            raise SystemExit(f"--skip-fetch: {wb_path} does not exist")
+        print("Skipping the OpenAlex fetch (--skip-fetch)")
+    else:
+        F.fetch_workbook(wb_path, sleep=args.sleep, start_date=args.start_date, end_date=args.end_date)
+    if args.fetch_only:
+        print("Stopping after the fetch (--fetch-only)")
+        return
 
     # load, compute the denominator, and drop near-certain false positives
     xl = pd.read_excel(wb_path, sheet_name=None)

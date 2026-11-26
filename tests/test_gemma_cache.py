@@ -115,7 +115,7 @@ def test_fresh_cache_deep_copies_snapshot_arrays():
 
 @pytest.mark.mlx
 def test_generate_reuses_prefill_across_repeated_calls():
-    """Requires real MLX weights -- see notebooks/run_protocol_gemma.ipynb setup section
+    """Requires real MLX weights -- see src/llm_randomness/models.py
     for the pinned model/revision. Not runnable in this environment/CI."""
     pytest.skip("needs a real loaded Gemma model + processor; not available in CI")
 
@@ -136,9 +136,9 @@ def test_sentiment_can_reach_positive_not_a_sampler_bug():
     excerpts for this model, plausibly because that text is legally hedged/
     risk-averse language companies deliberately avoid framing as promotional.
     """
-    from huggingface_hub import snapshot_download
     from mlx_vlm import load
 
+    from llm_randomness.models import model_path
     from llm_randomness.providers import gemma as gm
     from llm_randomness.providers.gemma_cache import CachedGemmaSession
 
@@ -157,7 +157,7 @@ def test_sentiment_can_reach_positive_not_a_sampler_bug():
     )
     prompt = gm.build_prompt(positive_excerpt, "sentiment")
 
-    local_path = snapshot_download(gm.GEMMA_REPO, revision=gm.GEMMA_REVISION)
+    local_path = model_path(gm.GEMMA_REPO, gm.GEMMA_REVISION)
     model, processor = load(local_path)
     session = CachedGemmaSession(model, processor, prompt)
 

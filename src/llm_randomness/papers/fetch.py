@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Per-paper harvesting engine, scoped by journal list (FT50 / AJG tiers).
+"""Per-paper harvesting engine for the journals in `journals.xlsx`.
 
-Fetches every paper published by the journals in a chosen scope, matches the model and
-concept catalogue (from llm_market_share.py) locally against each title and abstract, and
-writes one resumable xlsx workbook. Scope is configuration, not code: `journals.xlsx`
-carries each journal's AJG rating and FT50 flag.
+Fetches every paper published by the journals listed in `journals.xlsx` (the 145 journals
+rated 4* or 4 in the AJG 2024), matches the model and concept catalogue (from
+market_share.py) locally against each title and abstract, and writes one resumable xlsx
+workbook.
 
-Entry points used by the notebooks:
-    journals_in_scope(scope)             journals for "ft50" or an AJG rating
-    fetch_workbook(scope, path, ...)     harvest -> llm_mentions_<scope>.xlsx, resumable
+Entry points:
+    load_journals()                      journals (name, ISSN) from journals.xlsx
+    fetch_workbook(path, ...)            harvest -> llm_mentions.xlsx, resumable
     flag_matches(df) / compact_review()  false-positive QA
 
 Workbook sheets: `papers` (one row per paper x matched model), `totals` (papers per
@@ -43,30 +43,24 @@ JOURNALS = _find("journals.xlsx")
 MAILTO = M.MAILTO
 SRC_API = "https://api.openalex.org/sources"
 WORKS_API = "https://api.openalex.org/works"
+# Publication-date window of the OpenAlex query. END is fixed (not "today" or the end
+# of the current year) so a later run asks for the same papers; results then differ
+# only where OpenAlex has added or corrected records in this window.
 START = f"{M.YEARS[0]}-01-01"
-END = f"{M.YEARS[-1]}-12-31"
-
-RANK_ORDER = ["4*", "4", "3", "2", "1"]
+END = "2026-10-31"
 
 
 class QuotaBlocked(Exception):
     def __init__(self, secs): self.secs = secs
 
 
-# ---------------------------------------------------------------- scope / journals
-def journals_in_scope(scope):
+# ---------------------------------------------------------------- journals
+def load_journals():
     import pandas as pd
     rows = pd.read_excel(_find("journals.xlsx"), dtype=str).fillna("").to_dict("records")
-    if scope.lower() == "ft50":
-        keep = [r for r in rows if r.get("ft50", "").strip() == "1"]
-    else:
-        if scope not in RANK_ORDER:
-            raise ValueError(f"scope must be 'ft50' or one of {RANK_ORDER} (cumulative)")
-        allowed = set(RANK_ORDER[:RANK_ORDER.index(scope) + 1])   # cumulative
-        keep = [r for r in rows if r.get("ajg_rank", "").strip() in allowed]
     # de-dup by journal name
     seen, out = set(), []
-    for r in keep:
+    for r in rows:
         n = r["journal"].strip()
         if n.lower() not in seen:
             seen.add(n.lower()); out.append(r)
@@ -78,7 +72,7 @@ def _get(url, retries=6):
     url = M._auth(url)                       # append OpenAlex Premium key if set
     for a in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": f"llm-share ({MAILTO})"})
+            req = urllib.request.Request(url, headers={"User-Agent": f"llm-share ({MAILTO})" if MAILTO else "llm-share"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
@@ -181,7 +175,10 @@ def flag_matches(df):
         pat = pats.get(q)
         title, ab = str(r.get("title") or ""), str(r.get("abstract") or "")
         yr = str(r.get("year") or "")
-        stale = not (pat and (pat.search(title) or pat.search(ab)))
+        if r.get("location") == "abstract" and not ab.strip():
+            stale = False   # abstract not stored (shipped workbook omits them): cannot re-check
+        else:
+            stale = not (pat and (pat.search(title) or pat.search(ab)))
         pre = (q in rel) and yr.isdigit() and int(yr) < rel[q]
         amb = q in AMBIGUOUS
         snip = _snippet(title, pat) or _snippet(ab, pat)
@@ -194,26 +191,35 @@ def flag_matches(df):
     return pd.concat([df.reset_index(drop=True), add.reset_index(drop=True)], axis=1)
 
 
-def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
-    """Per-paper harvest for `scope`, persisted ENTIRELY to one xlsx workbook
-    (sheets papers/totals/sources/done). Resumable via the 'done' sheet; writes NO CSVs.
+def fetch_workbook(wb_path, sleep=0.2, start_date=None, end_date=None):
+    """Per-paper harvest for the journals in journals.xlsx, persisted ENTIRELY to one xlsx workbook
+    (sheets papers/totals/sources/done/query). Resumable via the 'done' sheet; writes NO CSVs.
+    The 'query' sheet records the date window; resuming with a different window is refused.
     Snapshot-saves every 3 journals via an atomic os.replace. Needs pandas + openpyxl."""
     import pandas as pd
     wb_path = str(wb_path)
     start_date = start_date or START; end_date = end_date or END   # OpenAlex pub-date window
     illegal = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
     clean = lambda s: illegal.sub("", str(s))[:32000]
-    PCOLS = ["openalex_id", "journal", "issn", "tier", "ft50", "year", "month",
+    PCOLS = ["openalex_id", "journal", "issn", "year", "month",
              "model", "provider", "weights", "location", "title", "abstract"]
-    TCOLS = ["source_id", "journal", "tier", "year", "papers"]
+    TCOLS = ["source_id", "journal", "year", "papers"]
     SCOLS = ["journal", "source_id", "resolved_name", "issn_l", "match"]
     os.makedirs(os.path.dirname(wb_path) or ".", exist_ok=True)
 
     papers, totals, srccache, done = [], [], {}, set()
+    query = {"start_date": start_date, "end_date": end_date,
+             "fetched_on": time.strftime("%Y-%m-%d")}
     if os.path.exists(wb_path):
-        xl = pd.read_excel(wb_path, sheet_name=None)
-        papers = xl["papers"].fillna("").values.tolist() if "papers" in xl else []
-        totals = xl["totals"].fillna("").values.tolist() if "totals" in xl else []
+        xl = pd.read_excel(wb_path, sheet_name=None, dtype={"value": str})
+        if "query" in xl:
+            old = dict(zip(xl["query"]["key"], xl["query"]["value"]))
+            if (old.get("start_date"), old.get("end_date")) != (start_date, end_date):
+                raise ValueError(f"{wb_path} was fetched for {old.get('start_date')} to {old.get('end_date')}, "
+                                 f"not {start_date} to {end_date}; delete it to fetch again.")
+            query["fetched_on"] = old.get("fetched_on", query["fetched_on"])
+        papers = xl["papers"].reindex(columns=PCOLS).fillna("").values.tolist() if "papers" in xl else []
+        totals = xl["totals"].reindex(columns=TCOLS).fillna("").values.tolist() if "totals" in xl else []
         if "sources" in xl:
             for r in xl["sources"].fillna("").to_dict("records"):
                 srccache[r["journal"]] = r
@@ -228,11 +234,13 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
             sdf = pd.DataFrame(list(srccache.values()), columns=SCOLS) if srccache else pd.DataFrame(columns=SCOLS)
             sdf.to_excel(xw, sheet_name="sources", index=False)
             pd.DataFrame({"source_id": sorted(done)}).to_excel(xw, sheet_name="done", index=False)
+            pd.DataFrame({"key": list(query), "value": list(query.values())}).to_excel(
+                xw, sheet_name="query", index=False)
         os.replace(tmp, wb_path)
 
-    journals = journals_in_scope(scope)
-    tier_of = {j["journal"]: (j.get("ajg_rank", ""), j.get("ft50", "")) for j in journals}
+    journals = load_journals()
 
+    n_cached = len(srccache)
     for j in journals:                                  # resolve journals -> source ids
         if j["journal"] in srccache:
             continue
@@ -240,13 +248,13 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
         chosen, match = None, "notfound"
         if issn:
             d = _get(SRC_API + "?" + urllib.parse.urlencode(
-                {"filter": f"issn:{issn}", "per-page": 1, "select": "id,display_name,issn_l", "mailto": MAILTO}))
+                {"filter": f"issn:{issn}", "per-page": 1, "select": "id,display_name,issn_l"}))
             res = (d or {}).get("results") or []
             if res:
                 chosen, match = res[0], "issn"
         if chosen is None:
             d = _get(SRC_API + "?" + urllib.parse.urlencode(
-                {"search": name, "per-page": 25, "select": "id,display_name,issn_l", "mailto": MAILTO}))
+                {"search": name, "per-page": 25, "select": "id,display_name,issn_l"}))
             res = (d or {}).get("results") or []
             tgt = _norm(name); exact = [s for s in res if _norm(s.get("display_name", "")) == tgt]
             if exact:
@@ -259,7 +267,8 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                           {"journal": name, "source_id": "", "resolved_name": "NOT FOUND",
                            "issn_l": "", "match": "notfound"})
         time.sleep(sleep)
-    save()
+    if len(srccache) > n_cached:                      # new journals resolved
+        save()
 
     sources = {}
     for j in journals:
@@ -267,20 +276,20 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
         sid = info.get("source_id", "")
         if not sid or info.get("match") in ("FUZZY", "notfound"):
             continue
-        sources[sid] = (info.get("resolved_name") or j["journal"], *tier_of[j["journal"]], info.get("issn_l", ""))
+        sources[sid] = (info.get("resolved_name") or j["journal"], info.get("issn_l", ""))
     todo = [s for s in sources if s not in done]
-    print(f"scope '{scope}': {len(journals)} journals | {len(todo)} sources to fetch ({len(done)} done)")
+    print(f"{len(journals)} journals | {len(todo)} sources to fetch ({len(done)} done)")
 
     matchers = build_matchers()
     try:
         for si, sid in enumerate(todo, 1):
-            jname, tier, ft50, issn = sources[sid]
+            jname, issn = sources[sid]
             ytot = {}; cursor = "*"; npapers = 0; complete = True
             while cursor:
                 d = _get(WORKS_API + "?" + urllib.parse.urlencode(
                     {"filter": f"primary_location.source.id:{sid},from_publication_date:{start_date},to_publication_date:{end_date}",
                      "per-page": 200, "cursor": cursor,
-                     "select": "id,title,abstract_inverted_index,publication_date", "mailto": MAILTO}))
+                     "select": "id,title,abstract_inverted_index,publication_date"}))
                 if d is None:
                     complete = False
                     break
@@ -296,7 +305,7 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                     for q, prov, pat in matchers:
                         loc = "title" if pat.search(title) else ("abstract" if pat.search(ab) else None)
                         if loc:
-                            papers.append([wk["id"].rsplit("/", 1)[-1], jname, issn, tier, ft50, yr, mo,
+                            papers.append([wk["id"].rsplit("/", 1)[-1], jname, issn, yr, mo,
                                            q, prov, M.weight_class(q, prov), loc, clean(title), clean(ab)])
                 cursor = d["meta"].get("next_cursor")
                 if not d.get("results"):
@@ -304,7 +313,7 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                 time.sleep(sleep)
             if complete:
                 for y, n in sorted(ytot.items()):
-                    totals.append([sid, jname, tier, y, n])
+                    totals.append([sid, jname, y, n])
                 done.add(sid)
             else:
                 print(f"  WARN: {jname} fetch incomplete (repeated request failure), will retry next run")
@@ -312,7 +321,8 @@ def fetch_workbook(scope, wb_path, sleep=0.2, start_date=None, end_date=None):
                 save(); print(f"  {si}/{len(todo)}  {jname}: {npapers} papers")
     except QuotaBlocked as e:
         print(f"STOPPED: rate-limited (~{e.secs/3600:.1f}h). Saved; re-run to resume.")
-    save()
+    if todo:                                          # nothing fetched -> leave the workbook untouched
+        save()
     print(f"workbook -> {wb_path}")
 
 

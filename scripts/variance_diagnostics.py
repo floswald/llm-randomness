@@ -8,8 +8,8 @@ actually produce.
 
 Reuses each provider's own digitize_sentiment/regress_one(_run) -- see each
 module's docstring for why the three providers are NOT unified -- against
-the canonical protocol data (protocol_data.py, shared Drive folder), joined
-to the SAME cached returns Series already used by crosscheck_deepseek.py /
+the canonical protocol data (protocol_data.py, data/protocol_results/), joined
+to the SAME returns (data/yahoo_returns_annual.csv) used by crosscheck_deepseek.py /
 crosscheck_gemma.py, so results are directly comparable to those scripts.
 
 Usage:
@@ -25,28 +25,19 @@ import pandas as pd
 from llm_randomness.providers import deepseek as ds
 from llm_randomness.providers import gemma as gm
 from llm_randomness.providers import openai_gpt as gpt
-from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR
+from llm_randomness.returns import fetch_returns
+from protocol_data import PROTOCOL_DEEPSEEK_DIR, PROTOCOL_GEMMA_DIR, PROTOCOL_GPT_DIR, load_results
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "crosscheck"
-RETURNS_CACHE = OUT_DIR / "returns_2025.csv"
 
 
 def load_csvs(protocol_dir: Path) -> pd.DataFrame:
-    csv_files = sorted(p for p in protocol_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    return pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    return load_results(protocol_dir)
 
 
 def get_returns(firms: list) -> pd.Series:
-    cached = pd.read_csv(RETURNS_CACHE, index_col=0)["return"]
-    missing = [f for f in firms if f not in cached.index]
-    if missing:
-        print(f"Fetching {len(missing)} firms missing from cache: {missing}")
-        fresh = ds.fetch_returns(missing)
-        cached = pd.concat([cached, fresh]).sort_index()
-        cached.to_frame(name="return").to_csv(RETURNS_CACHE)
-    print(f"Using returns from {RETURNS_CACHE} ({len(cached)} firms)")
-    return cached
+    return fetch_returns(sorted(set(firms)))   # data/yahoo_returns_annual.csv
 
 
 def regress_deepseek(returns: pd.Series) -> pd.DataFrame:
@@ -115,9 +106,9 @@ def deepseek_zero_temp_spread(reg_df: pd.DataFrame):
 
 
 def main():
-    all_firms = sorted({p.stem for p in PROTOCOL_DEEPSEEK_DIR.glob("*.csv")}
-                        | {p.stem for p in PROTOCOL_GPT_DIR.glob("*.csv")}
-                        | {p.stem for p in PROTOCOL_GEMMA_DIR.glob("*.csv")})
+    all_firms = sorted(set(load_results(PROTOCOL_DEEPSEEK_DIR)["firm"])
+                       | set(load_results(PROTOCOL_GPT_DIR)["firm"])
+                       | set(load_results(PROTOCOL_GEMMA_DIR)["firm"]))
     returns = get_returns(all_firms)
 
     reg_ds = regress_deepseek(returns)

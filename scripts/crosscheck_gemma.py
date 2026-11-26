@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check results_gemma (freshly generated, LOCAL AND PARTIAL) against the
 canonical protocol data behind the paper's Gemma_4_tstat_distribution.pdf (see
-protocol_data.py -- shared Google Drive folder, not the local protocol_* dirs).
+protocol_data.py -- the M1 Pro reference run in data/protocol_results/gemma_hardware/).
 
 CAVEAT: results_gemma is an incomplete run (as of writing, far fewer than 100 firms).
 Its regressions use whatever firms are present -- a much smaller cross-section than
@@ -25,11 +25,11 @@ import pandas as pd
 from scipy import stats as scipy_stats
 
 from llm_randomness.providers import gemma as gm
-from protocol_data import PROTOCOL_GEMMA_DIR
+from llm_randomness.returns import fetch_returns
+from protocol_data import PROTOCOL_GEMMA_DIR, load_results
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "crosscheck"
-RETURNS_CACHE = OUT_DIR / "returns_2025.csv"
 
 SOURCES = {
     "results": ROOT / "results_gemma",
@@ -38,25 +38,13 @@ SOURCES = {
 
 
 def load_source(results_dir: Path) -> pd.DataFrame:
-    csv_files = sorted(p for p in results_dir.glob("*.csv") if not p.name.endswith(".tmp.csv"))
-    df = pd.concat([pd.read_csv(f) for f in csv_files], ignore_index=True)
+    df = load_results(results_dir)
     df["tone"] = df["output"].map(gm.digitize_sentiment)
     return df
 
 
 def get_returns(firms: list) -> pd.Series:
-    if RETURNS_CACHE.exists():
-        cached = pd.read_csv(RETURNS_CACHE, index_col=0)["return"]
-        missing = [f for f in firms if f not in cached.index]
-        if not missing:
-            print(f"Using cached returns from {RETURNS_CACHE}")
-            return cached
-        print(f"Cache missing {missing}, fetching fresh...")
-    print("Fetching returns...")
-    returns = gm.fetch_returns(sorted(set(firms)))
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    returns.to_frame(name="return").to_csv(RETURNS_CACHE)
-    return returns
+    return fetch_returns(sorted(set(firms)))   # data/yahoo_returns_annual.csv, shared by both sources
 
 
 def run_regressions(df: pd.DataFrame, returns: pd.Series) -> pd.DataFrame:

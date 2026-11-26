@@ -6,7 +6,6 @@ happens) can't silently collapse the two behaviors into one.
 """
 import pytest
 
-from llm_randomness.providers import anthropic as claude
 from llm_randomness.providers import deepseek, gemma, openai_gpt
 
 
@@ -44,23 +43,23 @@ def test_neutral_default_providers_unparseable_defaults_to_neutral(mod):
     assert mod.digitize_sentiment("completely unrelated text") == 0
 
 
-@pytest.mark.parametrize("mod", [openai_gpt, claude])
+@pytest.mark.parametrize("mod", [openai_gpt])
 def test_none_returning_providers_exact_match(mod):
     assert mod.digitize_sentiment("positive") == 1
     assert mod.digitize_sentiment("negative") == -1
     assert mod.digitize_sentiment("neutral") == 0
 
 
-@pytest.mark.parametrize("mod", [openai_gpt, claude])
+@pytest.mark.parametrize("mod", [openai_gpt])
 def test_none_returning_providers_keyword_fallback(mod):
     assert mod.digitize_sentiment("the tone is positive overall") == 1
 
 
-@pytest.mark.parametrize("mod", [openai_gpt, claude])
+@pytest.mark.parametrize("mod", [openai_gpt])
 def test_none_returning_providers_unparseable_returns_none_not_neutral(mod):
     """The key divergence from deepseek/gemma: no alias table, no fuzzy matching,
     and unparseable output returns None (dropped via dropna) rather than defaulting
-    to neutral. anthropic.py deliberately mirrors openai_gpt.py's shape here."""
+    to neutral."""
     assert mod.digitize_sentiment("REFUSED") is None
     assert mod.digitize_sentiment("__RETRY__ some error") is None
     assert mod.digitize_sentiment("neither") is None  # no SENTIMENT_ALIASES here

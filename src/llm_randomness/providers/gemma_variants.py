@@ -1,8 +1,6 @@
 """Sampled-continuation variety -- Gemma-2-2B run locally via MLX.
 
-Companion to gemma_nexttoken.py (which runs the much larger pinned Gemma-4
-MoE checkpoint). That module asks "what's the single most likely next
-token"; this one asks the follow-up: "if I actually sample from that
+Asks the follow-up to "what's the single most likely next token": "if I actually sample from that
 distribution (temperature > 0) and keep going for a few words, how
 different do the resulting sentences look?" It's the book-figure trick of
 showing one sentence stem fanning out into N independently-sampled
@@ -13,14 +11,14 @@ ported from the same demo in stephencwelch/ai_book's mech-interp notebook
 (there: Gemma-2-2B via transformer_lens; here: the MLX port
 mlx-community/gemma-2-2b-it-4bit, run via mlx_lm). Gemma-2-2B is used
 deliberately rather than this repo's much larger pinned Gemma-4 MoE instruct
-checkpoint (see gemma_nexttoken.py): that checkpoint does not raw-complete
+checkpoint (see gemma.py): that checkpoint does not raw-complete
 this stem at all, even with the frequency penalty -- it degenerates into
 token salad. Gemma-2-2B raw-completes it fine, matching the notebook.
 
 First-word diversity no longer depends on temperature: sample_continuations_seeded()
 forces each continuation's first token to a specific top-k pick (see
-next_token_topk/plot_tuning_comparison -- one continuation per bar of
-gemma2_instruction_tuning_topk.png), rather than hoping free sampling lands
+next_token_topk -- one continuation per bar of
+next_token_topk_gemma2.pdf), rather than hoping free sampling lands
 on all of them. That means temperature only has to keep the *rest* of each
 sentence fluent, so it's set to 0.8, not the 1.3 an earlier version needed
 to get spread out of unseeded sampling (at 1.3, un-forced continuations
@@ -29,20 +27,28 @@ often degenerated into token salad -- "dueoe guarded", CJK glyphs mid-word).
 scratch rather than forcing the first token; raise --temperature by hand if
 using that path and the output collapses onto one token.
 
-Uses mlx_lm (text-only), not mlx_vlm (the multimodal wrapper gemma_nexttoken
+Uses mlx_lm (text-only), not mlx_vlm (the multimodal wrapper gemma.py
 needs for the VLM checkpoint) -- simpler API, and all that's needed here.
 
-Requires mlx + mlx-lm + huggingface_hub -- Apple Silicon only.
+Gemma 4 for comparison: gemma4_next_token_topk() gives the same top-k next-token
+probabilities for the paper's Gemma 4 checkpoint. As a chat model it cannot continue a
+raw stem, so the stem is pre-filled as the start of its reply to GEMMA4_INSTRUCTION
+(after the chat template's empty thought block). The wording matters: with the stem
+repeated in the instruction, Gemma 4 opens its reply in bold and "**" takes almost all
+of the probability.
+
+Requires mlx + mlx-lm (Gemma 2) or mlx-vlm (Gemma 4) + huggingface_hub -- Apple
+Silicon only.
 """
 from pathlib import Path
+
+from ..models import MODELS, model_path
 
 ROOT = Path(__file__).resolve().parents[3]
 
 GEMMA2_REPO = "mlx-community/gemma-2-2b-it-4bit"
-GEMMA2_REVISION = "2c715097ff9c081a6ac1e5cd239e2ac756b5bd99"   # pinned for reproducibility
+GEMMA2_REVISION = MODELS[GEMMA2_REPO]   # pinned for reproducibility (models.py)
 
-GEMMA2_BASE_REPO = "mlx-community/gemma-2-2b-4bit"             # not instruction-tuned
-GEMMA2_BASE_REVISION = "2da7060bea6e767e27d7a776f834071ba69bd3ba"  # pinned for reproducibility
 
 DEFAULT_TEXT = "The reliability of Wikipedia is very"
 DEFAULT_N = 10
@@ -50,19 +56,21 @@ DEFAULT_MAX_TOKENS = 50
 DEFAULT_TEMPERATURE = 0.8
 DEFAULT_FREQUENCY_PENALTY = 2.0
 DEFAULT_SEED = 1
-DEFAULT_FIG_PATH = ROOT / "figures" / "gemma_sentence_variants.png"
+DEFAULT_FIG_PATH = ROOT / "figures" / "gemma_sentence_variants.pdf"
+
+GEMMA4_INSTRUCTION = "Continue this sentence."
 
 
 def load_gemma2(repo: str = GEMMA2_REPO, revision: str | None = GEMMA2_REVISION):
-    """Download (or reuse the cached copy of) the pinned weights and load them.
+    """Load the weights: pinned repos from data/models/ (downloaded if missing), others
+    from the Hugging Face cache.
 
     A `repo` without a matching pinned revision must be loaded at whatever
     HEAD is, so pass revision=None.
     """
-    from huggingface_hub import snapshot_download
     from mlx_lm import load
 
-    local_path = snapshot_download(repo, revision=revision)
+    local_path = model_path(repo, revision)
     return load(local_path)
 
 
@@ -151,8 +159,7 @@ def plot_variants(text: str, continuations: list, temperature: float,
 
 def next_token_topk(model, tokenizer, text: str = DEFAULT_TEXT, k: int = 10) -> list:
     """Top-k next tokens after `text` (raw continuation), as
-    [(token_str, token_id, prob)], best first -- the mlx_lm equivalent of
-    gemma_nexttoken.top_k(). `token_id` is the raw vocabulary id (not just
+    [(token_str, token_id, prob)], best first. `token_id` is the raw vocabulary id (not just
     the decoded string), so callers can force-feed it as the first token of
     a continuation -- see sample_continuations_seeded()."""
     import mlx.core as mx
@@ -163,6 +170,38 @@ def next_token_topk(model, tokenizer, text: str = DEFAULT_TEXT, k: int = 10) -> 
     probs = np.array(mx.softmax(logits[0, -1].astype(mx.float32), axis=-1))
     idx = np.argsort(probs)[::-1][:k]
     return [(tokenizer.decode([int(i)]).strip(), int(i), float(probs[i])) for i in idx]
+
+
+def load_gemma4():
+    """The paper's pinned Gemma 4 checkpoint (see gemma.py), via mlx_vlm."""
+    from mlx_vlm import load
+
+    from .gemma import GEMMA_REPO, GEMMA_REVISION
+
+    return load(model_path(GEMMA_REPO, GEMMA_REVISION))
+
+
+def gemma4_next_token_topk(model, processor, text: str = DEFAULT_TEXT, k: int = 10,
+                           instruction: str = GEMMA4_INSTRUCTION) -> list:
+    """Top-k next tokens after `text` for Gemma 4, as [(token_str, token_id, prob)],
+    best first. `text` is pre-filled as the start of the model's reply to `instruction`
+    (see the module docstring), so this is the distribution its first sampled token
+    after the stem is drawn from."""
+    import mlx.core as mx
+    import numpy as np
+    from mlx_vlm.generate import generate_step
+    from mlx_vlm.sample_utils import make_sampler
+
+    tok = getattr(processor, "tokenizer", processor)
+    messages = [{"role": "user", "content": instruction}]
+    prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True) + text
+    ids = tok.encode(prompt, add_special_tokens=False)
+    for _token, logprobs in generate_step(mx.array([ids]), model, None, None, max_tokens=1,
+                                          sampler=make_sampler(temp=0.0)):
+        probs = np.array(mx.softmax(logprobs.reshape(-1).astype(mx.float32)))
+        break
+    idx = np.argsort(probs)[::-1][:k]
+    return [(tok.decode([int(i)]).strip(), int(i), float(probs[i])) for i in idx]
 
 
 def sample_continuations_seeded(model, tokenizer, text: str, topk: list,
@@ -205,53 +244,15 @@ def sample_continuations_seeded(model, tokenizer, text: str, topk: list,
     return continuations
 
 
-def plot_tuning_comparison(base_topk: list, it_topk: list,
-                            base_label: str = "Gemma\ngemma-2-2b",
-                            it_label: str = "Instruction Tuned Gemma\ngemma-2-2b-it",
-                            out_path=None):
-    """Reproduce the book's Figure 7.7: side-by-side horizontal bar charts of
-    the top-k next-token probabilities for the base vs. instruction-tuned
-    model, bars colored by rank on a viridis gradient (darkest = rank 1)."""
-    import matplotlib.pyplot as plt
-
-    if out_path is None:
-        out_path = ROOT / "figures" / "gemma2_instruction_tuning_topk.png"
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    k = max(len(base_topk), len(it_topk))
-    cmap = plt.get_cmap("viridis")
-    colors = [cmap(1 - i / max(k - 1, 1)) for i in range(k)]  # rank 1 = darkest
-
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5.5))
-    for ax, topk, label in zip(axes, (base_topk, it_topk), (base_label, it_label)):
-        tokens = [t for t, _id, _p in topk][::-1]
-        probs = [p for _t, _id, p in topk][::-1]
-        bar_colors = colors[:len(topk)][::-1]
-        ax.barh(tokens, probs, color=bar_colors)
-        for y, p in enumerate(probs):
-            ax.text(p + max(probs) * 0.02, y, f"{p:.4f}", va="center", fontsize=9, color="#444")
-        ax.set_title(label, fontsize=12, fontweight="bold")
-        ax.set_xlim(0, max(probs) * 1.2)
-        ax.spines[["top", "right"]].set_visible(False)
-
-    fig.suptitle('Next-token distribution after "The reliability of Wikipedia is very"',
-                 fontsize=12)
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=150, bbox_inches="tight")
-    plt.close(fig)
-    return out_path
-
-
 def plot_single_topk(topk: list, model_name: str = "gemma-2-2b-it",
-                      out_path=None, figsize: tuple = (16, 9)):
+                      out_path=None, figsize: tuple = (16, 9), fontsize: float = 20):
     """Single-panel horizontal bar chart of top-k next-token probabilities,
     bars colored by rank on a viridis gradient (darkest = rank 1).
-    Default figsize is 16:9 for slide use."""
+    Default figsize is 16:9, which fits a slide and half a page side by side."""
     import matplotlib.pyplot as plt
 
     if out_path is None:
-        out_path = ROOT / "figures" / "gemma2_it_topk_169.png"
+        out_path = ROOT / "figures" / "next_token_topk_gemma2.pdf"
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -265,12 +266,12 @@ def plot_single_topk(topk: list, model_name: str = "gemma-2-2b-it",
     bar_colors = colors[::-1]
     ax.barh(tokens, probs, color=bar_colors)
     for y, p in enumerate(probs):
-        ax.text(p + max(probs) * 0.02, y, f"{p:.3f}", va="center", fontsize=20, color="#444")
-    ax.tick_params(axis="y", labelsize=20)
+        ax.text(p + max(probs) * 0.02, y, f"{p:.3f}", va="center", fontsize=fontsize, color="#444")
+    ax.tick_params(axis="y", labelsize=fontsize)
     ax.set_xlim(0, max(probs) * 1.2)
     ax.xaxis.set_visible(False)
     ax.spines[["top", "right", "bottom"]].set_visible(False)
-    ax.text(0.9, 0.1, f"({model_name})", transform=ax.transAxes, fontsize=20, color="black",
+    ax.text(0.9, 0.1, f"({model_name})", transform=ax.transAxes, fontsize=fontsize, color="black",
             ha="right", va="bottom")
 
     plt.tight_layout()

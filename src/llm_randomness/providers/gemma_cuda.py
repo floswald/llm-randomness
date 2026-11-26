@@ -1,13 +1,6 @@
-"""Gemma-4-26B-A4B via transformers+bitsandbytes on CUDA/Linux -- the second
-leg of the cross-device/cross-library robustness check referee comment #14
-asks for (Section 3.5: does determinism hold *within* a config, and do
-different configs *disagree* with each other?).
-
-Deliberately NOT a port of gemma.py's full 100-firm x 200-run x 2-temperature
-paper protocol -- that script answers "what does the paper's own figure
-need"; this one answers "does Gemma stay internally deterministic if you
-change device, precision, quantization, or batch size", which only needs a
-handful of firms and runs per config. See scripts/run_protocol_gemma_cuda.py.
+"""Gemma-4-26B-A4B via transformers+bitsandbytes on CUDA/Linux -- the NVIDIA
+backend of run_protocol_gemma.py (--backend cuda), used for the hardware runs
+in the paper's appendix.
 
 Weights: unsloth/gemma-4-26B-A4B-it (full-precision checkpoint, pinned
 revision below) -- the SAME upstream checkpoint family as gemma.py, but
@@ -16,8 +9,7 @@ repo. There is no bnb-4bit repo for this model (checked via the HF API --
 only GGUF, MLX, and NVFP4 pre-quantized builds exist). This means gemma.py
 (MLX, pre-quantized UD-MLX-4bit) and this module (CUDA, on-load bitsandbytes)
 start from differently-prepared weights even at the "same" nominal 4-bit
-precision -- exactly the kind of configuration difference comment #14 wants
-surfaced, not hidden.
+precision -- one reason the CUDA and MLX labels differ.
 
 CUDA-specific loading (why not `from_pretrained(quantization_config=...)`):
 
@@ -53,14 +45,14 @@ CudaGemmaSession (the Figure 3 path, run_protocol_gemma.py --backend cuda)
 mirrors gemma_cache.py's CachedGemmaSession step for step: prefill once,
 snapshot, restore an independent copy per call, explicit decode loop with a
 pure-temperature sampler. See its docstring for the correspondence.
-generate_batch() (the #14 grid, run_protocol_gemma_cuda.py) deliberately
-keeps model.generate() with no cache reuse -- it measures batch effects.
 """
 import time
 from pathlib import Path
 
+from ..models import MODELS, model_path
+
 GEMMA_REPO = "unsloth/gemma-4-26B-A4B-it"
-GEMMA_REVISION = "60941ad6341d0b7af91277ff25c4175f08b56819"   # pinned via HfApi().model_info(), verified to exist
+GEMMA_REVISION = MODELS[GEMMA_REPO]   # pinned (models.py), verified via HfApi().model_info()
 
 PRECISION_CONFIGS = {
     # name -> kwargs for transformers.BitsAndBytesConfig / from_pretrained dtype
@@ -208,10 +200,10 @@ def load_model(precision: str, device: str):
     import torch
     from accelerate import dispatch_model, init_empty_weights
     from accelerate.utils import set_module_tensor_to_device
-    from huggingface_hub import snapshot_download
     from transformers import AutoConfig, AutoModelForImageTextToText, AutoProcessor
 
-    processor = AutoProcessor.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
+    local = model_path(GEMMA_REPO, GEMMA_REVISION)   # data/models/, downloaded if missing
+    processor = AutoProcessor.from_pretrained(local)
 
     cfg = PRECISION_CONFIGS[precision]
     quantized = "load_in_4bit" in cfg or "load_in_8bit" in cfg
@@ -219,7 +211,7 @@ def load_model(precision: str, device: str):
         # Unquantized (bf16): the 3-D-expert issue does not arise, from_pretrained's
         # own device_map="auto" handles multi-GPU placement fine here.
         model = AutoModelForImageTextToText.from_pretrained(
-            GEMMA_REPO, revision=GEMMA_REVISION, device_map=device,
+            local, device_map=device,
             dtype=getattr(torch, cfg["dtype"]))
         model.eval()
         return model, processor
@@ -227,7 +219,7 @@ def load_model(precision: str, device: str):
     bnb_cfg = _bnb_settings(precision)
     dtype = torch.bfloat16   # checkpoint dtype == from_pretrained's default dtype="auto"
 
-    config = AutoConfig.from_pretrained(GEMMA_REPO, revision=GEMMA_REVISION)
+    config = AutoConfig.from_pretrained(local)
     with init_empty_weights(include_buffers=False):
         model = AutoModelForImageTextToText.from_config(config, dtype=dtype)
 
@@ -257,8 +249,6 @@ def load_model(precision: str, device: str):
             return last
         return first
 
-    local = snapshot_download(GEMMA_REPO, revision=GEMMA_REVISION,
-                              allow_patterns=["*.safetensors", "*.json", "*.jinja"])
     for shard in sorted(glob.glob(os.path.join(local, "*.safetensors"))):
         for key, t in _iter_safetensors(shard):
             dev = device_for(key)
@@ -303,33 +293,6 @@ def _apply_chat_template(processor, prompt: str) -> str:
     <bos>), so both backends feed the instruction-tuned model the same string."""
     messages = [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
     return processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-
-
-def generate_batch(model, processor, prompt: str, max_tokens: int, batch_size: int) -> list[str]:
-    """Greedy-decode the SAME prompt `batch_size` times in one batched forward
-    pass. Purpose: test whether batch size itself (not the prompt, not the
-    seed) changes the output -- batched matmuls can reduce in a different
-    order than the unbatched call, which is exactly the kind of
-    config-dependent nondeterminism comment #14 is asking to be surfaced.
-    """
-    import torch
-
-    # Left-padding is required for batch_size > 1 with a causal LM: with
-    # right-padding, generate() would continue from each sequence's last
-    # (padding) token rather than its last real token.
-    processor.tokenizer.padding_side = "left"
-    templated = _apply_chat_template(processor, prompt)
-    inputs = processor(text=[templated] * batch_size, return_tensors="pt", padding=True,
-                       add_special_tokens=False).to(model.device)
-    with torch.no_grad():
-        out = model.generate(
-            **inputs,
-            max_new_tokens=max_tokens,
-            do_sample=False,  # greedy -- the temperature=0.0 analogue
-            num_beams=1,
-        )
-    gen_only = out[:, inputs["input_ids"].shape[1]:]
-    return [processor.tokenizer.decode(seq, skip_special_tokens=True).strip() for seq in gen_only]
 
 
 PREFILL_STEP_SIZE = 2048   # mlx_vlm's DEFAULT_PREFILL_STEP_SIZE (generate/ar.py)
@@ -504,39 +467,3 @@ def run_all_cuda(precision: str = "4bit", device: str = "auto", seed: int = 0) -
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
-
-
-def run_config(prompt: str, max_tokens: int, precision: str, device: str,
-                batch_size: int, n_repeats: int) -> dict:
-    """One (precision, device, batch_size) configuration: load once, generate
-    n_repeats batches of batch_size, check batch-internal AND repeat-to-repeat
-    agreement. Returns a dict suitable for one row of the cross-config table."""
-    t0 = time.time()
-    model, processor = load_model(precision, device)
-    load_s = time.time() - t0
-
-    all_outputs = []
-    for _ in range(n_repeats):
-        all_outputs.append(generate_batch(model, processor, prompt, max_tokens, batch_size))
-
-    flat = [o for batch in all_outputs for o in batch]
-    distinct = sorted(set(flat))
-
-    del model
-    import gc
-    import torch
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-
-    return {
-        "precision": precision,
-        "device": device,
-        "batch_size": batch_size,
-        "n_repeats": n_repeats,
-        "load_seconds": round(load_s, 1),
-        "n_distinct_outputs": len(distinct),
-        "distinct_outputs": distinct,
-        "internally_deterministic": len(distinct) == 1,
-        "outputs": flat,
-    }
