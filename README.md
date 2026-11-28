@@ -140,7 +140,7 @@ The core packages are `pandas` (3.1.1), `statsmodels` (0.15.0), `matplotlib` (3.
 
 The optional `cuda` extra adds the NVIDIA backend for Gemma: `torch` (2.11.0, CUDA 12.8), `accelerate` (1.15.0) and `bitsandbytes` (0.50.2), the versions of the paper's CUDA runs, plus `torchvision`. The packages can be installed via `uv sync --extra cuda`.
 
-Executing different parts of the pipeline require `make`. A simple stand-in bash script without the need for `make` to execute the steps to reproduce the paper exhibits only is provided in `scripts/make_exhibits.sh`. Full package functionality requires `make`.
+Executing different parts of the pipeline requires `make`. A simple stand-in bash script without the need for `make` to execute the steps to reproduce the paper exhibits only is provided in `scripts/make_exhibits.sh`. Full package functionality requires `make`.
 
 ### Controlled Randomness
 
