@@ -140,6 +140,8 @@ The core packages are `pandas` (3.1.1), `statsmodels` (0.15.0), `matplotlib` (3.
 
 The optional `cuda` extra adds the NVIDIA backend for Gemma: `torch` (2.11.0, CUDA 12.8), `accelerate` (1.15.0) and `bitsandbytes` (0.50.2), the versions of the paper's CUDA runs, plus `torchvision`. The packages can be installed via `uv sync --extra cuda`.
 
+Executing different parts of the pipeline require `make`. A simple stand-in bash script without the need for `make` to execute the steps to reproduce the paper exhibits only is provided in `scripts/make_exhibits.sh`. Full package functionality requires `make`.
+
 ### Controlled Randomness
 
 The package separates randomness we control from randomness we measure.
@@ -192,13 +194,32 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
 
 ## Instructions for Replicators
 
-1. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
-2. Install Python 3.13.5 (pinned in `.python-version`) and all dependencies at their locked versions into `.venv`:
+1. Download entire replication package (or at least `llm-randomness-code.zip` and `llm-randomness-data.zip`) from [zenodo deposit 10.5281/zenodo.24198290](https://doi.org/10.5281/zenodo.24198290).
+2. extract both archives, and move `data/` from `llm-randomness-data.zip` into the root of `llm-randomness` so as to reassemble the full package. This is the required structure of the package:
+      ```
+      .
+      ├── CITATION.cff
+      ├── data
+      ├── figures
+      ├── HARDWARE-GEMMA-REPORTING.md
+      ├── LICENSE.txt
+      ├── Makefile
+      ├── pyproject.toml
+      ├── README.md
+      ├── scripts
+      ├── src
+      ├── tables
+      ├── tests
+      └── uv.lock
+      ```
+3. Make sure `make` is available, otherwise install it for your OS.
+4. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/).
+5. Install Python 3.13.5 (pinned in `.python-version`) and all dependencies at their locked versions into `.venv` by running:
    ```bash
    uv sync
    ```
    `mlx` and `mlx-vlm` install only on Apple Silicon. For Gemma on NVIDIA GPUs, see [Gemma on NVIDIA GPUs](#gemma-on-nvidia-gpus).
-3. Copy the template for the environment variables `.env.example` into your own `.env` and fill in the keys your path needs. The scripts load `.env` from the project root.
+6. Copy the template for the environment variables `.env.example` into your own `.env` and fill in the keys your path needs. The scripts load `.env` from the project root.
    ```bash
    cp .env.example .env
    ```
@@ -210,9 +231,11 @@ The code is licensed under the Modified BSD License (BSD-3-Clause). See `LICENSE
    | `SEC_USER_AGENT` | path (iii), `download-sec` | your name and email, e.g. `Jane Doe jane.doe@example.edu`, as [EDGAR's fair-access policy](https://www.sec.gov/os/accessing-edgar-data) requires |
    | `HF_TOKEN` | optional, faster model downloads | [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), free |
 
-4. Run one of the three paths:
+7. Navigate to the root of the replication package, and run one of the three paths:
    ```bash
    make exhibits
+   # alternative route:
+   # ./scripts/make_exhibits.sh
    ```
    ```bash
    make labels exhibits
