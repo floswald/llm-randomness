@@ -13,7 +13,7 @@
 %   \arxivfalse -> Management Science version (informs4 class, no appendix)
 %   \arxivtrue  -> arXiv version (plain article class, appendix included)
 \newif\ifarxiv
-\arxivtrue
+\arxivfalse
 
 \ifarxiv
   \documentclass[11pt]{article}
@@ -478,6 +478,9 @@ We share the profession's excitement about the promise of LLMs for research and 
 % Appendix here
 % Options are (1) APPENDIX (with or without general title) or
 %             (2) APPENDICES (if it has more than one unrelated sections)
+% Acknowledgments here
+\ACKNOWLEDGMENT{We thank conference participants at the AI in Economics and Finance Conference at Uni Turin for helpful comments. The replication package of this paper is available at \url{https://doi.org/10.5281/zenodo.24198290}.}
+
 \clearpage
 
 \begin{APPENDICES}
@@ -667,16 +670,14 @@ The 212 models considered in Section \ref{sec:researcher_use} are listed below, 
 
 \end{APPENDICES}
 
-% Acknowledgments here
-\ACKNOWLEDGMENT{We thank conference participants at the AI in Economics and Finance Conference at Uni Turin for helpful comments. The replication package of this paper is available at \url{https://doi.org/10.5281/zenodo.24198290}.}
-
 % References here (outcomment the appropriate case)
 
 % CASE 1: BiBTeX used to constantly update the references
 %   (while the paper is being written).
 
-%\newpage
-
+\ifarxiv
+\clearpage
+\fi
 
 \renewcommand{\bibfont}{\small\renewcommand{\baselinestretch}{1.0}\selectfont} % Omit \small if you want to keep default font size
 \setlength{\bibsep}{6pt}
