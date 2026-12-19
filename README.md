@@ -269,6 +269,10 @@ PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True make labels-local
 
 `uv` installs `torch` and `torchvision` from PyTorch's CUDA 12.8 index. CUDA itself ships inside the wheels, so the host needs only a recent NVIDIA driver. Do not point the scripts at Gemma 4 from LM Studio or Ollama: those are different quantizations and will not reproduce the results. To report a run on new hardware, follow [HARDWARE-GEMMA-REPORTING.md](HARDWARE-GEMMA-REPORTING.md).
 
+### Adding a New Model
+
+To run the sentiment protocol with another LLM, follow [EXTENDING-NEW-MODEL.md](EXTENDING-NEW-MODEL.md).
+
 ## List of Tables and Figures
 
 The package reproduces all figures and tables with computed results in the paper. The paper compiles in two variants from the same source: the Management Science version holds Figures 1 to 3 and Tables 1 and 2, while the arXiv version adds an appendix with Tables A1 to A4 and Figures A1 to A4.
